@@ -14,9 +14,11 @@ export const textareaMeta = {
       'Names the field for a screen reader (there is no visible label), from i18n',
     trailing:
       'A control in the bottom right corner, such as TopBar.Button with the mic icon',
+    readOnly:
+      'True while the text cannot change, such as during a check; the look stays the same',
     className: 'Extra classes; layout only',
   },
-  states: ['empty', 'filled', 'focused'],
+  states: ['empty', 'filled', 'focused', 'read-only'],
   relationships: {
     pairsWith: ['SectionLabel', 'Button'],
     usedIn: ['Home (add words)', 'Translate (typed answer)'],
