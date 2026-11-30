@@ -6,7 +6,7 @@ import type {
 } from '@daily-chunk/core';
 
 import { crosswordPuzzleFor } from '../mocks/crossword';
-import { articleGapFill, ticketGapFill } from '../mocks/gap-fill';
+import { gapFills } from '../mocks/gap-fill';
 import {
   answerExercises,
   derLetzteZug,
@@ -99,17 +99,20 @@ export function createMockAiService(): AiService {
       return { exercises };
     },
 
-    async generateGapSentences({ languages }) {
-      const { nativeLanguage } = languages;
-      return {
-        sentences: [
-          { wordId: 'word-fahrkarte', ...ticketGapFill },
-          { wordId: 'word-gleis', ...articleGapFill },
-        ].map(({ hints, ...sentence }) => ({
-          ...sentence,
-          hint: hints[nativeLanguage],
-        })),
-      };
+    async generateGapSentences({ languages, words }) {
+      const [firstWord] = words;
+      if (!firstWord) return { sentences: [] };
+      const lessonGapFills = gapFills.filter((gapFill) =>
+        words.some((word) => word.lemma === gapFill.lemma),
+      );
+      const sentences = (
+        lessonGapFills.length > 0 ? lessonGapFills : gapFills
+      ).map(({ lemma, hints, ...sentence }) => ({
+        ...sentence,
+        wordId: words.find((word) => word.lemma === lemma)?.id ?? firstWord.id,
+        hint: hints[languages.nativeLanguage],
+      }));
+      return { sentences };
     },
 
     async checkTranslation({ languages, attempt }) {

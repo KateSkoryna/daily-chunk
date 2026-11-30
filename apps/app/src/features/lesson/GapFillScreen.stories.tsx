@@ -3,47 +3,49 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { lessonStepNames } from '../../lib/lesson-step-names';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
-import { textFor, WithText } from '../../lib/story-text';
+import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
+import { gapFills } from '../../mocks/gap-fill';
 import { lessonThirteen, stepXpDemo } from '../../mocks/lesson';
-import { articleGapFill, ticketGapFill } from '../../mocks/gap-fill';
 import { GapFillScreen, type GapFillScreenProps } from './GapFillScreen';
 import { gapFillScreenMeta } from './GapFillScreen.meta';
 
+const rightAnswers = gapFills.map((gapFill) => gapFill.answer);
+const oneWrong = rightAnswers.map((answer, index) =>
+  index === 2 ? 'von der' : answer,
+);
+
 function GapFillDemo({
-  articleChoice,
-  wordChoice,
+  choices,
   isChecked,
-  onArticleChoose,
-  onWordChoose,
+  onChoose,
   onCheck,
   ...props
 }: GapFillScreenProps) {
-  const [article, setArticle] = useState(articleChoice);
-  const [word, setWord] = useState(wordChoice);
+  const [picks, setPicks] = useState(choices);
   const [checked, setChecked] = useState(isChecked);
 
   return (
     <View className="min-h-screen">
       <WithText>
-        {(_t, appLanguage) => (
+        {(t, appLanguage) => (
           <GapFillScreen
             {...props}
-            article={{
-              ...articleGapFill,
-              hint: articleGapFill.hints[appLanguage],
-            }}
-            word={{ ...ticketGapFill, hint: ticketGapFill.hints[appLanguage] }}
-            articleChoice={article}
-            wordChoice={word}
+            taskNames={lessonStepNames(t, appLanguage, 'de')}
+            exercises={gapFills.map(({ hints, ...gapFill }) => ({
+              ...gapFill,
+              hint: hints[appLanguage],
+            }))}
+            choices={picks}
             isChecked={checked}
-            onArticleChoose={(option) => {
-              setArticle(option);
-              onArticleChoose(option);
-            }}
-            onWordChoose={(option) => {
-              setWord(option);
-              onWordChoose(option);
+            onChoose={(index, option) => {
+              setPicks((current) => {
+                const next = [...current];
+                next[index] = option;
+                return next;
+              });
+              onChoose(index, option);
             }}
             onCheck={() => {
               setChecked(true);
@@ -68,12 +70,14 @@ const meta = {
   args: {
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo['gap-fill'],
-    articleChoice: null,
-    wordChoice: null,
+    exercises: [],
+    choices: [],
     isChecked: false,
-    onArticleChoose: fn(),
-    onWordChoose: fn(),
+    taskNames: [],
+    onTaskSelect: fn(),
+    onChoose: fn(),
     onBack: fn(),
+    onClose: fn(),
     onCheck: fn(),
     onContinue: fn(),
   },
@@ -84,6 +88,17 @@ export default meta;
 
 type Story = StoryObj<typeof GapFillScreen>;
 
+function groupNames(t: ReturnType<typeof textFor>) {
+  return gapFills.map((gapFill, index) =>
+    t(
+      gapFill.kind === 'article'
+        ? 'gapFill.pickArticleFor'
+        : 'gapFill.pickWordFor',
+      { number: index + 1 },
+    ),
+  );
+}
+
 export const Default: Story = {
   play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
@@ -91,32 +106,36 @@ export const Default: Story = {
     const check = await canvas.findByRole('button', {
       name: t('gapFill.check'),
     });
+    const groups = groupNames(t).map((name) =>
+      canvas.getByRole('radiogroup', { name }),
+    );
 
+    expect(groups).toHaveLength(6);
+    expect(canvas.getAllByTestId('gap-fill-blank')).toHaveLength(6);
     expect(check.getAttribute('aria-disabled')).toBe('true');
-    expect(
-      canvas
-        .getByRole('progressbar', {
-          name: t('lesson.stepLabel', {
-            step: '06',
-            task: t('lesson.tasks.gap-fill'),
-          }),
-        })
-        .getAttribute('aria-valuenow'),
-    ).toBe('6');
+    const stepper = canvas.getByRole('toolbar', {
+      name: t('lesson.stepLabel', {
+        step: '06',
+        task: t('lesson.tasks.gap-fill'),
+      }),
+    });
+    expect(within(stepper).getAllByRole('button')[5]).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
 
-    await userEvent.click(canvas.getByRole('radio', { name: 'vom' }));
-    expect(check.getAttribute('aria-disabled')).toBe('true');
-    await userEvent.click(canvas.getByRole('radio', { name: 'Fahrkarten' }));
-    expect(args.onArticleChoose).toHaveBeenCalledWith('vom');
-    expect(args.onWordChoose).toHaveBeenCalledWith('Fahrkarten');
+    for (const [index, group] of groups.entries()) {
+      expect(check.getAttribute('aria-disabled')).toBe('true');
+      await userEvent.click(
+        within(group).getByRole('radio', { name: oneWrong[index] }),
+      );
+    }
+    expect(args.onChoose).toHaveBeenCalledWith(2, 'von der');
     expect(check.getAttribute('aria-disabled')).not.toBe('true');
-    expect(
-      canvas.getByRole('radio', { name: 'vom' }).getAttribute('aria-checked'),
-    ).toBe('true');
 
     await userEvent.click(check);
     expect(args.onCheck).toHaveBeenCalledTimes(1);
-    expect(canvas.getAllByLabelText(t('answer.correct'))).toHaveLength(1);
+    expect(canvas.getAllByLabelText(t('answer.correct'))).toHaveLength(5);
     expect(canvas.getAllByLabelText(t('answer.wrong'))).toHaveLength(1);
 
     await userEvent.click(
@@ -125,35 +144,92 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: t('common.back') }),
     );
+    await userEvent.click(
+      canvas.getByRole('button', { name: t('lesson.quit') }),
+    );
+    await userEvent.click(
+      canvas.getByRole('button', {
+        name: t('lesson.goToTask', { task: t('lesson.tasks.answer') }),
+      }),
+    );
     expect(args.onContinue).toHaveBeenCalledTimes(1);
     expect(args.onBack).toHaveBeenCalledTimes(1);
+    expect(args.onClose).toHaveBeenCalledTimes(1);
+    expect(args.onTaskSelect).toHaveBeenCalledWith(5);
+  },
+};
+
+export const HintOpen: Story = {
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+    const appLanguage = appLanguageOf(globals);
+    const thirdHint = gapFills[2]!.hints[appLanguage];
+    const fifthHint = gapFills[4]!.hints[appLanguage];
+    const thirdLamp = await canvas.findByRole('button', {
+      name: t('gapFill.showHint', { number: 3 }),
+    });
+
+    expect(canvas.queryByText(thirdHint)).toBeNull();
+    for (const number of [1, 2, 3, 4, 5, 6]) {
+      expect(
+        canvas.getByRole('button', {
+          name: t('gapFill.showHint', { number }),
+        }),
+      ).toBeTruthy();
+    }
+
+    await userEvent.click(thirdLamp);
+    const card = canvas.getByRole('group', { name: t('gapFill.hint') });
+    const blank = canvas.getAllByTestId('gap-fill-blank')[2]!;
+
+    expect(canvas.getByText(thirdHint)).toBeTruthy();
+    expect(thirdLamp).toHaveAttribute('aria-expanded', 'true');
+    expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      blank.getBoundingClientRect().top,
+    );
+
+    await userEvent.click(
+      canvas.getByRole('button', {
+        name: t('gapFill.showHint', { number: 5 }),
+      }),
+    );
+    expect(canvas.queryByText(thirdHint)).toBeNull();
+    expect(canvas.getByText(fifthHint)).toBeTruthy();
   },
 };
 
 export const CheckedWithMistake: Story = {
-  args: { articleChoice: 'vom', wordChoice: 'Fahrkarten', isChecked: true },
+  args: { choices: oneWrong, isChecked: true },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
-    const [articleBlank, wordBlank] =
-      await canvas.findAllByTestId('gap-fill-blank');
+    const blanks = await canvas.findAllByTestId('gap-fill-blank');
+    const wrongGroup = canvas.getByRole('radiogroup', {
+      name: groupNames(t)[2],
+    });
 
-    expect(articleBlank!.getAttribute('aria-label')).toBe('vom');
-    expect(wordBlank!.getAttribute('aria-label')).toBe('Fahrkarten');
-    expect(getComputedStyle(articleBlank!).borderBottomColor).not.toBe(
-      getComputedStyle(wordBlank!).borderBottomColor,
+    expect(blanks[2]!.getAttribute('aria-label')).toBe('von der');
+    expect(getComputedStyle(blanks[2]!).borderBottomColor).not.toBe(
+      getComputedStyle(blanks[0]!).borderBottomColor,
     );
-    expect(canvas.getAllByLabelText(t('answer.correct'))).toHaveLength(1);
+    expect(canvas.getAllByLabelText(t('answer.correct'))).toHaveLength(5);
     expect(canvas.getAllByLabelText(t('answer.wrong'))).toHaveLength(1);
     expect(
-      getComputedStyle(canvas.getByRole('radio', { name: 'Fahrkarte' }))
+      getComputedStyle(within(wrongGroup).getByRole('radio', { name: 'vom' }))
         .borderStyle,
     ).toBe('dashed');
-    expect(
-      canvas
-        .getByRole('radio', { name: 'Gleis' })
-        .getAttribute('aria-disabled'),
-    ).toBe('true');
     expect(canvas.queryByText(t('gapFill.check'))).toBeNull();
+  },
+};
+
+export const NarrowScreen: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findAllByTestId('gap-fill-blank');
+
+    expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth,
+    );
   },
 };

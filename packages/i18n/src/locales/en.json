@@ -135,7 +135,11 @@
     "articleSection": "A · Pick the article",
     "wordSection": "B · Pick the word",
     "pickArticle": "Pick the article",
-    "check": "Check"
+    "check": "Check",
+    "pickArticleFor": "Pick the article, sentence {{number}}",
+    "pickWordFor": "Pick the word, sentence {{number}}",
+    "hint": "Hint",
+    "showHint": "Show the hint for sentence {{number}}"
   },
   "articlePicker": {
     "label": "Pick the article"

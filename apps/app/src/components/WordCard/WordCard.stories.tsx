@@ -1,4 +1,4 @@
-import { useAppLanguage } from '@daily-chunk/i18n';
+import { useAppLanguage, useTranslation } from '@daily-chunk/i18n';
 import { getTargetLanguagePack } from '@daily-chunk/languages';
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
@@ -69,6 +69,18 @@ function WordCardDemo({ isFlipped, onFlip, corner, overlay }: WordCardProps) {
         overlay={overlay}
       />
     </View>
+  );
+}
+
+function BahnhofTipButton({ isOpen }: { isOpen: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <TipButton
+      label={t('tip.button', { word: 'Bahnhof' })}
+      isOpen={isOpen}
+      onToggle={fn()}
+    />
   );
 }
 
@@ -193,7 +205,7 @@ export const ReducedMotion: Story = {
 
 export const WithCorner: Story = {
   args: {
-    corner: <TipButton word="Bahnhof" isOpen={false} onToggle={fn()} />,
+    corner: <BahnhofTipButton isOpen={false} />,
   },
   parameters: { controls: { disable: true } },
   play: async ({ canvasElement, args, globals }) => {
@@ -261,7 +273,7 @@ function InFlashcardColumn(props: WordCardProps) {
 }
 
 const overlayArgs = {
-  corner: <TipButton word="Bahnhof" isOpen onToggle={fn()} />,
+  corner: <BahnhofTipButton isOpen />,
   overlay: <TipCard tip="No article before a number." />,
 };
 

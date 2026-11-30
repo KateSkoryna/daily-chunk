@@ -15,9 +15,10 @@ function TipButtonDemo({ isOpen, onToggle, ...props }: TipButtonProps) {
   return (
     <View className="items-start p-gutter">
       <WithText>
-        {() => (
+        {(t) => (
           <TipButton
             {...props}
+            label={props.label || t('tip.button', { word: 'Gleis' })}
             isOpen={open}
             onToggle={() => {
               setOpen(!open);
@@ -37,11 +38,12 @@ const meta = {
   parameters: {
     docs: { description: { component: metaToMarkdown(tipButtonMeta) } },
   },
-  args: { word: 'Gleis', isOpen: false, onToggle: fn() },
+  args: { label: '', isOpen: false, onToggle: fn() },
   argTypes: {
-    word: {
+    label: {
       control: 'text',
-      description: 'The word the tip is about, for the accessible name.',
+      description:
+        'The accessible name, already translated; empty shows the flashcard name for Gleis.',
     },
     isOpen: {
       control: 'boolean',
@@ -65,7 +67,7 @@ export const Default: Story = {
     const t = textFor(globals);
     const canvas = within(canvasElement);
     const button = await canvas.findByRole('button', {
-      name: t('tip.button', { word: args.word }),
+      name: args.label || t('tip.button', { word: 'Gleis' }),
     });
     const bounds = button.getBoundingClientRect();
 
@@ -84,12 +86,12 @@ export const Default: Story = {
 
 export const Open: Story = {
   args: { isOpen: true },
-  parameters: { controls: { include: ['word', 'isOpen'] } },
+  parameters: { controls: { include: ['label', 'isOpen'] } },
   play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
     const button = await canvas.findByRole('button', {
-      name: t('tip.button', { word: args.word }),
+      name: args.label || t('tip.button', { word: 'Gleis' }),
     });
 
     expect(button).toHaveAttribute('aria-expanded', 'true');
@@ -104,7 +106,13 @@ export const InTheCorner: Story = {
   render: (args) => (
     <View className="relative h-40 border-2 border-border">
       <WithText>
-        {() => <TipButton {...args} className="absolute right-2 top-2" />}
+        {(t) => (
+          <TipButton
+            {...args}
+            label={args.label || t('tip.button', { word: 'Gleis' })}
+            className="absolute right-2 top-2"
+          />
+        )}
       </WithText>
     </View>
   ),
@@ -112,7 +120,7 @@ export const InTheCorner: Story = {
     const t = textFor(globals);
     const canvas = within(canvasElement);
     const button = await canvas.findByRole('button', {
-      name: t('tip.button', { word: args.word }),
+      name: args.label || t('tip.button', { word: 'Gleis' }),
     });
     const frame = button.parentElement!.getBoundingClientRect();
     const bounds = button.getBoundingClientRect();

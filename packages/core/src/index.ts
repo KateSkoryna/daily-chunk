@@ -54,6 +54,7 @@ export type {
   CrosswordRequest,
   CrosswordResponse,
   AiService,
+  GapKind,
   GapSentence,
   GapSentencesRequest,
   GapSentencesResponse,
@@ -145,3 +146,6 @@ export type {
   CrosswordPuzzle,
   CrosswordSession,
 } from './crossword';
+export { gapKinds } from './ai';
+export { areAllGapsPicked, gapFillResult } from './gap-fill';
+export type { GapFillChoices } from './gap-fill';

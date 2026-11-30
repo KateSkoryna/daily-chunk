@@ -4,7 +4,7 @@ export const gapFillMeta = {
   name: 'GapFill',
   category: 'molecule',
   description:
-    'A sentence with one blank, an optional hint in the native language, and a slot for the answer options. The blank shows the chosen answer; once the answer is checked its underline and text turn cyan when right and pink when wrong.',
+    'A sentence with one blank and a slot for the answer options. Two optional slots: aside, a control on the right of the sentence (the hint lamp), and overlay, a popup drawn above the sentence without moving the layout (the hint card). The blank shows the chosen answer; once the answer is checked its underline and text turn cyan when right and pink when wrong.',
   spec: 'DESIGN.md §9.3, design/system/components/GapFill.md',
   props: {
     before: 'The sentence up to the blank',
@@ -12,7 +12,10 @@ export const gapFillMeta = {
     answer: 'The word in the blank, or null while nothing is chosen',
     status: 'open (default), correct or wrong',
     blankLabel: 'Name of an empty blank for a screen reader, from i18n',
-    hint: 'The sentence in the native language, optional',
+    aside:
+      'A control on the right of the sentence, such as the hint TipButton, optional',
+    overlay:
+      'A popup drawn above the sentence, such as the hint TipCard while the lamp is open, optional',
     children: 'The options, usually an OptionGrid',
   },
   variants: {
@@ -23,7 +26,7 @@ export const gapFillMeta = {
   states: ['empty', 'filled', 'correct', 'wrong'],
   relationships: {
     composedOf: ['Text'],
-    pairsWith: ['OptionGrid', 'LessonStepper'],
+    pairsWith: ['OptionGrid', 'LessonStepper', 'TipButton', 'TipCard'],
     usedIn: ['Gap fill screen', 'Boss round'],
     alternatives: {
       SentenceBuilder:
@@ -32,8 +35,8 @@ export const gapFillMeta = {
   },
   tokens: {
     color: ['field', 'success', 'highlight', 'foreground'],
-    typography: ['body', 'option', 'body-sm'],
-    spacing: ['1', '3'],
+    typography: ['body', 'option'],
+    spacing: ['1', '2', '3'],
     other: ['border-3'],
   },
   accessibility: [

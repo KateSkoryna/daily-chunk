@@ -8,12 +8,14 @@ export const tipCardMeta = {
   spec: 'DESIGN.md §9.3',
   props: {
     tip: 'The tip text in the native language',
+    title:
+      'The heading, already translated; Good to know when left out, Hint on the gap fill',
   },
   states: ['default'],
   relationships: {
     composedOf: ['HardShadow', 'Icon'],
     pairsWith: ['TipButton'],
-    usedIn: ['FlashcardsScreen'],
+    usedIn: ['FlashcardsScreen', 'GapFillScreen'],
   },
   tokens: {
     color: ['popover', 'ring'],
