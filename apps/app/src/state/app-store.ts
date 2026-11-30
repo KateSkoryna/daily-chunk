@@ -9,6 +9,7 @@ import {
   type AiService,
   type AnswerExercise,
   type CrosswordPuzzle,
+  type GapSentence,
   type Lesson,
   type LessonTaskType,
   type TaskResult,
@@ -30,6 +31,7 @@ export type AppState = {
   stories: Record<string, StoryResponse>;
   answerExercises: Record<string, AnswerExercise[]>;
   crosswords: Record<string, CrosswordPuzzle>;
+  gapSentences: Record<string, GapSentence[]>;
   pluralInput: PluralInput | undefined;
   typedWordIds: string[];
   load: (appLanguage: AppLanguage) => Promise<void>;
@@ -40,6 +42,7 @@ export type AppState = {
   loadStory: (lessonId: string) => Promise<void>;
   loadAnswerExercises: (lessonId: string) => Promise<void>;
   loadCrossword: (lessonId: string) => Promise<void>;
+  loadGapSentences: (lessonId: string) => Promise<void>;
 };
 
 type AppStoreDependencies = {
@@ -52,6 +55,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
   const pendingStories = new Map<string, Promise<void>>();
   const pendingAnswerExercises = new Map<string, Promise<void>>();
   const pendingCrosswords = new Map<string, Promise<void>>();
+  const pendingGapSentences = new Map<string, Promise<void>>();
 
   return createStore<AppState>((set, get) => ({
     status: 'idle',
@@ -61,6 +65,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
     stories: {},
     answerExercises: {},
     crosswords: {},
+    gapSentences: {},
     pluralInput: undefined,
     typedWordIds: [],
 
@@ -162,6 +167,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         stories: {},
         answerExercises: {},
         crosswords: {},
+        gapSentences: {},
         typedWordIds: [],
         pluralInput: undefined,
       });
@@ -307,6 +313,37 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         })
         .finally(() => pendingCrosswords.delete(lessonId));
       pendingCrosswords.set(lessonId, request);
+      return request;
+    },
+
+    loadGapSentences: (lessonId) => {
+      const { profile, lessons, words, gapSentences } = get();
+      const lesson = lessons.find((candidate) => candidate.id === lessonId);
+      if (!profile || !lesson || gapSentences[lessonId]) {
+        return Promise.resolve();
+      }
+      const pendingSentences = pendingGapSentences.get(lessonId);
+      if (pendingSentences) return pendingSentences;
+      const lessonWords = lesson.wordIds.flatMap((wordId) =>
+        words.filter((word) => word.id === wordId),
+      );
+      const request = ai
+        .generateGapSentences({
+          languages: profile.languages,
+          words: lessonWords,
+        })
+        .then(({ sentences }) => {
+          const isLessonOpen = get().lessons.some(
+            (candidate) => candidate.id === lessonId,
+          );
+          if (isLessonOpen) {
+            set((state) => ({
+              gapSentences: { ...state.gapSentences, [lessonId]: sentences },
+            }));
+          }
+        })
+        .finally(() => pendingGapSentences.delete(lessonId));
+      pendingGapSentences.set(lessonId, request);
       return request;
     },
   }));

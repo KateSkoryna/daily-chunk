@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { articleGapFill, ticketGapFill } from '../src/mocks/gap-fill';
+import { gapFills } from '../src/mocks/gap-fill';
 import { doneDemo, lessonThirteen } from '../src/mocks/lesson';
 import {
   derLetzteZug,
@@ -94,7 +94,7 @@ describe('lesson task content', () => {
   });
 
   it('offers the right answer among the options of each gap fill', () => {
-    for (const gapFill of [ticketGapFill, articleGapFill]) {
+    for (const gapFill of gapFills) {
       expect(gapFill.options).toContain(gapFill.answer);
     }
   });

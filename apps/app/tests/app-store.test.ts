@@ -414,4 +414,41 @@ describe('app store', () => {
 
     expect(store.getState().crosswords).toEqual({});
   });
+
+  it('loads the gap sentences of the open lesson once, for its words', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Bahnhof\nFahrkarte\nGleis');
+    const lesson = await store.getState().startLesson();
+
+    await Promise.all([
+      store.getState().loadGapSentences(lesson.id),
+      store.getState().loadGapSentences(lesson.id),
+    ]);
+
+    expect(
+      store
+        .getState()
+        .gapSentences[lesson.id]?.map((sentence) => sentence.wordId),
+    ).toEqual([
+      'word-de-bahnhof',
+      'word-de-fahrkarte',
+      'word-de-gleis',
+      'word-de-bahnhof',
+      'word-de-fahrkarte',
+      'word-de-gleis',
+    ]);
+  });
+
+  it('forgets the gap sentences when the lesson is abandoned', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Gleis');
+    const lesson = await store.getState().startLesson();
+    await store.getState().loadGapSentences(lesson.id);
+
+    await store.getState().abandonLesson();
+
+    expect(store.getState().gapSentences).toEqual({});
+  });
 });

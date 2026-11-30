@@ -91,22 +91,31 @@ describe('mock AI service', () => {
     expect(storyProblems(story, lessonWords, 'B2')).toEqual([]);
   });
 
-  it('returns gap sentences with a hint in the native language', async () => {
+  it('writes an article and a word gap for every lesson word, articles first', async () => {
+    const lessonWords = demoWords.filter((word) =>
+      ['Bahnhof', 'Fahrkarte', 'Gleis'].includes(word.lemma),
+    );
     const { sentences } = await ai.generateGapSentences({
       languages: english,
-      words: demoWords,
+      words: lessonWords,
     });
 
-    expect(sentences.map((sentence) => sentence.answer)).toEqual([
-      'Fahrkarte',
-      'vom',
+    expect(
+      sentences.map((sentence) => [sentence.kind, sentence.answer]),
+    ).toEqual([
+      ['article', 'am'],
+      ['article', 'meine'],
+      ['article', 'vom'],
+      ['word', 'Bahnhof'],
+      ['word', 'Fahrkarte'],
+      ['word', 'Gleis'],
     ]);
-    expect(sentences[0]?.hint).toBe(
+    expect(sentences[4]?.hint).toBe(
       'She is looking for her ticket in the bag.',
     );
-    expect(sentences[0]?.options).toContain('Fahrkarte');
     for (const sentence of sentences) {
-      expect(demoWords.map((word) => word.id)).toContain(sentence.wordId);
+      expect(sentence.options).toContain(sentence.answer);
+      expect(lessonWords.map((word) => word.id)).toContain(sentence.wordId);
     }
   });
 
@@ -128,10 +137,14 @@ describe('mock AI service', () => {
   it('writes the gap hint in Russian when the native language is Russian', async () => {
     const { sentences } = await ai.generateGapSentences({
       languages: russian,
-      words: demoWords,
+      words: demoWords.filter((word) => word.lemma === 'Fahrkarte'),
     });
 
-    expect(sentences[0]?.hint).toBe('Она ищет свой билет в сумке.');
+    expect(sentences.map((sentence) => sentence.kind)).toEqual([
+      'article',
+      'word',
+    ]);
+    expect(sentences[1]?.hint).toBe('Она ищет свой билет в сумке.');
   });
 
   it('flags a plural form as pluralised', async () => {
@@ -238,5 +251,26 @@ describe('mock AI service', () => {
       'platform',
       'ticket',
     ]);
+  });
+
+  it('binds the designed gap sentences to a lesson word when no demo word is in the lesson', async () => {
+    const { sentences } = await ai.generateGapSentences({
+      languages: russian,
+      words: [{ ...demoWords[0]!, id: 'word-x', lemma: 'Unbekannt' }],
+    });
+
+    expect(sentences).toHaveLength(6);
+    expect(new Set(sentences.map((sentence) => sentence.wordId))).toEqual(
+      new Set(['word-x']),
+    );
+  });
+
+  it('writes no gap sentence for a lesson without words', async () => {
+    const { sentences } = await ai.generateGapSentences({
+      languages: russian,
+      words: [],
+    });
+
+    expect(sentences).toEqual([]);
   });
 });
