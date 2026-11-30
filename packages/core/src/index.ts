@@ -70,6 +70,9 @@ export type {
   TranslationCheckRequest,
   TranslationCheckResponse,
   TranslationCorrection,
+  TranslationPrompt,
+  TranslationPromptsRequest,
+  TranslationPromptsResponse,
 } from './ai';
 export {
   createInitialProfile,
@@ -149,3 +152,5 @@ export type {
 export { gapKinds } from './ai';
 export { areAllGapsPicked, gapFillResult } from './gap-fill';
 export type { GapFillChoices } from './gap-fill';
+export { firstTranslationDifference, translateResult } from './translate';
+export type { TranslationDifference } from './translate';

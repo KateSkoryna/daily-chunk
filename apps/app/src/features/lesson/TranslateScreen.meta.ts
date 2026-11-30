@@ -4,7 +4,7 @@ export const translateScreenMeta = {
   name: 'TranslateScreen',
   category: 'organism',
   description:
-    'Task 6 of the lesson: a sentence in the native language to write in German, the words to use as chips and a text box with a dictate button. After Check the result box shows a right answer or the answer with its fix and a short explanation; a fix offers Try again beside Next.',
+    'Task 7 of the lesson: three sentences in the native language, one at a time, to write in German, with a counter, the lesson words to use and a text box. After Check the result box shows a right answer, or the answer with its fix (or the right sentence when a word is missing or extra) and a short explanation; right under the task sit two secondary buttons in the pattern of the Listen and Translation buttons of the Read screen (natural width, gap-2.5), Check with the check icon and Next sentence (disabled until the sentence is checked; not shown on the last sentence). Changing the text hides the result so it can be checked again. Finish lesson, the one primary button, sits at the bottom and stays disabled until every sentence is checked, since this is the last task. The dictate button comes back when dictation is added.',
   spec: 'design/screens/Translate.dc.html (S8), plan.md §4',
   props: {
     lessonNumber: 'The number of the lesson, for the header',
@@ -12,22 +12,46 @@ export const translateScreenMeta = {
     nativeLanguage: 'The language of the prompt; part of the task name',
     targetLanguage: 'The language to write; part of the task name',
     prompt: 'The sentence to translate, in the native language',
-    wordsToUse: 'The lesson words the answer should use',
+    sentenceNumber: 'The number of the shown sentence, from 1',
+    sentenceCount: 'How many sentences the task has',
+    isLast: 'True on the last sentence; Next sentence is not shown',
+    isSentenceChecked:
+      'True once the shown sentence was checked; enables Next sentence',
+    areAllSentencesChecked:
+      'True once every sentence was checked; enables Finish lesson',
+    wordsToUse:
+      'The lesson words the answer should use; the Use row is hidden when empty',
     answer: 'The typed answer',
     feedback:
-      'null before the check; then correct, or almost with the wrong word, the right word and the explanation',
+      'null before the check; then correct, or almost with the wrong word (empty when a word is missing), the right word (empty when a word is extra), the right sentence and the explanation',
+    isChecking:
+      'True while the check runs; Check is disabled and the text box is read-only',
+    hasCheckFailed: 'True when the last check failed; shows a notice',
+    taskNames: 'The names of the lesson tasks, for the stepper',
+    onTaskSelect: 'Called with the step index when a stepper step is pressed',
     onAnswerChange: 'Called with the new text on every change',
-    onDictate: 'Called by the dictate button',
     onBack: 'Called by the back button',
+    onClose: 'Called by the quit button',
     onCheck: 'Called by the Check button',
-    onTryAgain: 'Called by Try again',
-    onContinue: 'Called by the Next button',
+    onNextSentence: 'Called by Next sentence',
+    onFinish: 'Called by Finish lesson',
   },
-  states: ['empty', 'typed', 'almost', 'correct'],
+  states: [
+    'empty',
+    'typed',
+    'checking',
+    'check failed',
+    'almost',
+    'correct',
+    'last sentence',
+    'all checked',
+  ],
   relationships: {
     composedOf: [
       'Screen',
       'LessonHeader',
+      'SectionLabel',
+      'Notice',
       'WordTag',
       'Textarea',
       'TopBar',
@@ -43,15 +67,16 @@ export const translateScreenMeta = {
   tokens: {
     color: ['border', 'card', 'muted-foreground'],
     typography: ['reading', 'ui', 'option', 'caption'],
-    spacing: ['2', '3', '3.5'],
+    spacing: ['2', '2.5', '3.5', '4'],
   },
   accessibility: [
-    'The text box and the dictate button have names from i18n',
+    'The text box has a name from i18n',
     'The result is announced as a status; the fix is told in words, not only shown by strike-through',
-    'Check stays disabled while the answer is empty',
+    'Check stays disabled while the answer is empty, the check runs or a result is shown',
+    'Next sentence and Finish lesson are real buttons that report disabled until they can be used',
   ],
   aiHints: {
-    useWhen: ['The route of task 6'],
+    useWhen: ['The route of task 7'],
     avoidWhen: ['Choosing from options: use the GapFillScreen'],
     invalid: [
       'A second primary button on the screen',

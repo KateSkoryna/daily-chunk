@@ -760,25 +760,26 @@ Status: final, all steps `DONE`. One branch `feat/phase-2-screens`, one PR.
 
 Branches are one per step (phase 3 is back to the normal rule).
 
-| Step      | Status | Branch                   |
-| --------- | ------ | ------------------------ |
-| 3.1       | DONE   | `feat/navigation-shell`  |
-| 3.2       | DONE   | `feat/storage`           |
-| 3.3       | DONE   | `feat/srs-scheduler`     |
-| 3.4       | DONE   | `feat/ai-mocks`          |
-| 3.5       | DONE   | `feat/home-screen`       |
-| 3.6       | DONE   | `feat/confirm-screen`    |
-| 3.7       | DONE   | `feat/flashcards-screen` |
-| 3.8       | DONE   | `feat/listen-screen`     |
-| 3.9       | DONE   | `feat/read-screen`       |
-| 3.9b      | DONE   | `feat/tips-lamp`         |
-| 3.9c      | DONE   | `feat/word-chips-input`  |
-| 3.9d      | DONE   | `feat/read-quiz`         |
-| 3.10      | DONE   | `feat/answer-screen`     |
-| 3.10b     | DONE   | `feat/crossword-screen`  |
-| 3.11      | DONE   | `feat/gap-fill-screen`   |
-| 3.12–3.13 | TODO   | `feat/<screen>-screen`   |
-| 3.14      | TODO   | `chore/phase-3-review`   |
+| Step  | Status | Branch                   |
+| ----- | ------ | ------------------------ |
+| 3.1   | DONE   | `feat/navigation-shell`  |
+| 3.2   | DONE   | `feat/storage`           |
+| 3.3   | DONE   | `feat/srs-scheduler`     |
+| 3.4   | DONE   | `feat/ai-mocks`          |
+| 3.5   | DONE   | `feat/home-screen`       |
+| 3.6   | DONE   | `feat/confirm-screen`    |
+| 3.7   | DONE   | `feat/flashcards-screen` |
+| 3.8   | DONE   | `feat/listen-screen`     |
+| 3.9   | DONE   | `feat/read-screen`       |
+| 3.9b  | DONE   | `feat/tips-lamp`         |
+| 3.9c  | DONE   | `feat/word-chips-input`  |
+| 3.9d  | DONE   | `feat/read-quiz`         |
+| 3.10  | DONE   | `feat/answer-screen`     |
+| 3.10b | DONE   | `feat/crossword-screen`  |
+| 3.11  | DONE   | `feat/gap-fill-screen`   |
+| 3.12  | DONE   | `feat/translate-screen`  |
+| 3.13  | TODO   | `feat/done-screen`       |
+| 3.14  | TODO   | `chore/phase-3-review`   |
 
 ### 3.1 Navigation shell
 
@@ -966,6 +967,21 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Review (first version, two sentences): 0 blocking, 2 medium, 3 low; fixed the double tap, the dead end for lessons without the demo words, the task number in the meta and a weak e2e step. Same double-tap pattern still in the flashcards, crossword, listen, read and answer routes: a follow-up for you to decide.
 - Owner decision (chat, same day): one Check button stays; the hint is hidden until asked for: a lamp without a border on the right of each sentence, and the hint opens in a card above the sentence. Built from the flashcard pieces: `TipButton` (now takes a ready `label` instead of a `word`) and `TipCard` (optional `title`, here "Hint"); `GapFill` lost its `hint` line and got two slots, `aside` (on the right of the sentence) and `overlay` (above it, no layout shift). One hint open at a time; tapping the lamp again closes it. Strings `gapFill.hint`, `gapFill.showHint` (EN and RU, **the Russian is mine**). `DESIGN.md` GapFill, TipButton and TipCard rows updated. Stories `GapFill/WithHint` and `GapFillScreen/HintOpen`; the e2e opens and closes the hint of sentence 5.
 - Evidence: `npx nx run-many -t lint typecheck check-meta --skip-nx-cache` → exit 0; `npx prettier --check .` → exit 0; `npx nx run @daily-chunk/app:e2e` → 9 e2e passed (navigation, storage, home, flashcards, crossword, listen, read, answer, gap fill); `npm run test:ci` (Ubuntu image) → 9 languages, 16 i18n, 134 core, 501 app passed.
+
+### 3.12 Translate (task 7)
+
+- Owner decisions (chat, 2026-11-30): three sentences, one at a time, as the design shows ("1 / 3"); the mic button is hidden until dictation is added (D12); a sentence counts as right when any try is correct, so Try again can still win it.
+- Result (`languages`): the target pack has `typingAlternatives` (German: ä ae, ö oe, ü ue, ß ss), so a person without umlauts on the keyboard can still answer.
+- Result (`core`): `AiService.generateTranslationPrompts` (`TranslationPrompt` = the native sentence and the ids of the lesson words to use); `translate.ts`: `firstTranslationDifference` (compares word by word, ignoring case, spaces, punctuation at the ends of words and the typing alternatives; names the first wrong word and the word that belongs there, an empty wrong word when one is missing) and `translateResult` (solved sentences out of all); tests in `translate.test.ts`.
+- Result (app): store `translationPrompts` / `loadTranslationPrompts` (same shape as the gap sentences, cleared when the lesson is abandoned) and `checkTranslation` (asks the AI service in the languages of the profile). Route `app/lesson/translate.tsx`: Check asks the service, Try again hides the fix and keeps the text, typing also hides it, Next moves to the next sentence and after the third saves the result and opens `/lesson/done` (a double tap moves once; coming back starts the task fresh). A failed check shows the "Chunk tripped" notice and Check works again; no prompts or a failed load show the notice with Back to Gap fill.
+- `TranslateScreen` got the header of the other task screens (Back, Quit, stepper with task names), a "Sentence 1 of 3" label, `isChecking`, `hasCheckFailed`, and no mic. The Use row is hidden when no lesson word fits the sentence. When the wrong word cannot be shown in place (a missing word), the box says "Right answer: …" instead. Strings `translate.sentence` and `translate.rightAnswer` (EN and RU, **the Russian is mine**); `translate.dictate` removed until dictation exists. Meta and stories rewritten (`Default`, `AlmostRight`, `MissingWord`, `RightAnswer`, `Checking`, `CheckFailed`, `WithoutWordsToUse`, `NarrowScreen`).
+- Mock: three sentences for Bahnhof + verspätet, Fahrkarte and Gleis; the first is the board's, **two are mine, please read them**: "У меня нет билета на поезд." / "I do not have a ticket for the train." → "Ich habe keine Fahrkarte für den Zug."; "Поезд на Берлин отправляется с третьего пути." / "The train to Berlin leaves from platform three." → "Der Zug nach Berlin fährt von Gleis drei ab." The mock check compares with its one right answer, so another good translation ("Gleis 3") is marked wrong until the real AI checks it; the explanation is one per sentence, not per mistake. A lesson without the demo words gets all three sentences with no Use row.
+- E2E: `e2e/translate.mjs` (in `npm run e2e`): "07 / EN → DE", "Sentence 1 of 3", no voice button, disabled Check; the board's mistake gives one fix and its explanation; Try again; the fix typed with "ae" is correct; sentence 2 left wrong; sentence 3 right; a double tap on Next opens `/lesson/done` once; the storage page shows `translate 2/3`. `e2e/navigation.mjs` now starts a demo lesson before its Quit and back-button checks on `/lesson/translate`, which needs a lesson now.
+- Screenshot at 390×844 (almost state) next to `Translate.dc.html`: same order and boxes. Differences, each a rule or a decision: Quit on the right and the counter as a section label (the header of every task screen, step 3.7 on); the Use chips are `WordTag` + word (phase 2); no mic (owner, above); Try again uses the `again` button (pink, DESIGN.md §9); the XP is the running total of the lesson. On desktop Next is `button-max` wide and centred in its half (DESIGN.md §9).
+- Owner request (chat, same day, replaces the "Finish lesson instead of Next" change and Try again): right under the task sit two `secondary` buttons (cyan border, like the Listen button): Check, and Next sentence, disabled until the shown sentence is checked and not shown on the last one. Finish lesson (`lesson.finish`, **Russian mine**: «Завершить урок») is the one primary button, at the bottom, disabled until all three sentences are checked. Try again is gone: changing the text hides the result and Check works again (Check is disabled while a result is shown). Strings: `translate.nextSentence` added, "Next →" (**Russian mine**: «Далее →»; "Next sentence" wrapped onto two lines on a 390 phone, and the counter already names the sentence), `translate.tryAgain` removed. `TranslateScreen` props: `isSentenceChecked`, `areAllSentencesChecked`, `onNextSentence`, `onFinish` (instead of `onTryAgain`, `onContinue`); the route keeps an outcome per sentence (unchecked, solved, missed; solved stays solved). Story `LastSentence`; the e2e walks the new buttons. Owner request (same day): Check and Next have the size and pattern of the Listen and Translation buttons on the Read screen: a `flex-row items-center gap-2.5` row of `secondary` buttons at their natural width, Check with the `check` icon, Next with an arrow in its text like "Next section →".
+- Learning note: `docs/learn/translate-task.md`.
+- Review: 0 blocking, 2 medium, 5 low. Fixed: a check result no longer lands on text changed while it ran (`Textarea` got `readOnly`, the text box is read-only during a check, and a ref guards against a double tap on Check); a wrong answer without a fix shows the failed notice instead of counting as correct; the meta names task 7; the mock check fails on a sentence it does not know instead of accepting it; `firstTranslationDifference` names an extra word (empty right word) and a missing word inside the sentence (empty wrong word), and the box then shows the right sentence; the story args pass the real fix; the route takes both languages from the profile. Left, named: a failed load of the sentences needs a new visit to retry (same as the other task routes).
+- Evidence: `npx nx run-many -t lint typecheck check-meta` → exit 0; `npx prettier --check .` → exit 0; `npm run e2e` → 10 e2e passed (navigation, storage, home, flashcards, crossword, listen, read, answer, gap fill, translate); `npm run test:ci` (Ubuntu image, after the review fixes) → 9 languages, 16 i18n, 142 core, 516 app passed; again after the owner's button changes → 10 languages, 16 i18n, 142 core, 518 app passed, 10 e2e passed.
 
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 

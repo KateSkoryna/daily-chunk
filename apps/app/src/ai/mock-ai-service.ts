@@ -1,9 +1,10 @@
-import type {
-  AiService,
-  NormalisedWord,
-  TranslationCorrection,
-  Word,
+import {
+  firstTranslationDifference,
+  type AiService,
+  type NormalisedWord,
+  type Word,
 } from '@daily-chunk/core';
+import { getTargetLanguagePack } from '@daily-chunk/languages';
 
 import { crosswordPuzzleFor } from '../mocks/crossword';
 import { gapFills } from '../mocks/gap-fill';
@@ -11,7 +12,7 @@ import {
   answerExercises,
   derLetzteZug,
   readAloudResult,
-  translateTask,
+  translateSentences,
 } from '../mocks/lesson-tasks';
 import { demoWords } from '../mocks/words';
 
@@ -115,18 +116,42 @@ export function createMockAiService(): AiService {
       return { sentences };
     },
 
-    async checkTranslation({ languages, attempt }) {
-      const { correction } = translateTask;
-      const isCorrect = attempt.trim() === correction.corrected;
-      const mockCorrection: TranslationCorrection = {
-        wrongWord: correction.wrongWord,
-        rightWord: correction.rightWord,
-        corrected: correction.corrected,
-        explanation: correction.explanation[languages.nativeLanguage],
-      };
+    async generateTranslationPrompts({ languages, words }) {
+      const lessonSentences = translateSentences.filter((sentence) =>
+        sentence.lemmas.some((lemma) =>
+          words.some((word) => word.lemma === lemma),
+        ),
+      );
+      const sentences =
+        lessonSentences.length > 0 ? lessonSentences : translateSentences;
       return {
-        isCorrect,
-        correction: isCorrect ? null : mockCorrection,
+        prompts: sentences.map((sentence) => ({
+          prompt: sentence.prompt[languages.nativeLanguage],
+          wordIds: words
+            .filter((word) => sentence.lemmas.includes(word.lemma))
+            .map((word) => word.id),
+        })),
+      };
+    },
+
+    async checkTranslation({ languages, prompt, attempt }) {
+      const sentence = translateSentences.find(
+        (candidate) => candidate.prompt[languages.nativeLanguage] === prompt,
+      );
+      if (!sentence) throw new Error('The mock does not know this sentence');
+      const difference = firstTranslationDifference(
+        attempt,
+        sentence.answer,
+        getTargetLanguagePack(languages.targetLanguage).typingAlternatives,
+      );
+      if (!difference) return { isCorrect: true, correction: null };
+      return {
+        isCorrect: false,
+        correction: {
+          ...difference,
+          corrected: sentence.answer,
+          explanation: sentence.explanation[languages.nativeLanguage],
+        },
       };
     },
 

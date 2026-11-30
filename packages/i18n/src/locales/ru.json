@@ -129,7 +129,8 @@
     "overviewIntro": "Семь заданий. Начинай с любого.",
     "overviewStart": "Начать",
     "taskDone": "Готово",
-    "nextSection": "Следующий раздел →"
+    "nextSection": "Следующий раздел →",
+    "finish": "Завершить урок"
   },
   "tutor": {
     "says": "Чанк говорит",
@@ -257,16 +258,17 @@
     "translation": "Перевод"
   },
   "translate": {
+    "sentence": "Предложение {{current}} из {{total}}",
     "use": "Используй:",
     "answerLabel": "Твой перевод",
-    "dictate": "Ответить голосом",
     "check": "Проверить",
-    "tryAgain": "Ещё раз",
+    "nextSentence": "Далее →",
     "verdict": {
       "almost": "Почти · 1 правка",
       "correct": "Верно"
     },
-    "correctionLabel": "Правильное предложение: {{sentence}}. Замени «{{wrong}}» на «{{right}}»."
+    "correctionLabel": "Правильное предложение: {{sentence}}. Замени «{{wrong}}» на «{{right}}».",
+    "rightAnswer": "Правильный ответ: {{sentence}}"
   },
   "menu": {
     "title": "Меню приложения",

@@ -13,6 +13,8 @@ import {
   type Lesson,
   type LessonTaskType,
   type TaskResult,
+  type TranslationCheckResponse,
+  type TranslationPrompt,
   type Profile,
   type Storage,
   type StoryResponse,
@@ -32,6 +34,7 @@ export type AppState = {
   answerExercises: Record<string, AnswerExercise[]>;
   crosswords: Record<string, CrosswordPuzzle>;
   gapSentences: Record<string, GapSentence[]>;
+  translationPrompts: Record<string, TranslationPrompt[]>;
   pluralInput: PluralInput | undefined;
   typedWordIds: string[];
   load: (appLanguage: AppLanguage) => Promise<void>;
@@ -43,6 +46,11 @@ export type AppState = {
   loadAnswerExercises: (lessonId: string) => Promise<void>;
   loadCrossword: (lessonId: string) => Promise<void>;
   loadGapSentences: (lessonId: string) => Promise<void>;
+  loadTranslationPrompts: (lessonId: string) => Promise<void>;
+  checkTranslation: (
+    prompt: string,
+    attempt: string,
+  ) => Promise<TranslationCheckResponse>;
 };
 
 type AppStoreDependencies = {
@@ -56,6 +64,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
   const pendingAnswerExercises = new Map<string, Promise<void>>();
   const pendingCrosswords = new Map<string, Promise<void>>();
   const pendingGapSentences = new Map<string, Promise<void>>();
+  const pendingTranslationPrompts = new Map<string, Promise<void>>();
 
   return createStore<AppState>((set, get) => ({
     status: 'idle',
@@ -66,6 +75,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
     answerExercises: {},
     crosswords: {},
     gapSentences: {},
+    translationPrompts: {},
     pluralInput: undefined,
     typedWordIds: [],
 
@@ -168,6 +178,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         answerExercises: {},
         crosswords: {},
         gapSentences: {},
+        translationPrompts: {},
         typedWordIds: [],
         pluralInput: undefined,
       });
@@ -345,6 +356,50 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         .finally(() => pendingGapSentences.delete(lessonId));
       pendingGapSentences.set(lessonId, request);
       return request;
+    },
+
+    loadTranslationPrompts: (lessonId) => {
+      const { profile, lessons, words, translationPrompts } = get();
+      const lesson = lessons.find((candidate) => candidate.id === lessonId);
+      if (!profile || !lesson || translationPrompts[lessonId]) {
+        return Promise.resolve();
+      }
+      const pendingPrompts = pendingTranslationPrompts.get(lessonId);
+      if (pendingPrompts) return pendingPrompts;
+      const lessonWords = lesson.wordIds.flatMap((wordId) =>
+        words.filter((word) => word.id === wordId),
+      );
+      const request = ai
+        .generateTranslationPrompts({
+          languages: profile.languages,
+          words: lessonWords,
+        })
+        .then(({ prompts }) => {
+          const isLessonOpen = get().lessons.some(
+            (candidate) => candidate.id === lessonId,
+          );
+          if (isLessonOpen) {
+            set((state) => ({
+              translationPrompts: {
+                ...state.translationPrompts,
+                [lessonId]: prompts,
+              },
+            }));
+          }
+        })
+        .finally(() => pendingTranslationPrompts.delete(lessonId));
+      pendingTranslationPrompts.set(lessonId, request);
+      return request;
+    },
+
+    checkTranslation: async (prompt, attempt) => {
+      const { profile } = get();
+      if (!profile) throw new Error('The profile is not loaded');
+      return ai.checkTranslation({
+        languages: profile.languages,
+        prompt,
+        attempt,
+      });
     },
   }));
 }

@@ -82,6 +82,10 @@ export type GapSentence = {
 export type GapSentencesRequest = AiRequest & { words: Word[] };
 export type GapSentencesResponse = { sentences: GapSentence[] };
 
+export type TranslationPrompt = { prompt: string; wordIds: string[] };
+export type TranslationPromptsRequest = AiRequest & { words: Word[] };
+export type TranslationPromptsResponse = { prompts: TranslationPrompt[] };
+
 export type TranslationCheckRequest = AiRequest & {
   prompt: string;
   attempt: string;
@@ -120,6 +124,9 @@ export type AiService = {
   generateAnswerExercises: (
     request: AnswerExercisesRequest,
   ) => Promise<AnswerExercisesResponse>;
+  generateTranslationPrompts: (
+    request: TranslationPromptsRequest,
+  ) => Promise<TranslationPromptsResponse>;
   checkTranslation: (
     request: TranslationCheckRequest,
   ) => Promise<TranslationCheckResponse>;

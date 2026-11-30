@@ -47,4 +47,13 @@ describe('getTargetLanguagePack', () => {
     expect(keyboardRows).toEqual(['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNMß']);
     expect(new Set(keyboardRows.join('')).size).toBe(30);
   });
+
+  it('lets a person type ä, ö, ü and ß as ae, oe, ue and ss', () => {
+    expect(getTargetLanguagePack('de').typingAlternatives).toEqual({
+      ä: 'ae',
+      ö: 'oe',
+      ü: 'ue',
+      ß: 'ss',
+    });
+  });
 });

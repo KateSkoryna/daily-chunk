@@ -10,6 +10,7 @@ type TextareaProps = {
   placeholder?: string;
   accessibilityLabel: string;
   trailing?: ReactNode;
+  readOnly?: boolean;
   className?: string;
 };
 
@@ -19,6 +20,7 @@ function Textarea({
   placeholder,
   accessibilityLabel,
   trailing,
+  readOnly = false,
   className,
 }: TextareaProps) {
   return (
@@ -30,6 +32,7 @@ function Textarea({
         placeholder={placeholder}
         {...placeholderProps}
         accessibilityLabel={accessibilityLabel}
+        readOnly={readOnly}
         textAlignVertical="top"
         className={cn(
           'min-h-36 border-2 border-field bg-card p-3 font-content text-body text-foreground outline-none placeholder:text-muted-foreground',
