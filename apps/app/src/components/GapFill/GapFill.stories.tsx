@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
-import { expect, within } from 'storybook/test';
+import { useState } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { toRem } from '../../lib/browser-rem';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
+import { TipButton } from '../TipButton/TipButton';
+import { TipCard } from '../TipCard/TipCard';
 import { ticketGapFill } from '../../mocks/gap-fill';
 import { OptionGrid } from '../OptionGrid/OptionGrid';
 import { GapFill } from './GapFill';
@@ -43,14 +46,13 @@ const meta = {
   render: ({ answer = null, status = 'open' }) => (
     <View className="gap-4 p-gutter">
       <WithText>
-        {(t, appLanguage) => (
+        {(t) => (
           <GapFill
             before={ticketGapFill.before}
             after={ticketGapFill.after}
             answer={answer}
             status={status}
             blankLabel={t('gapFill.blank')}
-            hint={ticketGapFill.hints[appLanguage]}
           >
             <OptionGrid
               options={ticketGapFill.options}
@@ -108,9 +110,6 @@ export const Default: Story = {
     )) {
       expect(await canvas.findByText(word)).toBeTruthy();
     }
-    expect(
-      await canvas.findByText(ticketGapFill.hints[appLanguageOf(globals)]),
-    ).toBeTruthy();
     expect(canvas.getAllByRole('radio')).toHaveLength(
       ticketGapFill.options.length,
     );
@@ -184,5 +183,69 @@ export const LongSentence: Story = {
     expect(last.getBoundingClientRect().height).toBeLessThan(
       blank.getBoundingClientRect().height * 2,
     );
+  },
+};
+
+function HintedGapFill() {
+  const [isHintOpen, setIsHintOpen] = useState(false);
+
+  return (
+    <View className="p-gutter pt-16">
+      <WithText>
+        {(t, appLanguage) => (
+          <GapFill
+            before={ticketGapFill.before}
+            after={ticketGapFill.after}
+            answer={null}
+            blankLabel={t('gapFill.blank')}
+            aside={
+              <TipButton
+                label={t('gapFill.showHint', { number: 1 })}
+                isOpen={isHintOpen}
+                onToggle={() => setIsHintOpen(!isHintOpen)}
+              />
+            }
+            overlay={
+              isHintOpen && (
+                <TipCard
+                  title={t('gapFill.hint')}
+                  tip={ticketGapFill.hints[appLanguage]}
+                />
+              )
+            }
+          />
+        )}
+      </WithText>
+    </View>
+  );
+}
+
+export const WithHint: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <HintedGapFill />,
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+    const hint = ticketGapFill.hints[appLanguageOf(globals)];
+    const lamp = await canvas.findByRole('button', {
+      name: t('gapFill.showHint', { number: 1 }),
+    });
+    const blank = canvas.getByTestId('gap-fill-blank');
+
+    expect(canvas.queryByText(hint)).toBeNull();
+    expect(lamp.getBoundingClientRect().left).toBeGreaterThan(
+      blank.getBoundingClientRect().right,
+    );
+
+    await userEvent.click(lamp);
+    const card = canvas.getByRole('group', { name: t('gapFill.hint') });
+
+    expect(canvas.getByText(hint)).toBeTruthy();
+    expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      blank.getBoundingClientRect().top,
+    );
+
+    await userEvent.click(lamp);
+    expect(canvas.queryByText(hint)).toBeNull();
   },
 };

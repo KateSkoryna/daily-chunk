@@ -24,7 +24,8 @@ type GapFillProps = {
   answer: string | null;
   status?: BlankStatus;
   blankLabel: string;
-  hint?: string;
+  aside?: ReactNode;
+  overlay?: ReactNode;
   children?: ReactNode;
 };
 
@@ -38,33 +39,39 @@ function GapFill({
   answer,
   status = 'open',
   blankLabel,
-  hint,
+  aside,
+  overlay,
   children,
 }: GapFillProps) {
   return (
     <View className="gap-3">
-      <View className="flex-row flex-wrap items-baseline gap-1">
-        {wordsOf(before).map((word, index) => (
-          <Text key={`before-${index}`}>{word}</Text>
-        ))}
-        <View
-          testID="gap-fill-blank"
-          role="group"
-          accessibilityLabel={answer ?? blankLabel}
-          className={cn(
-            'min-w-[6.875rem] items-center border-b-3',
-            blankClasses[status],
-          )}
-        >
-          <Text variant="option" className={blankTextClasses[status]}>
-            {answer ?? ' '}
-          </Text>
+      <View className="flex-row items-center gap-2">
+        <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline gap-1">
+          {wordsOf(before).map((word, index) => (
+            <Text key={`before-${index}`}>{word}</Text>
+          ))}
+          <View
+            testID="gap-fill-blank"
+            role="group"
+            accessibilityLabel={answer ?? blankLabel}
+            className={cn(
+              'min-w-[6.875rem] items-center border-b-3',
+              blankClasses[status],
+            )}
+          >
+            <Text variant="option" className={blankTextClasses[status]}>
+              {answer ?? ' '}
+            </Text>
+          </View>
+          {wordsOf(after).map((word, index) => (
+            <Text key={`after-${index}`}>{word}</Text>
+          ))}
         </View>
-        {wordsOf(after).map((word, index) => (
-          <Text key={`after-${index}`}>{word}</Text>
-        ))}
+        {aside}
+        {overlay ? (
+          <View className="absolute inset-x-0 bottom-full mb-2">{overlay}</View>
+        ) : null}
       </View>
-      {hint ? <Text variant="body-sm">{hint}</Text> : null}
       {children}
     </View>
   );

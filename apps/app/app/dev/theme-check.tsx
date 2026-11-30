@@ -363,7 +363,6 @@ export default function ThemeCheck() {
           after="in der Tasche."
           answer={pickedWord}
           blankLabel="Blank"
-          hint="She is looking for her ticket in the bag."
         >
           <OptionGrid
             options={['Fahrkarte', 'Fahrkarten', 'Bahnhof', 'Gleis']}
