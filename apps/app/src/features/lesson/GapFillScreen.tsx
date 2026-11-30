@@ -1,17 +1,22 @@
+import { areAllGapsPicked, type GapKind } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { GapFill } from '../../components/GapFill/GapFill';
-import { Icon } from '../../components/Icon/Icon';
 import { LessonHeader } from '../../components/LessonHeader/LessonHeader';
 import { OptionGrid } from '../../components/OptionGrid/OptionGrid';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
+import { TipButton } from '../../components/TipButton/TipButton';
+import { TipCard } from '../../components/TipCard/TipCard';
+import { TopBar } from '../../components/TopBar/TopBar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { lessonStep } from '../../lib/lesson-step';
 
 type GapFillExercise = {
+  kind: GapKind;
   before: string;
   after: string;
   answer: string;
@@ -22,34 +27,40 @@ type GapFillExercise = {
 type GapFillScreenProps = {
   lessonNumber: number;
   xp: number;
-  article: GapFillExercise;
-  word: GapFillExercise;
-  articleChoice: string | null;
-  wordChoice: string | null;
+  exercises: GapFillExercise[];
+  choices: (string | null)[];
   isChecked: boolean;
-  onArticleChoose: (option: string) => void;
-  onWordChoose: (option: string) => void;
+  taskNames: string[];
+  onTaskSelect: (step: number) => void;
+  onChoose: (index: number, option: string) => void;
   onBack: () => void;
+  onClose: () => void;
   onCheck: () => void;
   onContinue: () => void;
 };
 
 type ExerciseProps = {
   exercise: GapFillExercise;
+  number: number;
   choice: string | null;
   isChecked: boolean;
+  isHintOpen: boolean;
   groupLabel: string;
-  columns: 2 | 3;
   onChoose: (option: string) => void;
+  onHintToggle: () => void;
 };
+
+const optionColumns = { article: 3, word: 2 } satisfies Record<GapKind, 2 | 3>;
 
 function Exercise({
   exercise,
+  number,
   choice,
   isChecked,
+  isHintOpen,
   groupLabel,
-  columns,
   onChoose,
+  onHintToggle,
 }: ExerciseProps) {
   const { t } = useTranslation();
   const blankStatus = !isChecked
@@ -65,14 +76,23 @@ function Exercise({
       answer={choice}
       status={blankStatus}
       blankLabel={t('gapFill.blank')}
-      hint={exercise.hint}
+      aside={
+        <TipButton
+          label={t('gapFill.showHint', { number })}
+          isOpen={isHintOpen}
+          onToggle={onHintToggle}
+        />
+      }
+      overlay={
+        isHintOpen && <TipCard title={t('gapFill.hint')} tip={exercise.hint} />
+      }
     >
       <OptionGrid
         options={exercise.options}
         value={choice}
         onSelect={onChoose}
         correctAnswer={isChecked ? exercise.answer : undefined}
-        columns={columns}
+        columns={optionColumns[exercise.kind]}
         accessibilityLabel={groupLabel}
       />
     </GapFill>
@@ -82,29 +102,60 @@ function Exercise({
 function GapFillScreen({
   lessonNumber,
   xp,
-  article,
-  word,
-  articleChoice,
-  wordChoice,
+  exercises,
+  choices,
   isChecked,
-  onArticleChoose,
-  onWordChoose,
+  taskNames,
+  onTaskSelect,
+  onChoose,
   onBack,
+  onClose,
   onCheck,
   onContinue,
 }: GapFillScreenProps) {
   const { t } = useTranslation();
   const step = lessonStep('gap-fill');
-  const isAnswered = articleChoice !== null && wordChoice !== null;
+  const [openHintIndex, setOpenHintIndex] = useState<number | null>(null);
+  const isAnswered = areAllGapsPicked(exercises, choices);
+  const numbered = exercises.map((exercise, index) => ({
+    exercise,
+    index,
+    number: index + 1,
+  }));
+  const sections: {
+    kind: GapKind;
+    label: string;
+    groupLabel: (number: number) => string;
+  }[] = [
+    {
+      kind: 'article',
+      label: t('gapFill.articleSection'),
+      groupLabel: (number: number) => t('gapFill.pickArticleFor', { number }),
+    },
+    {
+      kind: 'word',
+      label: t('gapFill.wordSection'),
+      groupLabel: (number: number) => t('gapFill.pickWordFor', { number }),
+    },
+  ];
 
   return (
     <Screen className="gap-4">
       <LessonHeader
         left={
-          <Button variant="ghost" onPress={onBack}>
-            <Icon name="back" decorative />
-            <Text>{t('common.back')}</Text>
-          </Button>
+          <TopBar.Action
+            icon="back"
+            label={t('common.back')}
+            onPress={onBack}
+          />
+        }
+        right={
+          <TopBar.Action
+            icon="cross"
+            iconPosition="end"
+            label={t('lesson.quit')}
+            onPress={onClose}
+          />
         }
         lessonLabel={t('lesson.title', { number: lessonNumber })}
         stepLabel={t('lesson.stepLabel', {
@@ -114,29 +165,40 @@ function GapFillScreen({
         xpLabel={t('lesson.xpEarned', { count: xp })}
         stepCount={step.count}
         currentStep={step.current}
+        stepNames={taskNames}
+        onStepSelect={onTaskSelect}
       />
-      <View className="gap-2.5">
-        <SectionLabel>{t('gapFill.articleSection')}</SectionLabel>
-        <Exercise
-          exercise={article}
-          choice={articleChoice}
-          isChecked={isChecked}
-          groupLabel={t('gapFill.pickArticle')}
-          columns={3}
-          onChoose={onArticleChoose}
-        />
-      </View>
-      <View className="gap-2.5 border-t-2 border-border pt-4">
-        <SectionLabel>{t('gapFill.wordSection')}</SectionLabel>
-        <Exercise
-          exercise={word}
-          choice={wordChoice}
-          isChecked={isChecked}
-          groupLabel={t('gapFill.pickWord')}
-          columns={2}
-          onChoose={onWordChoose}
-        />
-      </View>
+      {sections.map((section, sectionIndex) => {
+        const items = numbered.filter(
+          ({ exercise }) => exercise.kind === section.kind,
+        );
+        if (items.length === 0) return null;
+        return (
+          <View
+            key={section.kind}
+            className={
+              sectionIndex > 0 ? 'gap-5 border-t-2 border-border pt-4' : 'gap-5'
+            }
+          >
+            <SectionLabel>{section.label}</SectionLabel>
+            {items.map(({ exercise, index, number }) => (
+              <Exercise
+                key={index}
+                exercise={exercise}
+                number={number}
+                choice={choices[index] ?? null}
+                isChecked={isChecked}
+                isHintOpen={openHintIndex === index}
+                groupLabel={section.groupLabel(number)}
+                onChoose={(option) => onChoose(index, option)}
+                onHintToggle={() =>
+                  setOpenHintIndex(openHintIndex === index ? null : index)
+                }
+              />
+            ))}
+          </View>
+        );
+      })}
       <View className="mt-auto">
         {isChecked ? (
           <Button onPress={onContinue}>
