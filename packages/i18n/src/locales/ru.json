@@ -145,7 +145,11 @@
     "articleSection": "A · Выбери артикль",
     "wordSection": "B · Выбери слово",
     "pickArticle": "Выбери артикль",
-    "check": "Проверить"
+    "check": "Проверить",
+    "pickArticleFor": "Выбери артикль, предложение {{number}}",
+    "pickWordFor": "Выбери слово, предложение {{number}}",
+    "hint": "Подсказка",
+    "showHint": "Показать подсказку к предложению {{number}}"
   },
   "articlePicker": {
     "label": "Выбери артикль"
