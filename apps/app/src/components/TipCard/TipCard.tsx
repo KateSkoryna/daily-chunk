@@ -7,16 +7,18 @@ import { Text, TextClassContext } from '../ui/text';
 
 type TipCardProps = {
   tip: string;
+  title?: string;
 };
 
-function TipCard({ tip }: TipCardProps) {
+function TipCard({ tip, title }: TipCardProps) {
   const { t } = useTranslation();
+  const heading = title ?? t('tip.card');
 
   return (
     <HardShadow>
       <View
         role="group"
-        accessibilityLabel={t('tip.card')}
+        accessibilityLabel={heading}
         className="flex-row items-start gap-2.5 border-2 border-ring bg-popover px-3 py-2.5"
       >
         <TextClassContext.Provider value="text-ring">
@@ -24,7 +26,7 @@ function TipCard({ tip }: TipCardProps) {
         </TextClassContext.Provider>
         <View className="min-w-0 flex-1">
           <Text variant="caption" className="uppercase">
-            {t('tip.card')}
+            {heading}
           </Text>
           <Text variant="body-sm">{tip}</Text>
         </View>

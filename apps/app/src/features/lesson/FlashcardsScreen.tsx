@@ -200,7 +200,7 @@ function FlashcardsScreen({
           corner={
             tip && (
               <TipButton
-                word={displayedWord(word)}
+                label={t('tip.button', { word: displayedWord(word) })}
                 isOpen={isTipOpen}
                 onToggle={onTipToggle}
               />
