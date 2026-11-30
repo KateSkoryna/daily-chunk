@@ -2,6 +2,7 @@ import type { Lesson, Profile, Storage, Word } from '@daily-chunk/core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMockAiService } from '../src/ai/mock-ai-service';
+import { translateSentences } from '../src/mocks/lesson-tasks';
 import { createAppStore } from '../src/state/app-store';
 
 function createFakeStorage(
@@ -450,5 +451,53 @@ describe('app store', () => {
     await store.getState().abandonLesson();
 
     expect(store.getState().gapSentences).toEqual({});
+  });
+
+  it('loads the translation prompts of the open lesson for its words', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Bahnhof\nFahrkarte\nGleis');
+    const lesson = await store.getState().startLesson();
+
+    await Promise.all([
+      store.getState().loadTranslationPrompts(lesson.id),
+      store.getState().loadTranslationPrompts(lesson.id),
+    ]);
+
+    expect(
+      store
+        .getState()
+        .translationPrompts[lesson.id]?.map((prompt) => prompt.wordIds),
+    ).toEqual([['word-de-bahnhof'], ['word-de-fahrkarte'], ['word-de-gleis']]);
+  });
+
+  it('forgets the translation prompts when the lesson is abandoned', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Gleis');
+    const lesson = await store.getState().startLesson();
+    await store.getState().loadTranslationPrompts(lesson.id);
+
+    await store.getState().abandonLesson();
+
+    expect(store.getState().translationPrompts).toEqual({});
+  });
+
+  it('checks a translation in the languages of the profile', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+
+    const result = await store
+      .getState()
+      .checkTranslation(
+        translateSentences[0]!.prompt.en,
+        'Mein Zug ist verspätet, ich warte in Bahnhof.',
+      );
+
+    expect(result.correction).toMatchObject({
+      wrongWord: 'in',
+      rightWord: 'am',
+      explanation: translateSentences[0]!.explanation.en,
+    });
   });
 });

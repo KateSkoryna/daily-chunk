@@ -7,7 +7,9 @@ import { AnswerFeedback } from '../../components/AnswerFeedback/AnswerFeedback';
 import { CorrectionSentence } from '../../components/CorrectionSentence/CorrectionSentence';
 import { Icon } from '../../components/Icon/Icon';
 import { LessonHeader } from '../../components/LessonHeader/LessonHeader';
+import { Notice } from '../../components/Notice/Notice';
 import { Screen } from '../../components/Screen/Screen';
+import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
 import { Textarea } from '../../components/Textarea/Textarea';
 import { TopBar } from '../../components/TopBar/TopBar';
 import { WordTag } from '../../components/WordTag/WordTag';
@@ -22,6 +24,7 @@ type TranslateFeedback =
       status: 'almost';
       wrongWord: string;
       rightWord: string;
+      corrected: string;
       explanation: string;
     };
 
@@ -31,15 +34,24 @@ type TranslateScreenProps = {
   nativeLanguage: NativeLanguage;
   targetLanguage: TargetLanguage;
   prompt: string;
+  sentenceNumber: number;
+  sentenceCount: number;
+  isLast: boolean;
+  isSentenceChecked: boolean;
+  areAllSentencesChecked: boolean;
   wordsToUse: Word[];
   answer: string;
   feedback: TranslateFeedback | null;
+  isChecking: boolean;
+  hasCheckFailed: boolean;
+  taskNames: string[];
+  onTaskSelect: (step: number) => void;
   onAnswerChange: (text: string) => void;
-  onDictate: () => void;
   onBack: () => void;
+  onClose: () => void;
   onCheck: () => void;
-  onTryAgain: () => void;
-  onContinue: () => void;
+  onNextSentence: () => void;
+  onFinish: () => void;
 };
 
 function WordToUse({ word }: { word: Word }) {
@@ -71,8 +83,9 @@ function Feedback({
     );
   }
 
-  const { wrongWord, rightWord, explanation } = feedback;
-  const parts = splitAroundWord(answer, wrongWord);
+  const { wrongWord, rightWord, corrected, explanation } = feedback;
+  const parts =
+    wrongWord && rightWord ? splitAroundWord(answer, wrongWord) : null;
 
   return (
     <AnswerFeedback status="almost" tabLabel={t('translate.verdict.almost')}>
@@ -89,7 +102,7 @@ function Feedback({
           })}
         />
       ) : (
-        <Text>{answer}</Text>
+        <Text>{t('translate.rightAnswer', { sentence: corrected })}</Text>
       )}
       <Text variant="caption">{explanation}</Text>
     </AnswerFeedback>
@@ -102,27 +115,45 @@ function TranslateScreen({
   nativeLanguage,
   targetLanguage,
   prompt,
+  sentenceNumber,
+  sentenceCount,
+  isLast,
+  isSentenceChecked,
+  areAllSentencesChecked,
   wordsToUse,
   answer,
   feedback,
+  isChecking,
+  hasCheckFailed,
+  taskNames,
+  onTaskSelect,
   onAnswerChange,
-  onDictate,
   onBack,
+  onClose,
   onCheck,
-  onTryAgain,
-  onContinue,
+  onNextSentence,
+  onFinish,
 }: TranslateScreenProps) {
   const { t } = useTranslation();
   const step = lessonStep('translate');
 
   return (
-    <Screen className="gap-3.5">
+    <Screen className="gap-4">
       <LessonHeader
         left={
-          <Button variant="ghost" onPress={onBack}>
-            <Icon name="back" decorative />
-            <Text>{t('common.back')}</Text>
-          </Button>
+          <TopBar.Action
+            icon="back"
+            label={t('common.back')}
+            onPress={onBack}
+          />
+        }
+        right={
+          <TopBar.Action
+            icon="cross"
+            iconPosition="end"
+            label={t('lesson.quit')}
+            onPress={onClose}
+          />
         }
         lessonLabel={t('lesson.title', { number: lessonNumber })}
         stepLabel={t('lesson.stepLabel', {
@@ -135,53 +166,61 @@ function TranslateScreen({
         xpLabel={t('lesson.xpEarned', { count: xp })}
         stepCount={step.count}
         currentStep={step.current}
+        stepNames={taskNames}
+        onStepSelect={onTaskSelect}
       />
-      <View className="border-2 border-border bg-card p-3.5">
-        <Text variant="reading">{prompt}</Text>
+      <View className="gap-2.5">
+        <SectionLabel>
+          {t('translate.sentence', {
+            current: sentenceNumber,
+            total: sentenceCount,
+          })}
+        </SectionLabel>
+        <View className="border-2 border-border bg-card p-3.5">
+          <Text variant="reading">{prompt}</Text>
+        </View>
       </View>
-      <View className="flex-row flex-wrap items-center gap-2">
-        <Text variant="ui" className="text-muted-foreground">
-          {t('translate.use')}
-        </Text>
-        {wordsToUse.map((word) => (
-          <WordToUse key={word.id} word={word} />
-        ))}
-      </View>
+      {wordsToUse.length > 0 ? (
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Text variant="ui" className="text-muted-foreground">
+            {t('translate.use')}
+          </Text>
+          {wordsToUse.map((word) => (
+            <WordToUse key={word.id} word={word} />
+          ))}
+        </View>
+      ) : null}
       <Textarea
         value={answer}
         onChangeText={onAnswerChange}
         accessibilityLabel={t('translate.answerLabel')}
-        trailing={
-          <TopBar.Button
-            variant="record"
-            icon="mic"
-            accessibilityLabel={t('translate.dictate')}
-            onPress={onDictate}
-          />
-        }
+        readOnly={isChecking}
       />
+      {hasCheckFailed ? <Notice>{t('lesson.somethingFailed')}</Notice> : null}
       {feedback ? <Feedback feedback={feedback} answer={answer} /> : null}
-      <View className="mt-auto flex-row gap-3">
-        {feedback === null ? (
-          <Button disabled={answer.trim() === ''} onPress={onCheck}>
-            <Text>{t('translate.check')}</Text>
+      <View className="flex-row items-center gap-2.5">
+        <Button
+          variant="secondary"
+          disabled={answer.trim() === '' || isChecking || feedback !== null}
+          onPress={onCheck}
+        >
+          <Icon name="check" decorative />
+          <Text>{t('translate.check')}</Text>
+        </Button>
+        {isLast ? null : (
+          <Button
+            variant="secondary"
+            disabled={!isSentenceChecked}
+            onPress={onNextSentence}
+          >
+            <Text>{t('translate.nextSentence')}</Text>
           </Button>
-        ) : (
-          <>
-            {feedback.status === 'almost' ? (
-              <View className="flex-1">
-                <Button variant="again" onPress={onTryAgain}>
-                  <Text>{t('translate.tryAgain')}</Text>
-                </Button>
-              </View>
-            ) : null}
-            <View className="flex-1">
-              <Button onPress={onContinue}>
-                <Text>{t('common.next')}</Text>
-              </Button>
-            </View>
-          </>
         )}
+      </View>
+      <View className="mt-auto">
+        <Button disabled={!areAllSentencesChecked} onPress={onFinish}>
+          <Text>{t('lesson.finish')}</Text>
+        </Button>
       </View>
     </Screen>
   );

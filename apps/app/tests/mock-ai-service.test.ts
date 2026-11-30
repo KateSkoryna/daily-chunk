@@ -7,7 +7,11 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { createMockAiService } from '../src/ai/mock-ai-service';
-import { derLetzteZug, translateTask } from '../src/mocks/lesson-tasks';
+import {
+  derLetzteZug,
+  translateAttempt,
+  translateSentences,
+} from '../src/mocks/lesson-tasks';
 import { demoWords } from '../src/mocks/words';
 
 const russian: LanguagePair = { targetLanguage: 'de', nativeLanguage: 'ru' };
@@ -119,17 +123,51 @@ describe('mock AI service', () => {
     }
   });
 
+  it('writes one translation prompt per sentence with a lesson word', async () => {
+    const lessonWords = demoWords.filter((word) =>
+      ['Bahnhof', 'Fahrkarte', 'Gleis'].includes(word.lemma),
+    );
+    const { prompts } = await ai.generateTranslationPrompts({
+      languages: russian,
+      words: lessonWords,
+    });
+    const idOf = (lemma: string) =>
+      lessonWords.find((word) => word.lemma === lemma)?.id;
+
+    expect(prompts).toEqual([
+      { prompt: translateSentences[0]!.prompt.ru, wordIds: [idOf('Bahnhof')] },
+      {
+        prompt: translateSentences[1]!.prompt.ru,
+        wordIds: [idOf('Fahrkarte')],
+      },
+      { prompt: translateSentences[2]!.prompt.ru, wordIds: [idOf('Gleis')] },
+    ]);
+  });
+
+  it('writes the three translation prompts for a lesson without the demo words', async () => {
+    const { prompts } = await ai.generateTranslationPrompts({
+      languages: english,
+      words: [],
+    });
+
+    expect(prompts.map((prompt) => prompt.prompt)).toEqual(
+      translateSentences.map((sentence) => sentence.prompt.en),
+    );
+    expect(prompts.every((prompt) => prompt.wordIds.length === 0)).toBe(true);
+  });
+
   it('corrects the demo mistake in the native language', async () => {
     const result = await ai.checkTranslation({
       languages: russian,
-      prompt: translateTask.prompt.ru,
-      attempt: translateTask.attempt,
+      prompt: translateSentences[0]!.prompt.ru,
+      attempt: translateAttempt,
     });
 
     expect(result.isCorrect).toBe(false);
     expect(result.correction).toMatchObject({
       wrongWord: 'in',
       rightWord: 'am',
+      corrected: translateSentences[0]!.answer,
     });
     expect(result.correction?.explanation).toContain('на вокзале');
   });
@@ -156,14 +194,19 @@ describe('mock AI service', () => {
     expect(words[0]).toMatchObject({ lemma: 'Gleis', wasPluralised: true });
   });
 
-  it('accepts the corrected sentence', async () => {
-    const result = await ai.checkTranslation({
-      languages: english,
-      prompt: translateTask.prompt.en,
-      attempt: translateTask.correction.corrected,
-    });
+  it('accepts the right sentence, also typed with ae and ue', async () => {
+    for (const sentence of translateSentences) {
+      const result = await ai.checkTranslation({
+        languages: english,
+        prompt: sentence.prompt.en,
+        attempt: sentence.answer
+          .replaceAll('ä', 'ae')
+          .replaceAll('ü', 'ue')
+          .toLowerCase(),
+      });
 
-    expect(result).toEqual({ isCorrect: true, correction: null });
+      expect(result).toEqual({ isCorrect: true, correction: null });
+    }
   });
 
   it('scores the read aloud demo with a tip in the native language', async () => {

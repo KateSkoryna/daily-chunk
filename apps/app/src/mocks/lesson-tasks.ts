@@ -62,23 +62,53 @@ export const readAloudResult = {
   } satisfies Localised,
 };
 
-export const translateTask = {
-  prompt: {
-    ru: 'Мой поезд опаздывает, я жду на вокзале.',
-    en: 'My train is late, I am waiting at the station.',
-  } satisfies Localised,
-  wordIdsToUse: ['word-bahnhof', 'word-verspaetet'],
-  attempt: 'Mein Zug ist verspätet, ich warte in Bahnhof.',
-  correction: {
-    wrongWord: 'in',
-    rightWord: 'am',
-    corrected: 'Mein Zug ist verspätet, ich warte am Bahnhof.',
+export type MockTranslateSentence = {
+  lemmas: string[];
+  prompt: Localised;
+  answer: string;
+  explanation: Localised;
+};
+
+export const translateSentences = [
+  {
+    lemmas: ['Bahnhof', 'verspätet'],
+    prompt: {
+      ru: 'Мой поезд опаздывает, я жду на вокзале.',
+      en: 'My train is late, I am waiting at the station.',
+    },
+    answer: 'Mein Zug ist verspätet, ich warte am Bahnhof.',
     explanation: {
       ru: '«Warten am Bahnhof» = на вокзале. an + dem = am, потому что der Bahnhof.',
       en: '"Warten am Bahnhof" = at the station. an + dem = am, because der Bahnhof.',
-    } satisfies Localised,
+    },
   },
-};
+  {
+    lemmas: ['Fahrkarte'],
+    prompt: {
+      ru: 'У меня нет билета на поезд.',
+      en: 'I do not have a ticket for the train.',
+    },
+    answer: 'Ich habe keine Fahrkarte für den Zug.',
+    explanation: {
+      ru: '«Keine Fahrkarte»: die Fahrkarte, поэтому keine. «Für» требует винительного падежа: für den Zug.',
+      en: '"Keine Fahrkarte": die Fahrkarte, so keine. "Für" takes the accusative: für den Zug.',
+    },
+  },
+  {
+    lemmas: ['Gleis'],
+    prompt: {
+      ru: 'Поезд на Берлин отправляется с третьего пути.',
+      en: 'The train to Berlin leaves from platform three.',
+    },
+    answer: 'Der Zug nach Berlin fährt von Gleis drei ab.',
+    explanation: {
+      ru: '«Von Gleis drei»: перед номером пути артикль не нужен. Abfahren делится: fährt … ab.',
+      en: '"Von Gleis drei": no article before a platform number. Abfahren splits: fährt … ab.',
+    },
+  },
+] satisfies MockTranslateSentence[];
+
+export const translateAttempt = 'Mein Zug ist verspätet, ich warte in Bahnhof.';
 
 export type MockAnswerExercise = {
   lemma: string;

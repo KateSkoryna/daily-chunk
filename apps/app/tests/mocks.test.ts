@@ -5,7 +5,8 @@ import { doneDemo, lessonThirteen } from '../src/mocks/lesson';
 import {
   derLetzteZug,
   readAloudResult,
-  translateTask,
+  translateAttempt,
+  translateSentences,
 } from '../src/mocks/lesson-tasks';
 import { homeDemo } from '../src/mocks/home';
 import { demoWords } from '../src/mocks/words';
@@ -79,17 +80,21 @@ describe('lesson task content', () => {
     }
   });
 
-  it('corrects the attempt to the corrected sentence', () => {
-    const { wrongWord, rightWord, corrected } = translateTask.correction;
-
-    expect(
-      translateTask.attempt.replace(` ${wrongWord} `, ` ${rightWord} `),
-    ).toBe(corrected);
+  it('has a demo attempt one word away from the first translation', () => {
+    expect(translateAttempt.replace(' in ', ' am ')).toBe(
+      translateSentences[0]!.answer,
+    );
   });
 
-  it('asks to use demo words', () => {
-    for (const wordId of translateTask.wordIdsToUse) {
-      expect(wordIds).toContain(wordId);
+  it('asks to translate three sentences that use demo words', () => {
+    const lemmas = demoWords.map((word) => word.lemma);
+
+    expect(translateSentences).toHaveLength(3);
+    for (const sentence of translateSentences) {
+      for (const lemma of sentence.lemmas) {
+        expect(lemmas).toContain(lemma);
+        expect(sentence.answer).toContain(lemma);
+      }
     }
   });
 

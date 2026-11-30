@@ -70,6 +70,9 @@ export type {
   TranslationCheckRequest,
   TranslationCheckResponse,
   TranslationCorrection,
+  TranslationPrompt,
+  TranslationPromptsRequest,
+  TranslationPromptsResponse,
 } from './ai';
 export {
   createInitialProfile,
