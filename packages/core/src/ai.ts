@@ -65,8 +65,13 @@ export type CrosswordRequest = AiRequest & {
 };
 export type CrosswordResponse = { puzzle: CrosswordPuzzle };
 
+export const gapKinds = ['article', 'word'] as const;
+
+export type GapKind = (typeof gapKinds)[number];
+
 export type GapSentence = {
   wordId: string;
+  kind: GapKind;
   before: string;
   after: string;
   answer: string;
