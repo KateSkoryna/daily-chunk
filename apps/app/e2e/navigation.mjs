@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
 const tabs = [
@@ -76,6 +77,7 @@ try {
     .getByRole('navigation', { name: 'App menu' })
     .waitFor({ state: 'hidden' });
 
+  await startDemoLesson(page, server.url);
   await openApp('/lesson/translate');
   await page.getByRole('button', { name: 'Quit' }).click();
   const dialog = page.getByRole('alertdialog');
@@ -88,6 +90,7 @@ try {
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
 
+  await startDemoLesson(page, server.url);
   await openApp('/');
   await page.evaluate(() => {
     window.history.pushState({}, '', '/lesson/translate');
