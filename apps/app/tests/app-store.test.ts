@@ -401,7 +401,7 @@ describe('app store', () => {
         .filter((entry) => entry.wordId)
         .map((entry) => entry.wordId),
     ).toEqual(['word-de-bahnhof', 'word-de-gleis', 'word-de-fahrkarte']);
-    expect(puzzle?.entries[0]?.translation).toBe('вокзал');
+    expect(puzzle?.entries[0]?.clueTranslation).toContain('Здание');
   });
 
   it('forgets the crossword when the lesson is abandoned', async () => {

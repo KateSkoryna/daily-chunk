@@ -30,7 +30,7 @@ const cell = (number, direction, position, letter) =>
 
 async function type(letters) {
   for (const letter of letters) {
-    await page.getByRole('button', { name: letter, exact: true }).click();
+    await page.keyboard.press(letter);
   }
 }
 
@@ -55,7 +55,13 @@ try {
     .getByText('Ein Gebäude, in dem sich Reisende und Züge treffen.')
     .waitFor();
   await page.getByText('Lesson word · 7 letters').waitFor();
-  await page.getByRole('group', { name: 'Keyboard' }).waitFor();
+  await page
+    .getByText('A building where travellers and trains meet.')
+    .waitFor();
+  assert.equal(
+    await page.getByRole('button', { name: 'Q', exact: true }).count(),
+    0,
+  );
 
   step('type a wrong letter');
   await type(['X']);
@@ -69,11 +75,11 @@ try {
   await page.getByText('Chunk filled in that letter. Keep going.').waitFor();
   await cell(1, 'down', 1, 'B').waitFor();
 
-  step('show the translation hint');
+  step('show the hint');
   await page
-    .getByRole('button', { name: 'Show a hint: the translation' })
+    .getByRole('button', { name: 'Show a hint: the word in a sentence' })
     .click();
-  await page.getByText('Hint: station').waitFor();
+  await page.getByText('Hint: Ich warte am ___.').waitFor();
   const usedHint = page.getByRole('button', { name: 'Hint used' });
   assert.equal(await usedHint.getAttribute('aria-disabled'), 'true');
 
@@ -84,7 +90,6 @@ try {
     .getByRole('status')
     .getByText('der Bahnhof', { exact: true })
     .waitFor();
-  assert.equal(await page.getByRole('group', { name: 'Keyboard' }).count(), 0);
 
   step('open the link word and close it again');
   await cell(2, 'across', 1).click();
@@ -92,7 +97,7 @@ try {
   await page
     .getByText('Link word: joins your words, does not count.')
     .waitFor();
-  await page.getByRole('button', { name: 'Close the keyboard' }).click();
+  await page.getByRole('button', { name: 'Close the word' }).click();
   await page
     .getByText(
       'Tap the first letter of a word, the one with a number, to start.',

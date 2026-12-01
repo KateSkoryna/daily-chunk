@@ -8,8 +8,8 @@ import type { NativeLanguage } from '@daily-chunk/languages';
 
 export type MockCrosswordEntry = Omit<
   CrosswordEntry,
-  'wordId' | 'translation'
-> & { translations: Required<Translations> };
+  'wordId' | 'clueTranslation'
+> & { clueTranslations: Required<Translations> };
 
 export const crosswordRows = 7;
 export const crosswordColumns = 9;
@@ -24,7 +24,11 @@ export const crosswordEntries = [
     lemma: 'Bahnhof',
     gender: 'masc',
     clue: 'Ein Gebäude, in dem sich Reisende und Züge treffen.',
-    translations: { ru: 'вокзал', en: 'station' },
+    clueTranslations: {
+      ru: 'Здание, где встречаются пассажиры и поезда.',
+      en: 'A building where travellers and trains meet.',
+    },
+    hint: 'Ich warte am ___.',
   },
   {
     number: 2,
@@ -35,7 +39,11 @@ export const crosswordEntries = [
     lemma: 'Zug',
     gender: 'masc',
     clue: 'Er fährt auf Schienen und hält am Bahnhof.',
-    translations: { ru: 'поезд', en: 'train' },
+    clueTranslations: {
+      ru: 'Он едет по рельсам и останавливается на вокзале.',
+      en: 'It runs on rails and stops at the station.',
+    },
+    hint: 'Der ___ fährt heute von Gleis drei ab.',
   },
   {
     number: 3,
@@ -46,7 +54,11 @@ export const crosswordEntries = [
     lemma: 'Gleis',
     gender: 'neut',
     clue: 'Zwei Schienen mit einer Nummer, von denen der Zug abfährt.',
-    translations: { ru: 'путь, платформа', en: 'platform' },
+    clueTranslations: {
+      ru: 'Два рельса с номером, от которых отправляется поезд.',
+      en: 'Two rails with a number that the train leaves from.',
+    },
+    hint: 'Der Zug fährt heute von ___ drei ab.',
   },
   {
     number: 4,
@@ -57,7 +69,11 @@ export const crosswordEntries = [
     lemma: 'Fahrkarte',
     gender: 'fem',
     clue: 'Ohne sie darfst du nicht mitfahren. Du kaufst sie am Automaten.',
-    translations: { ru: 'билет', en: 'ticket' },
+    clueTranslations: {
+      ru: 'Без него ехать нельзя. Его покупают в автомате.',
+      en: 'You may not ride without it. You buy it from the machine.',
+    },
+    hint: 'Sie sucht ihre ___ in der Tasche.',
   },
 ] satisfies MockCrosswordEntry[];
 
@@ -71,10 +87,10 @@ export function crosswordPuzzleFor(
     rows: crosswordRows,
     columns: crosswordColumns,
     givenCells: crosswordGivenCells,
-    entries: crosswordEntries.map(({ translations, ...entry }) => ({
+    entries: crosswordEntries.map(({ clueTranslations, ...entry }) => ({
       ...entry,
       wordId: words.find((word) => word.lemma === entry.lemma)?.id ?? null,
-      translation: translations[nativeLanguage],
+      clueTranslation: clueTranslations[nativeLanguage],
     })),
   };
 }

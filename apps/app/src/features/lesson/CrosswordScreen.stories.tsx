@@ -7,7 +7,6 @@ import {
   typeCrosswordLetter,
   type CrosswordSession,
 } from '@daily-chunk/core';
-import { getTargetLanguagePack } from '@daily-chunk/languages';
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -27,7 +26,6 @@ const puzzles = {
   ru: crosswordPuzzleFor(demoWords, 'ru'),
 };
 const puzzle = puzzles.en;
-const { keyboardRows } = getTargetLanguagePack('de');
 
 function typed(session: CrosswordSession, letters: string) {
   return [...letters].reduce(
@@ -112,7 +110,6 @@ const meta = {
     xp: stepXpDemo.crossword,
     puzzle,
     session: start,
-    keyboardRows,
     targetLanguage: 'de',
     taskNames: [],
     onTaskSelect: fn(),
@@ -147,11 +144,6 @@ export const Default: Story = {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText(t('crossword.start'))).toBeTruthy();
-    expect(
-      canvas
-        .getByRole('button', { name: t('lesson.nextSection') })
-        .getAttribute('aria-disabled'),
-    ).toBe('true');
 
     await userEvent.click(
       canvas.getByRole('button', { name: firstCellName(t) }),
@@ -162,13 +154,8 @@ export const Default: Story = {
     expect(
       canvas.getByText(t('crossword.lessonWordInfo', { count: 7 })),
     ).toBeTruthy();
-    expect(
-      canvas
-        .getByRole('button', { name: t('lesson.nextSection') })
-        .getAttribute('aria-disabled'),
-    ).toBe('true');
 
-    await userEvent.click(canvas.getByRole('button', { name: 'B' }));
+    await userEvent.keyboard('b');
 
     expect(args.onKeyPress).toHaveBeenCalledWith('B');
     expect(
@@ -200,8 +187,11 @@ export const WordOpen: Story = {
     const canvas = within(canvasElement);
 
     expect(
-      await canvas.findByRole('group', { name: t('crossword.keyboard') }),
+      await canvas.findByText(
+        puzzles[appLanguageOf(globals)].entries[0]!.clueTranslation,
+      ),
     ).toBeTruthy();
+    expect(canvas.queryByRole('button', { name: 'Q' })).toBeNull();
     expect(
       canvas.getByRole('button', { name: t('crossword.showHint') }),
     ).toBeTruthy();
@@ -214,14 +204,15 @@ export const WrongLetter: Story = {
     const t = textFor(globals);
     const canvas = within(canvasElement);
 
-    await userEvent.click(await canvas.findByRole('button', { name: 'X' }));
+    await canvas.findByLabelText(t('crossword.keyboard'));
+    await userEvent.keyboard('x');
 
     expect(
       canvas.getByText(t('crossword.wrong', { letter: 'X', count: 2 })),
     ).toBeTruthy();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Y' }));
-    await userEvent.click(canvas.getByRole('button', { name: 'Z' }));
+    await userEvent.keyboard('y');
+    await userEvent.keyboard('z');
 
     expect(canvas.getByText(t('crossword.filled'))).toBeTruthy();
   },
@@ -232,16 +223,18 @@ export const HintShown: Story = {
   play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
-    const translation = puzzles[appLanguageOf(globals)].entries[0]!.translation;
+    const { hint, lemma } = puzzles[appLanguageOf(globals)].entries[0]!;
 
-    expect(canvas.queryByText(t('crossword.hint', { translation }))).toBeNull();
+    expect(hint).not.toContain(lemma);
+
+    expect(canvas.queryByText(t('crossword.hint', { hint }))).toBeNull();
 
     await userEvent.click(
       await canvas.findByRole('button', { name: t('crossword.showHint') }),
     );
 
     expect(args.onHint).toHaveBeenCalledTimes(1);
-    expect(canvas.getByText(t('crossword.hint', { translation }))).toBeTruthy();
+    expect(canvas.getByText(t('crossword.hint', { hint }))).toBeTruthy();
     expect(
       canvas
         .getByRole('button', { name: t('crossword.hintUsed') })
@@ -306,18 +299,11 @@ export const WideScreen: Story = {
     const grid = (
       await canvas.findByRole('group', { name: t('crossword.grid') })
     ).getBoundingClientRect();
-    const keyboard = canvas
-      .getByRole('group', { name: t('crossword.keyboard') })
-      .getBoundingClientRect();
-    const next = canvas
-      .getByRole('button', { name: t('lesson.nextSection') })
-      .getBoundingClientRect();
+    const panel = canvas.getByTestId('crossword-panel').getBoundingClientRect();
 
     expect(window.innerWidth).toBeGreaterThanOrEqual(1024);
-    expect(keyboard.left).toBeGreaterThan(grid.right);
-    expect(Math.abs(keyboard.width - grid.width)).toBeLessThan(2);
-    expect(next.top).toBeGreaterThan(Math.max(grid.bottom, keyboard.bottom));
-    expect(next.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(panel.left).toBeGreaterThan(grid.right);
+    expect(Math.abs(panel.width - grid.width)).toBeLessThan(2);
   },
 };
 
@@ -330,11 +316,9 @@ export const WideGrid: Story = {
     const grid = (
       await canvas.findByRole('group', { name: t('crossword.grid') })
     ).getBoundingClientRect();
-    const keyboard = canvas
-      .getByRole('group', { name: t('crossword.keyboard') })
-      .getBoundingClientRect();
+    const panel = canvas.getByTestId('crossword-panel').getBoundingClientRect();
 
-    expect(grid.width / keyboard.width).toBeCloseTo(15 / 9, 1);
+    expect(grid.width / panel.width).toBeCloseTo(15 / 9, 1);
   },
 };
 
@@ -376,9 +360,7 @@ export const NarrowScreen: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
-    await within(canvasElement).findByRole('group', {
-      name: t('crossword.keyboard'),
-    });
+    await within(canvasElement).findByLabelText(t('crossword.keyboard'));
 
     expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
       canvasElement.clientWidth,

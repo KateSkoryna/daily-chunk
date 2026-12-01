@@ -278,22 +278,23 @@ describe('mock AI service', () => {
       ['Gleis', 'word-gleis'],
       ['Fahrkarte', 'word-fahrkarte'],
     ]);
-    expect(puzzle.entries[0]?.translation).toBe('вокзал');
+    expect(puzzle.entries[0]?.clueTranslation).toContain('Здание');
   });
 
-  it('writes the crossword hints in the native language of the learner', async () => {
+  it('translates the crossword clues and never gives the answer in a hint', async () => {
     const { puzzle } = await ai.generateCrossword({
       languages: english,
       words: demoWords,
       level: 'B2',
     });
 
-    expect(puzzle.entries.map((entry) => entry.translation)).toEqual([
-      'station',
-      'train',
-      'platform',
-      'ticket',
-    ]);
+    expect(puzzle.entries[0]?.clueTranslation).toBe(
+      'A building where travellers and trains meet.',
+    );
+    for (const { hint, lemma } of puzzle.entries) {
+      expect(hint).toContain('___');
+      expect(hint).not.toContain(lemma);
+    }
   });
 
   it('binds the designed gap sentences to a lesson word when no demo word is in the lesson', async () => {
