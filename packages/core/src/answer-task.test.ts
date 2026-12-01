@@ -9,6 +9,7 @@ import {
   expectedAnswerWord,
   isLastAnswerExercise,
   nextAnswerExercise,
+  previousAnswerExercise,
   recordAnswerTap,
   shouldHintAnswerWord,
 } from './answer-task';
@@ -114,6 +115,16 @@ describe('answer session', () => {
 
     expect(shouldHintAnswerWord(session)).toBe(false);
     expect(session.mistakes).toEqual([3, 0]);
+  });
+
+  it('goes back to the previous question and keeps the mistakes', () => {
+    let session = recordAnswerTap(createAnswerSession(2), false);
+    expect(previousAnswerExercise(session)).toBe(session);
+
+    session = previousAnswerExercise(nextAnswerExercise(session));
+
+    expect(session.index).toBe(0);
+    expect(session.mistakes).toEqual([1, 0]);
   });
 
   it('starts the next question without a hint and scores only clean questions', () => {

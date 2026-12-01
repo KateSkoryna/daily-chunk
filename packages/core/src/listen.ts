@@ -6,6 +6,7 @@ export type ListenSession = {
   wordIds: string[];
   phraseIndex: number;
   repeats: number[];
+  played: boolean[];
 };
 
 export function createListenSession(wordIds: string[]): ListenSession {
@@ -13,6 +14,7 @@ export function createListenSession(wordIds: string[]): ListenSession {
     wordIds: [...wordIds],
     phraseIndex: 0,
     repeats: wordIds.map(() => 0),
+    played: wordIds.map(() => false),
   };
 }
 
@@ -58,4 +60,24 @@ export function listenResult(session: ListenSession): TaskResult {
     correct: session.repeats.filter((count) => count > 0).length,
     total: session.wordIds.length,
   };
+}
+
+export function recordListenPlayed(session: ListenSession): ListenSession {
+  return {
+    ...session,
+    played: session.played.map(
+      (isPlayed, index) => isPlayed || index === session.phraseIndex,
+    ),
+  };
+}
+
+export function isListenFinished(
+  session: ListenSession,
+  canRecord: boolean,
+): boolean {
+  return session.wordIds.every(
+    (_wordId, index) =>
+      (session.repeats[index] ?? 0) > 0 ||
+      (!canRecord && session.played[index] === true),
+  );
 }
