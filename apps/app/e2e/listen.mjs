@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { finishFlashcards, waitForSectionDone } from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -45,8 +46,7 @@ const step = (name) => {
 try {
   step('start the lesson and finish the flashcards');
   await startDemoLesson(page, server.url);
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/crossword');
+  await finishFlashcards(page);
   await page.getByRole('button', { name: 'Go to: Listen & shadow' }).click();
   await page.waitForURL('**/lesson/listen');
   await page.getByText('Phrase 1 of 3 · Repeat 1 of 3').waitFor();
@@ -89,11 +89,11 @@ try {
   await page.getByRole('button', { name: /^3.*Listen & shadow/ }).click();
   await page.waitForURL('**/lesson/listen');
 
-  step('go back to the crossword from the header');
+  step('go back to the list of sections from the header');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await page.waitForURL('**/lesson/crossword');
+  await page.waitForURL('**/lesson/overview');
   assert.equal(await page.getByRole('alertdialog').count(), 0);
-  await page.getByRole('button', { name: 'Go to: Listen & shadow' }).click();
+  await page.getByRole('button', { name: /^3.*Listen & shadow/ }).click();
   await page.waitForURL('**/lesson/listen');
 
   step('see only the play controls on the Listen tab');
@@ -154,13 +154,23 @@ try {
   await page.getByText('Phrase 2 of 3 · Repeat 1 of 3').waitFor();
   await page.getByRole('button', { name: 'Next phrase' }).click();
   await page.getByText('Phrase 3 of 3 · Repeat 1 of 3').waitFor();
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/read');
-  assert.equal(pathname(), '/lesson/read');
+
+  step('see the section screen by itself once every phrase is recorded');
+  for (const phrase of [2, 3]) {
+    await page
+      .getByRole('button', { name: `Phrase ${phrase}`, exact: true })
+      .click();
+    await page.getByText(`Phrase ${phrase} of 3 · Repeat 1 of 3`).waitFor();
+    await page.getByRole('button', { name: 'Record your repeat' }).click();
+    await page.waitForTimeout(800);
+    await page.getByRole('button', { name: 'Stop recording' }).click();
+    await page.getByText(`Phrase ${phrase} of 3 · Repeat 2 of 3`).waitFor();
+  }
+  await waitForSectionDone(page, 'Sheriff badge: 2 of 7');
 
   step('read the saved result');
   await page.goto(`${server.url}/dev/storage-check`);
-  await page.getByText('lesson: lesson-1 flashcards 3/3 listen 1/3').waitFor();
+  await page.getByText('lesson: lesson-1 flashcards 3/3 listen 3/3').waitFor();
 
   step('quit from the listen screen');
   await page.goto(`${server.url}/lesson/listen`);

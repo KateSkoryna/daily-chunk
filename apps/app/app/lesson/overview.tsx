@@ -1,4 +1,4 @@
-import { lessonTaskTypes, placeholderTaskBonusXp } from '@daily-chunk/core';
+import { lessonTaskTypes, sectionXp } from '@daily-chunk/core';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
@@ -35,7 +35,7 @@ export default function LessonOverviewRoute() {
       lessonNumber={lesson.number}
       completedTasks={completedTasks}
       earnedXp={Object.fromEntries(
-        completedTasks.map((task) => [task, placeholderTaskBonusXp[task]]),
+        completedTasks.map((task) => [task, sectionXp]),
       )}
       nativeLanguage={profile.languages.nativeLanguage}
       targetLanguage={words[0]?.targetLanguage ?? 'de'}

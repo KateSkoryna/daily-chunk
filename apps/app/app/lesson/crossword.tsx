@@ -1,4 +1,5 @@
 import {
+  areLessonWordsFound,
   closeCrosswordEntry,
   createCrosswordSession,
   crosswordEntryAt,
@@ -12,14 +13,16 @@ import {
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import { getTargetLanguagePack } from '@daily-chunk/languages';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 
 import { Notice } from '../../src/components/Notice/Notice';
 import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { CrosswordScreen } from '../../src/features/lesson/CrosswordScreen';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
 type CrosswordTaskProps = {
@@ -34,23 +37,23 @@ function LoadedCrosswordTask({
   languages,
 }: CrosswordTaskProps) {
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const [session, setSession] = useState(() => createCrosswordSession(puzzle));
   const navigation = useLessonNavigation({
     task: 'crossword',
+    hasProgress:
+      Object.keys(session.letters).length > puzzle.givenCells.length ||
+      session.hintedIndexes.length > 0 ||
+      Object.keys(session.wrongTries).length > 0,
     nativeLanguage: languages.nativeLanguage,
     targetLanguage: languages.targetLanguage,
   });
-  const isMoving = useRef(false);
-  const hasFinished = useRef(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      setSession(createCrosswordSession(puzzle));
-    }, [puzzle]),
-  );
+  const finish = useSectionFinish({
+    task: 'crossword',
+    result: areLessonWordsFound(puzzle, session)
+      ? crosswordResult(puzzle, session)
+      : null,
+  });
 
   function pressCell(key: string) {
     setSession((current) => {
@@ -61,28 +64,16 @@ function LoadedCrosswordTask({
     });
   }
 
-  async function goNext() {
-    if (isMoving.current) return;
-    isMoving.current = true;
-    try {
-      await saveTaskResult('crossword', crosswordResult(puzzle, session));
-      hasFinished.current = true;
-      router.push('/lesson/listen');
-    } catch {
-      return;
-    } finally {
-      isMoving.current = false;
-    }
-  }
-
   return (
     <CrosswordScreen
+      continueButton={<SectionContinue {...finish} />}
       lessonNumber={lesson.number}
       xp={lesson.xpEarned}
       puzzle={puzzle}
       session={session}
       targetLanguage={languages.targetLanguage}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onCellPress={pressCell}
       onKeyPress={(letter) =>
@@ -97,7 +88,6 @@ function LoadedCrosswordTask({
       }
       onHint={() => setSession(showCrosswordHint)}
       onCloseClue={() => setSession(closeCrosswordEntry)}
-      onNext={goNext}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
     />
@@ -148,7 +138,7 @@ export default function CrosswordRoute() {
 
   if (hasFailed || isEmpty) {
     return (
-      <CrosswordFailed onBack={() => router.replace('/lesson/flashcards')} />
+      <CrosswordFailed onBack={() => router.replace('/lesson/overview')} />
     );
   }
   if (!profile || !lesson || !puzzle) return null;

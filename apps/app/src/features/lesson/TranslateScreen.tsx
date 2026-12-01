@@ -1,6 +1,7 @@
 import type { Word } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { AnswerFeedback } from '../../components/AnswerFeedback/AnswerFeedback';
@@ -11,6 +12,7 @@ import { Notice } from '../../components/Notice/Notice';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
 import { Textarea } from '../../components/Textarea/Textarea';
+import { TaskNavigator } from '../../components/TaskNavigator/TaskNavigator';
 import { TopBar } from '../../components/TopBar/TopBar';
 import { WordTag } from '../../components/WordTag/WordTag';
 import { Button } from '../../components/ui/button';
@@ -29,6 +31,7 @@ type TranslateFeedback =
     };
 
 type TranslateScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   nativeLanguage: NativeLanguage;
@@ -38,20 +41,20 @@ type TranslateScreenProps = {
   sentenceCount: number;
   isLast: boolean;
   isSentenceChecked: boolean;
-  areAllSentencesChecked: boolean;
   wordsToUse: Word[];
   answer: string;
   feedback: TranslateFeedback | null;
   isChecking: boolean;
   hasCheckFailed: boolean;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onAnswerChange: (text: string) => void;
   onBack: () => void;
   onClose: () => void;
   onCheck: () => void;
+  onPreviousSentence: () => void;
   onNextSentence: () => void;
-  onFinish: () => void;
 };
 
 function WordToUse({ word }: { word: Word }) {
@@ -110,6 +113,7 @@ function Feedback({
 }
 
 function TranslateScreen({
+  continueButton,
   lessonNumber,
   xp,
   nativeLanguage,
@@ -119,20 +123,20 @@ function TranslateScreen({
   sentenceCount,
   isLast,
   isSentenceChecked,
-  areAllSentencesChecked,
   wordsToUse,
   answer,
   feedback,
   isChecking,
   hasCheckFailed,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onAnswerChange,
   onBack,
   onClose,
   onCheck,
+  onPreviousSentence,
   onNextSentence,
-  onFinish,
 }: TranslateScreenProps) {
   const { t } = useTranslation();
   const step = lessonStep('translate');
@@ -167,6 +171,7 @@ function TranslateScreen({
         stepCount={step.count}
         currentStep={step.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       <View className="gap-2.5">
@@ -207,21 +212,16 @@ function TranslateScreen({
           <Icon name="check" decorative />
           <Text>{t('translate.check')}</Text>
         </Button>
-        {isLast ? null : (
-          <Button
-            variant="secondary"
-            disabled={!isSentenceChecked}
-            onPress={onNextSentence}
-          >
-            <Text>{t('translate.nextSentence')}</Text>
-          </Button>
-        )}
       </View>
-      <View className="mt-auto">
-        <Button disabled={!areAllSentencesChecked} onPress={onFinish}>
-          <Text>{t('lesson.finish')}</Text>
-        </Button>
-      </View>
+      <TaskNavigator
+        canGoBack={sentenceNumber > 1 && !isChecking}
+        canGoOn={isSentenceChecked && !isLast && !isChecking}
+        onPrevious={onPreviousSentence}
+        onNext={onNextSentence}
+      />
+      {continueButton ? (
+        <View className="mt-auto">{continueButton}</View>
+      ) : null}
     </Screen>
   );
 }

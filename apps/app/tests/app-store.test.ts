@@ -1,3 +1,4 @@
+import { lessonTaskTypes } from '@daily-chunk/core';
 import type { Lesson, Profile, Storage, Word } from '@daily-chunk/core';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -347,7 +348,7 @@ describe('app store', () => {
 
     await store
       .getState()
-      .saveTaskResult('flashcards', { correct: 2, total: 3 });
+      .finishSection('flashcards', { correct: 2, total: 3 });
 
     expect(savedLessons.get('lesson-1')?.taskResults).toEqual({
       flashcards: { correct: 2, total: 3 },
@@ -365,9 +366,9 @@ describe('app store', () => {
     await store.getState().startLesson();
     await store
       .getState()
-      .saveTaskResult('flashcards', { correct: 1, total: 1 });
+      .finishSection('flashcards', { correct: 1, total: 1 });
 
-    await store.getState().saveTaskResult('listen', { correct: 3, total: 4 });
+    await store.getState().finishSection('listen', { correct: 3, total: 4 });
 
     expect(store.getState().lessons[0]?.taskResults).toEqual({
       flashcards: { correct: 1, total: 1 },
@@ -380,7 +381,7 @@ describe('app store', () => {
     await store.getState().load('en');
 
     await expect(
-      store.getState().saveTaskResult('flashcards', { correct: 1, total: 1 }),
+      store.getState().finishSection('flashcards', { correct: 1, total: 1 }),
     ).rejects.toThrow('There is no open lesson');
   });
 
@@ -499,5 +500,136 @@ describe('app store', () => {
       rightWord: 'am',
       explanation: translateSentences[0]!.explanation.en,
     });
+  });
+
+  it('gives 20 XP for a section once', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Gleis');
+    await store.getState().startLesson();
+    const result = { correct: 1, total: 1 };
+
+    const first = await store.getState().finishSection('flashcards', result);
+    expect(first).toMatchObject({
+      sectionXp: 20,
+      sectionsXp: 20,
+      finishedCount: 1,
+      nextTask: 'crossword',
+      lessonEnd: undefined,
+    });
+    expect(store.getState().sectionReward).toEqual(first);
+
+    store.getState().leaveSectionReward();
+    const repeat = await store.getState().finishSection('flashcards', result);
+    expect(repeat).toBe('crossword');
+    expect(store.getState().sectionReward).toBeUndefined();
+    expect(store.getState().lessons[0]?.xpEarned).toBe(20);
+  });
+
+  async function finishLesson(initial?: Parameters<typeof createStoreWith>[0]) {
+    const created = createStoreWith(initial);
+    const { store } = created;
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Gleis');
+    await store.getState().startLesson();
+    for (const task of lessonTaskTypes) {
+      await store.getState().finishSection(task, { correct: 1, total: 1 });
+    }
+    return created;
+  }
+
+  it('saves the finished lesson, its XP and its words before the reward is left', async () => {
+    const { store, storage, savedLessons, savedWords } = await finishLesson();
+
+    expect(store.getState().sectionReward).toMatchObject({
+      sectionsXp: 140,
+      nextTask: undefined,
+      lessonEnd: { lessonBonus: 100, streakBonus: 0, streakDays: 1 },
+    });
+    expect((await storage.profile.get())?.xp).toBe(240);
+    expect(savedLessons.get('lesson-1')?.completedAt).not.toBeNull();
+    expect(savedWords.get('word-de-gleis')?.reviewStage).toBe(1);
+    expect(store.getState().lessons[0]?.completedAt).toBeNull();
+
+    store.getState().leaveSectionReward();
+    expect(store.getState().profile?.xp).toBe(240);
+    expect(store.getState().lessons[0]?.completedAt).not.toBeNull();
+    expect(store.getState().words[0]?.reviewStage).toBe(1);
+  });
+
+  it('never deletes a finished lesson when the player leaves it', async () => {
+    const { store, savedLessons, savedWords } = await finishLesson();
+
+    await store.getState().abandonLesson();
+
+    expect(savedLessons.has('lesson-1')).toBe(true);
+    expect(savedWords.has('word-de-gleis')).toBe(true);
+    expect(store.getState().lessons[0]?.completedAt).not.toBeNull();
+  });
+
+  it('adds the streak bonus on a milestone day', async () => {
+    const base = createStoreWith();
+    await base.store.getState().load('en');
+    const profile = base.store.getState().profile!;
+    const { store } = await finishLesson({
+      profile: { ...profile, currentStreak: 6, lastStudyDate: '2026-11-19' },
+    });
+
+    expect(store.getState().sectionReward?.lessonEnd).toEqual({
+      lessonBonus: 100,
+      streakBonus: 60,
+      streakDays: 7,
+    });
+    store.getState().leaveSectionReward();
+    expect(store.getState().profile).toMatchObject({
+      xp: 300,
+      currentStreak: 7,
+    });
+  });
+
+  it('keeps the XP of the finished sections when the lesson is left', async () => {
+    const { store, storage } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Gleis');
+    await store.getState().startLesson();
+    const result = { correct: 1, total: 1 };
+    await store.getState().finishSection('flashcards', result);
+    await store.getState().finishSection('crossword', result);
+
+    await Promise.all([
+      store.getState().abandonLesson(),
+      store.getState().abandonLesson(),
+    ]);
+
+    expect(store.getState().lessons).toEqual([]);
+    expect(store.getState().profile).toMatchObject({
+      xp: 40,
+      currentStreak: 0,
+    });
+    expect((await storage.profile.get())?.xp).toBe(40);
+  });
+
+  it('does not bring a lesson back when it is left during a save', async () => {
+    const { store, savedLessons } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Gleis');
+    await store.getState().startLesson();
+
+    const finishing = store
+      .getState()
+      .finishSection('flashcards', { correct: 1, total: 1 });
+    await Promise.all([finishing, store.getState().abandonLesson()]);
+
+    expect(savedLessons.size).toBe(0);
+    expect(store.getState().lessons).toEqual([]);
+    expect(store.getState().sectionReward).toBeUndefined();
+  });
+
+  it('gives the lesson XP once when the last section is saved twice', async () => {
+    const { store, storage } = await finishLesson();
+
+    await store.getState().finishSection('translate', { correct: 1, total: 1 });
+
+    expect((await storage.profile.get())?.xp).toBe(240);
   });
 });

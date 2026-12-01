@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { displayedWord } from '../../lib/displayed-word';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { lessonStepNames } from '../../lib/lesson-step-names';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
@@ -22,6 +23,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo.listen,
     word: gleis,
@@ -52,7 +56,6 @@ const meta = {
     onPrevious: fn(),
     isLastPhrase: false,
     onNext: fn(),
-    onNextSection: fn(),
   },
   render: (args: ListenScreenProps) => (
     <View className="min-h-screen">
@@ -145,9 +148,9 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: t('listen.nextPhrase') }),
     );
-    await userEvent.click(
-      canvas.getByRole('button', { name: t('lesson.nextSection') }),
-    );
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
     await userEvent.click(
       canvas.getByRole('button', { name: t('common.back') }),
     );
@@ -160,7 +163,6 @@ export const Default: Story = {
     expect(args.onStepSelect).toHaveBeenCalledWith(2);
     expect(args.onPrevious).toHaveBeenCalledTimes(1);
     expect(args.onNext).toHaveBeenCalledTimes(1);
-    expect(args.onNextSection).toHaveBeenCalledTimes(1);
     expect(args.onBack).toHaveBeenCalledTimes(1);
     expect(args.onClose).toHaveBeenCalledTimes(1);
   },

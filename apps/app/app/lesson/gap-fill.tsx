@@ -6,14 +6,16 @@ import {
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import type { NativeLanguage } from '@daily-chunk/languages';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 
 import { Notice } from '../../src/components/Notice/Notice';
 import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { GapFillScreen } from '../../src/features/lesson/GapFillScreen';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
 type GapFillTaskProps = {
@@ -28,47 +30,30 @@ function LoadedGapFillTask({
   nativeLanguage,
 }: GapFillTaskProps) {
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const [choices, setChoices] = useState<GapFillChoices>([]);
   const [isChecked, setIsChecked] = useState(false);
   const navigation = useLessonNavigation({
     task: 'gap-fill',
+    hasProgress: choices.some(Boolean),
     nativeLanguage,
     targetLanguage: 'de',
   });
-  const isMoving = useRef(false);
-  const hasFinished = useRef(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      isMoving.current = false;
-      setChoices([]);
-      setIsChecked(false);
-    }, []),
-  );
-
-  async function goNext() {
-    if (isMoving.current) return;
-    isMoving.current = true;
-    try {
-      await saveTaskResult('gap-fill', gapFillResult(sentences, choices));
-      hasFinished.current = true;
-      router.push('/lesson/translate');
-    } catch {
-      isMoving.current = false;
-    }
-  }
+  const finish = useSectionFinish({
+    task: 'gap-fill',
+    result: isChecked ? gapFillResult(sentences, choices) : null,
+  });
 
   return (
     <GapFillScreen
+      continueButton={<SectionContinue {...finish} />}
       lessonNumber={lesson.number}
       xp={lesson.xpEarned}
       exercises={sentences}
       choices={choices}
       isChecked={isChecked}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onChoose={(index, option) =>
         setChoices((current) => {
@@ -78,7 +63,6 @@ function LoadedGapFillTask({
         })
       }
       onCheck={() => setIsChecked(true)}
-      onContinue={goNext}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
     />
@@ -128,7 +112,9 @@ export default function GapFillRoute() {
   const isEmpty = sentences !== undefined && sentences.length === 0;
 
   if (hasFailed || isEmpty) {
-    return <SentencesFailed onBack={() => router.replace('/lesson/answer')} />;
+    return (
+      <SentencesFailed onBack={() => router.replace('/lesson/overview')} />
+    );
   }
   if (!profile || !lesson || !sentences) return null;
 

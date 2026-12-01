@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { lessonStepNames } from '../../lib/lesson-step-names';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
 import { gapFills } from '../../mocks/gap-fill';
@@ -68,6 +69,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo['gap-fill'],
     exercises: [],
@@ -79,7 +83,6 @@ const meta = {
     onBack: fn(),
     onClose: fn(),
     onCheck: fn(),
-    onContinue: fn(),
   },
   render: (args) => <GapFillDemo {...args} />,
 } satisfies Meta<typeof GapFillScreen>;
@@ -138,9 +141,7 @@ export const Default: Story = {
     expect(canvas.getAllByLabelText(t('answer.correct'))).toHaveLength(5);
     expect(canvas.getAllByLabelText(t('answer.wrong'))).toHaveLength(1);
 
-    await userEvent.click(
-      canvas.getByRole('button', { name: t('common.next') }),
-    );
+    expect(canvas.queryByRole('button', { name: t('common.next') })).toBeNull();
     await userEvent.click(
       canvas.getByRole('button', { name: t('common.back') }),
     );
@@ -152,7 +153,6 @@ export const Default: Story = {
         name: t('lesson.goToTask', { task: t('lesson.tasks.answer') }),
       }),
     );
-    expect(args.onContinue).toHaveBeenCalledTimes(1);
     expect(args.onBack).toHaveBeenCalledTimes(1);
     expect(args.onClose).toHaveBeenCalledTimes(1);
     expect(args.onTaskSelect).toHaveBeenCalledWith(5);

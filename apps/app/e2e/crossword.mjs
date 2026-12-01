@@ -4,6 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import {
+  finishFlashcards,
+  goToNextSection,
+  waitForSectionDone,
+} from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -37,16 +42,13 @@ async function type(letters) {
 try {
   step('reach the crossword after the flashcards');
   await startDemoLesson(page, server.url);
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/crossword');
+  await finishFlashcards(page);
   await page
     .getByText(
       'Tap the first letter of a word, the one with a number, to start.',
     )
     .waitFor();
   await page.getByText('02 / Crossword').waitFor();
-  const next = page.getByRole('button', { name: 'Next section →' });
-  assert.equal(await next.getAttribute('aria-disabled'), 'true');
 
   step('open a word and see its clue');
   await cell(1, 'down', 1).click();
@@ -114,9 +116,8 @@ try {
   await page.getByText('All words found.').waitFor();
 
   step('go on to Listen & shadow');
-  assert.notEqual(await next.getAttribute('aria-disabled'), 'true');
-  await next.click();
-  await page.waitForURL('**/lesson/listen');
+  await waitForSectionDone(page, 'Sheriff badge: 2 of 7');
+  await goToNextSection(page, '/lesson/listen');
   assert.equal(pathname(), '/lesson/listen');
   await page
     .getByText('+40 XP', { exact: true })

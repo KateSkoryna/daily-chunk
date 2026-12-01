@@ -17,6 +17,7 @@ export const readScreenMeta = {
       'The words of the lesson, to find the gender and translation of a highlighted word',
     nativeLanguage: 'The language of the word card translation',
     activeWord: 'The word whose card is open, or none',
+    doneSteps: 'The finished sections (from 1), for the stepper',
     taskNames: 'The names of the seven tasks, for the stepper',
     onTaskSelect: 'Called with the number of the task picked in the stepper',
     onWordPress: 'Called with the tapped word',
@@ -25,7 +26,7 @@ export const readScreenMeta = {
     onPlayText:
       'Called by the listen button, to start or stop reading the whole text',
     onPlayWord: 'Called by the play button of the card',
-    onBack: 'Called by the back button',
+    onBack: 'Called by the back button: the list of sections',
     onClose: 'Called by the quit button',
     onStartQuiz: 'Called by the primary button, which starts the quiz',
   },

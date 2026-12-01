@@ -4,9 +4,10 @@ export const answerScreenMeta = {
   name: 'AnswerScreen',
   category: 'organism',
   description:
-    'Task 4 of the lesson: a question in the target language, as in a dialog, and the answer built by tapping word tiles in order. Every tap is checked at once: the right next word goes into the answer line; a wrong tile gets a pink border and a cross and stays in the pool. After three wrong taps in a row the right tile is marked with a cyan border and a lamp. When every word is placed, the sentence and its translation appear with the next button.',
+    'Task 4 of the lesson: a question in the target language, as in a dialog, and the answer built by tapping word tiles in order. Every tap is checked at once: the right next word goes into the answer line; a wrong tile gets a pink border and a cross and stays in the pool. After three wrong taps in a row the right tile is marked with a cyan border and a lamp. When every word is placed, the sentence and its translation appear and Next becomes active.',
   spec: 'owner request 2026-11-25 (no screen design), DESIGN.md §9.3',
   props: {
+    continueButton: 'The SectionContinue button of the section, at the bottom',
     lessonNumber: 'The number of the lesson, shown in the header',
     xp: 'The XP earned so far in this lesson',
     question: 'The question to answer, in the target language',
@@ -19,17 +20,22 @@ export const answerScreenMeta = {
     rightAnswer: 'The answer sentence, shown when every word is placed',
     translation:
       'The answer in the native language, shown when every word is placed',
-    isLast: 'True on the last question: the button leads to the next task',
+    isLast: 'True on the last question: Next is inactive',
+    doneSteps: 'The finished sections (from 1), for the stepper',
     taskNames: 'The names of the seven tasks, for the stepper',
     onTaskSelect: 'Called with the number of the task picked in the stepper',
     onTilePress: 'Called with the id of a pool tile that was pressed',
-    onNext: 'Called by the next button once every word is placed',
-    onBack: 'Called by the back button',
+    onPrevious: 'Called by Previous: the task before, as it was left',
+    onNext:
+      'Called by Next, which is inactive until the task is answered and on the last task',
+    onBack: 'Called by the back button: the list of sections',
     onClose: 'Called by the quit button',
   },
   states: ['empty', 'half built', 'wrong word', 'hint', 'done', 'done, last'],
   relationships: {
     composedOf: [
+      'TaskNavigator',
+      'SectionContinue',
       'Screen',
       'LessonHeader',
       'TopBar',
@@ -37,7 +43,6 @@ export const answerScreenMeta = {
       'SentenceBuilder',
       'AnswerFeedback',
       'Notice',
-      'Button',
     ],
     pairsWith: ['ReadQuizScreen', 'GapFillScreen'],
     usedIn: ['/lesson/answer'],

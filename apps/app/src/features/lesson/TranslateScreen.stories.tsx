@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { lessonStepNames } from '../../lib/lesson-step-names';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
 import { lessonThirteen, stepXpDemo } from '../../mocks/lesson';
@@ -49,7 +50,6 @@ function TranslateDemo({
   feedback,
   isLast,
   isSentenceChecked,
-  areAllSentencesChecked,
   onAnswerChange,
   onCheck,
   ...props
@@ -69,9 +69,6 @@ function TranslateDemo({
             prompt={firstSentence.prompt[appLanguage]}
             isLast={isLast}
             isSentenceChecked={wasChecked}
-            areAllSentencesChecked={
-              areAllSentencesChecked || (isLast && wasChecked)
-            }
             answer={text}
             feedback={isShowingResult ? feedbackFor(text, appLanguage) : null}
             onAnswerChange={(next) => {
@@ -101,6 +98,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo.translate,
     nativeLanguage: 'en',
@@ -110,7 +110,6 @@ const meta = {
     sentenceCount: translateSentences.length,
     isLast: false,
     isSentenceChecked: false,
-    areAllSentencesChecked: false,
     wordsToUse: [bahnhof, verspaetet],
     answer: '',
     feedback: null,
@@ -122,8 +121,8 @@ const meta = {
     onBack: fn(),
     onClose: fn(),
     onCheck: fn(),
+    onPreviousSentence: fn(),
     onNextSentence: fn(),
-    onFinish: fn(),
   },
   render: (args) => <TranslateDemo {...args} />,
 } satisfies Meta<typeof TranslateScreen>;
@@ -145,15 +144,13 @@ export const Default: Story = {
       name: t('translate.check'),
     });
     const nextSentence = canvas.getByRole('button', {
-      name: t('translate.nextSentence'),
+      name: t('lesson.nextTask'),
     });
-    const finish = canvas.getByRole('button', { name: t('lesson.finish') });
     const field = canvas.getByLabelText(t('translate.answerLabel'));
     const almost = t('translate.verdict.almost');
 
     expect(isDisabled(check)).toBe(true);
     expect(isDisabled(nextSentence)).toBe(true);
-    expect(isDisabled(finish)).toBe(true);
     expect(
       canvas.getByText(t('translate.sentence', { current: 1, total: 3 })),
     ).toBeTruthy();
@@ -164,9 +161,6 @@ export const Default: Story = {
     expect(
       check.getBoundingClientRect().top - field.getBoundingClientRect().bottom,
     ).toBeLessThan(48);
-    expect(check.getBoundingClientRect().bottom).toBeLessThan(
-      finish.getBoundingClientRect().top,
-    );
     const stepper = canvas.getByRole('toolbar', {
       name: t('lesson.stepLabel', {
         step: '07',
@@ -193,7 +187,6 @@ export const Default: Story = {
     ).toBeTruthy();
     expect(isDisabled(check)).toBe(true);
     expect(isDisabled(nextSentence)).toBe(false);
-    expect(isDisabled(finish)).toBe(true);
 
     await userEvent.type(field, ' ');
     expect(canvas.queryByText(almost)).toBeNull();
@@ -215,7 +208,6 @@ export const Default: Story = {
     expect(args.onBack).toHaveBeenCalledTimes(1);
     expect(args.onClose).toHaveBeenCalledTimes(1);
     expect(args.onTaskSelect).toHaveBeenCalledWith(6);
-    expect(args.onFinish).not.toHaveBeenCalled();
   },
 };
 
@@ -251,7 +243,7 @@ export const AlmostRight: Story = {
     );
     expect(fixed.textContent).toContain('Mein Zug ist verspätet, ich warte');
     const nextSentence = canvas.getByRole('button', {
-      name: t('translate.nextSentence'),
+      name: t('lesson.nextTask'),
     });
     expect(isDisabled(nextSentence)).toBe(false);
   },
@@ -299,23 +291,22 @@ export const LastSentence: Story = {
     const t = textFor(globals);
     const canvas = within(canvasElement);
     const field = await canvas.findByLabelText(t('translate.answerLabel'));
-    const finish = canvas.getByRole('button', { name: t('lesson.finish') });
 
     expect(
       canvas.getByText(t('translate.sentence', { current: 3, total: 3 })),
     ).toBeTruthy();
     expect(
-      canvas.queryByRole('button', { name: t('translate.nextSentence') }),
-    ).toBeNull();
-    expect(isDisabled(finish)).toBe(true);
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(
+      canvas.getByRole('button', { name: t('lesson.previousTask') }),
+    );
+    expect(args.onPreviousSentence).toHaveBeenCalledTimes(1);
 
     await userEvent.type(field, firstSentence.answer);
     await userEvent.click(
       canvas.getByRole('button', { name: t('translate.check') }),
     );
-    expect(isDisabled(finish)).toBe(false);
-    await userEvent.click(finish);
-    expect(args.onFinish).toHaveBeenCalledTimes(1);
   },
 };
 

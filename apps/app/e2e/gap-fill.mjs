@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { goToNextSection, waitForSectionDone } from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -16,7 +17,6 @@ page.on('pageerror', (error) => problems.push(error.message));
 page.on('console', (message) => {
   if (message.type() === 'error') problems.push(message.text());
 });
-const pathname = () => new URL(page.url()).pathname;
 let currentStep = 'start';
 const step = (name) => {
   currentStep = name;
@@ -68,26 +68,14 @@ try {
 
   step('check and see five right and one wrong');
   await check.click();
-  await page.getByRole('button', { name: 'Next' }).waitFor();
+  await page.getByLabel('Wrong').waitFor();
   assert.equal(await page.getByLabel('Correct').count(), 5);
   assert.equal(await page.getByLabel('Wrong').count(), 1);
   assert.equal(await page.getByRole('button', { name: 'Check' }).count(), 0);
 
-  step('go on to the translation task, once even on a double tap');
-  await page.getByRole('button', { name: 'Next' }).dblclick();
-  await page.waitForURL('**/lesson/translate');
-  assert.equal(pathname(), '/lesson/translate');
-
-  step('come back to a fresh task');
-  await page.goBack();
-  await page.waitForURL('**/lesson/gap-fill');
-  const freshCheck = page.getByRole('button', { name: 'Check' });
-  await freshCheck.waitFor();
-  assert.equal(await freshCheck.getAttribute('aria-disabled'), 'true');
-  assert.equal(
-    await page.locator('[role="radio"][aria-checked="true"]').count(),
-    0,
-  );
+  step('see the section screen by itself, then go on');
+  await waitForSectionDone(page, 'Sheriff badge: 1 of 7');
+  await goToNextSection(page, '/lesson/translate');
 
   step('read the saved result');
   await page.goto(`${server.url}/dev/storage-check`);

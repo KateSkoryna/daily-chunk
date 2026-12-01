@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { lessonStepNames } from '../../lib/lesson-step-names';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor, WithText } from '../../lib/story-text';
 import { lessonThirteen, stepXpDemo } from '../../mocks/lesson';
@@ -23,6 +24,7 @@ function QuizDemo({
   answers,
   questionIndex,
   onAnswer,
+  onPreviousQuestion,
   onNextQuestion,
   ...props
 }: ReadQuizScreenProps) {
@@ -45,6 +47,10 @@ function QuizDemo({
                 ),
               );
               onAnswer(option);
+            }}
+            onPreviousQuestion={() => {
+              setIndex((current) => current - 1);
+              onPreviousQuestion();
             }}
             onNextQuestion={() => {
               setIndex((current) => current + 1);
@@ -69,6 +75,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo.read,
     questions,
@@ -77,10 +86,10 @@ const meta = {
     taskNames: [],
     onTaskSelect: fn(),
     onAnswer: fn(),
+    onPreviousQuestion: fn(),
     onNextQuestion: fn(),
     onBack: fn(),
     onClose: fn(),
-    onContinue: fn(),
   },
   render: (args) => <QuizDemo {...args} />,
 } satisfies Meta<typeof ReadQuizScreen>;
@@ -104,17 +113,30 @@ export const Default: Story = {
     ).toBeTruthy();
     expect(canvas.getByText(questions[0]!.question)).toBeTruthy();
     expect(within(group).getAllByRole('radio')).toHaveLength(3);
-    expect(canvas.queryByRole('button', { name: t('quiz.next') })).toBeNull();
+    expect(
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
+    ).toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(
       within(group).getByRole('radio', { name: questions[0]!.answer }),
     );
     expect(args.onAnswer).toHaveBeenCalledWith(questions[0]!.answer);
 
-    await userEvent.click(canvas.getByRole('button', { name: t('quiz.next') }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
+    );
     expect(args.onNextQuestion).toHaveBeenCalledTimes(1);
     expect(canvas.getByText(questions[1]!.question)).toBeTruthy();
     expect(canvas.queryByRole('status')).toBeNull();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: t('lesson.previousTask') }),
+    );
+    expect(args.onPreviousQuestion).toHaveBeenCalledTimes(1);
+    expect(canvas.getByText(questions[0]!.question)).toBeTruthy();
+    expect(
+      canvas.getByRole('button', { name: t('lesson.previousTask') }),
+    ).toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(
       canvas.getByRole('button', { name: t('common.back') }),
@@ -137,7 +159,9 @@ export const WrongAnswer: Story = {
     });
 
     expect(within(group).getByLabelText(t('answer.wrong'))).toBeTruthy();
-    expect(canvas.getByRole('button', { name: t('quiz.next') })).toBeTruthy();
+    expect(
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
+    ).toBeTruthy();
   },
 };
 
@@ -158,12 +182,13 @@ export const PassedWithFourOfFive: Story = {
     const notice = await canvas.findByRole('status');
 
     expect(notice.textContent).toBe(t('quiz.passed', { correct: 4, total: 5 }));
-    expect(canvas.queryByRole('button', { name: t('quiz.next') })).toBeNull();
+    expect(
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
+    ).toHaveAttribute('aria-disabled', 'true');
 
-    await userEvent.click(
-      canvas.getByRole('button', { name: t('lesson.nextSection') }),
-    );
-    expect(args.onContinue).toHaveBeenCalledTimes(1);
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
   },
 };
 
@@ -187,8 +212,8 @@ export const NotPassedWithThreeOfFive: Story = {
       t('quiz.failed', { correct: 3, total: 5, needed: 4 }),
     );
     expect(
-      canvas.getByRole('button', { name: t('lesson.nextSection') }),
-    ).toBeTruthy();
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
   },
 };
 

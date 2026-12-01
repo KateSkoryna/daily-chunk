@@ -35,8 +35,8 @@ export { partsOfSpeech } from './word';
 export type { PartOfSpeech, ReviewStage, Word } from './word';
 export {
   lessonXp,
-  placeholderTaskBonusXp,
   progressAfterLesson,
+  sectionXp,
   streakBonusXp,
 } from './progress';
 export type { ProgressAfterLesson } from './progress';

@@ -7,6 +7,7 @@ export const listenScreenMeta = {
     'Task 2 of the lesson: hear a phrase with the word of the lesson, then repeat it aloud. Shows the phrase with the word underlined in its gender colour, its translation, the waveform of the audio and the controls: speed, play or pause, record. The screen owns no playback state: it comes in as props.',
   spec: 'design/screens/Listen.dc.html (S4), plan.md §4',
   props: {
+    continueButton: 'The SectionContinue button of the section, at the bottom',
     lessonNumber: 'The number of the lesson, for the header',
     xp: 'The XP earned so far in this lesson',
     word: 'The word the phrase is about',
@@ -20,11 +21,12 @@ export const listenScreenMeta = {
       'Optional message in a Notice under the controls, for example that the microphone is not allowed',
     phrase: 'The number of this phrase and how many there are',
     repeat: 'The number of this repeat and how many there are',
+    doneSteps: 'The finished sections (from 1), for the stepper',
     taskNames:
       'The names of the seven tasks, already translated, for the stepper buttons',
     onTaskSelect:
       'Called with the task (from 1) whose stepper segment was tapped',
-    onBack: 'Called by the back button: the previous part of the lesson',
+    onBack: 'Called by the back button: the list of sections',
     onClose: 'Called by the quit button',
     onTogglePlay: 'Called by the play or pause button',
     onSpeedPress: 'Called by the speed button',
@@ -36,12 +38,11 @@ export const listenScreenMeta = {
     onPrevious: 'Called by the previous phrase button',
     isLastPhrase: 'True on the last phrase; the next phrase button is disabled',
     onNext: 'Called by the next phrase button',
-    onNextSection:
-      'Called by the primary button: finish the phrases and go to the next section',
   },
   states: ['listen', 'repeat', 'notice'],
   relationships: {
     composedOf: [
+      'SectionContinue',
       'Screen',
       'LessonHeader',
       'StepIndicator',

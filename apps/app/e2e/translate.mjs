@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { waitForSectionDone } from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -16,7 +17,6 @@ page.on('pageerror', (error) => problems.push(error.message));
 page.on('console', (message) => {
   if (message.type() === 'error') problems.push(message.text());
 });
-const pathname = () => new URL(page.url()).pathname;
 let currentStep = 'start';
 const step = (name) => {
   currentStep = name;
@@ -41,12 +41,10 @@ try {
     name: 'Next →',
     exact: true,
   });
-  const finish = page.getByRole('button', { name: 'Finish lesson' });
   const isDisabled = async (button) =>
     (await button.getAttribute('aria-disabled')) === 'true';
   assert.equal(await isDisabled(check), true);
   assert.equal(await isDisabled(nextSentence), true);
-  assert.equal(await isDisabled(finish), true);
 
   step('get one fix for a wrong word, then change the text');
   await field.fill('Mein Zug ist verspätet, ich warte in Bahnhof.');
@@ -59,7 +57,6 @@ try {
     .waitFor();
   assert.equal(await isDisabled(check), true);
   assert.equal(await isDisabled(nextSentence), false);
-  assert.equal(await isDisabled(finish), true);
   await field.fill('');
   await page.getByText('Almost · 1 fix').waitFor({ state: 'detached' });
 
@@ -80,17 +77,22 @@ try {
 
   step('get the third sentence right');
   await page.getByText('Sentence 3 of 3').waitFor();
-  assert.equal(await nextSentence.count(), 0);
-  assert.equal(await isDisabled(finish), true);
+  assert.equal(await isDisabled(nextSentence), true);
+  await page.getByRole('button', { name: '← Previous' }).click();
+  await page.getByText('Sentence 2 of 3').waitFor();
+  assert.equal(
+    await field.inputValue(),
+    'Ich habe kein Fahrkarte für den Zug.',
+  );
+  await page.getByText('Almost · 1 fix').waitFor();
+  await nextSentence.click();
+  await page.getByText('Sentence 3 of 3').waitFor();
   await field.fill('Der Zug nach Berlin fährt von Gleis drei ab.');
   await check.click();
   await page.getByText('Correct', { exact: true }).waitFor();
 
-  step('finish the lesson, once even on a double tap');
-  assert.equal(await isDisabled(finish), false);
-  await finish.dblclick();
-  await page.waitForURL('**/lesson/done');
-  assert.equal(pathname(), '/lesson/done');
+  step('see the section screen by itself');
+  await waitForSectionDone(page, 'Sheriff badge: 1 of 7');
 
   step('read the saved result');
   await page.goto(`${server.url}/dev/storage-check`);

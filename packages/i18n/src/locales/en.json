@@ -31,7 +31,6 @@
     "correct": "Correct",
     "wrong": "Wrong",
     "question": "Question {{current}} of {{total}}",
-    "next": "Next question →",
     "right": "Right order",
     "notThis": "Not this word. Try another one.",
     "hint": "Look at the marked word.",
@@ -119,10 +118,9 @@
       "gap-fill": "Fill in the missing article and word",
       "translate": "Translate a sentence"
     },
-    "nextSection": "Next section →",
-    "finish": "Finish lesson",
     "previousTask": "← Previous",
-    "nextTask": "Next →"
+    "nextTask": "Next →",
+    "nextSection": "Next section →"
   },
   "tutor": {
     "says": "Chunk says",
@@ -248,7 +246,6 @@
     "use": "Use:",
     "answerLabel": "Your translation",
     "check": "Check",
-    "nextSentence": "Next →",
     "verdict": {
       "almost": "Almost · 1 fix",
       "correct": "Correct"
@@ -267,9 +264,13 @@
     "settings": "Settings",
     "help": "Help & feedback"
   },
+  "leaveSection": {
+    "title": "Leave this section?",
+    "body": "Are you sure? Everything you did in this section will be lost."
+  },
   "leaveLesson": {
     "title": "Leave the lesson?",
-    "body": "Your progress in this lesson will be lost.",
+    "body": "You keep your XP. The rest of this lesson will be lost.",
     "stay": "Keep going",
     "leave": "Leave"
   },
@@ -284,13 +285,8 @@
     "title": "Quiz",
     "question": "Question {{current}} of {{total}}",
     "answers": "Answers",
-    "next": "Next question →",
     "passed": "{{correct}} of {{total}} right. This counts toward your next level.",
     "failed": "{{correct}} of {{total}} right. {{needed}} are needed to count toward your next level."
-  },
-  "leaveSection": {
-    "title": "Leave this section?",
-    "body": "Are you sure? Everything you did in this section will be lost."
   },
   "sectionDone": {
     "section": "Section complete",

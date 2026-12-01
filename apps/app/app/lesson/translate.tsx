@@ -7,17 +7,19 @@ import {
   type Word,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 
 import { Notice } from '../../src/components/Notice/Notice';
 import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import {
   TranslateScreen,
   type TranslateFeedback,
 } from '../../src/features/lesson/TranslateScreen';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
 type TranslateTaskProps = {
@@ -42,11 +44,14 @@ function LoadedTranslateTask({
   languages,
 }: TranslateTaskProps) {
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const checkTranslation = useAppStore((state) => state.checkTranslation);
   const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [feedback, setFeedback] = useState<TranslateFeedback | null>(null);
+  const [answers, setAnswers] = useState(() => prompts.map(() => ''));
+  const [feedbacks, setFeedbacks] = useState<(TranslateFeedback | null)[]>(() =>
+    prompts.map(() => null),
+  );
+  const answer = answers[index] ?? '';
+  const feedback = feedbacks[index] ?? null;
   const [outcomes, setOutcomes] = useState<SentenceOutcome[]>(() =>
     prompts.map(() => 'unchecked'),
   );
@@ -54,25 +59,25 @@ function LoadedTranslateTask({
   const [hasCheckFailed, setHasCheckFailed] = useState(false);
   const navigation = useLessonNavigation({
     task: 'translate',
+    hasProgress:
+      answers.some((typed) => typed.trim() !== '') ||
+      outcomes.some((outcome) => outcome !== 'unchecked'),
     ...languages,
   });
-  const isMoving = useRef(false);
   const isCheckRunning = useRef(false);
-  const hasFinished = useRef(false);
   const prompt = prompts[index];
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      isMoving.current = false;
-      setIndex(0);
-      setAnswer('');
-      setFeedback(null);
-      setOutcomes(prompts.map(() => 'unchecked'));
-      setHasCheckFailed(false);
-    }, [prompts]),
+  const areAllSentencesChecked = outcomes.every(
+    (outcome) => outcome !== 'unchecked',
   );
+
+  const finish = useSectionFinish({
+    task: 'translate',
+    result:
+      areAllSentencesChecked && !isChecking
+        ? translateResult(outcomes.map((outcome) => outcome === 'solved'))
+        : null,
+  });
 
   if (!prompt) return null;
 
@@ -80,9 +85,6 @@ function LoadedTranslateTask({
     words.filter((word) => word.id === wordId),
   );
   const isLast = index === prompts.length - 1;
-  const areAllSentencesChecked = outcomes.every(
-    (outcome) => outcome !== 'unchecked',
-  );
 
   async function check() {
     if (!prompt || isCheckRunning.current) return;
@@ -92,7 +94,11 @@ function LoadedTranslateTask({
     try {
       const response = await checkTranslation(prompt.prompt, answer);
       const nextFeedback = feedbackFrom(response);
-      setFeedback(nextFeedback);
+      setFeedbacks((current) =>
+        current.map((shown, position) =>
+          position === index ? nextFeedback : shown,
+        ),
+      );
       setOutcomes((current) =>
         current.map((outcome, position) =>
           position !== index || outcome === 'solved'
@@ -113,28 +119,18 @@ function LoadedTranslateTask({
   function goToNextSentence() {
     if (isLast || outcomes[index] === 'unchecked') return;
     setIndex(index + 1);
-    setAnswer('');
-    setFeedback(null);
     setHasCheckFailed(false);
   }
 
-  async function finish() {
-    if (isMoving.current || !areAllSentencesChecked) return;
-    isMoving.current = true;
-    try {
-      await saveTaskResult(
-        'translate',
-        translateResult(outcomes.map((outcome) => outcome === 'solved')),
-      );
-      hasFinished.current = true;
-      router.push('/lesson/done');
-    } catch {
-      isMoving.current = false;
-    }
+  function goToPreviousSentence() {
+    if (index === 0) return;
+    setIndex(index - 1);
+    setHasCheckFailed(false);
   }
 
   return (
     <TranslateScreen
+      continueButton={<SectionContinue {...finish} />}
       lessonNumber={lesson.number}
       xp={lesson.xpEarned}
       nativeLanguage={languages.nativeLanguage}
@@ -144,22 +140,26 @@ function LoadedTranslateTask({
       sentenceCount={prompts.length}
       isLast={isLast}
       isSentenceChecked={outcomes[index] !== 'unchecked'}
-      areAllSentencesChecked={areAllSentencesChecked}
       wordsToUse={wordsToUse}
       answer={answer}
       feedback={feedback}
       isChecking={isChecking}
       hasCheckFailed={hasCheckFailed}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onAnswerChange={(text) => {
         if (isCheckRunning.current) return;
-        setAnswer(text);
-        setFeedback(null);
+        setAnswers((current) =>
+          current.map((typed, position) => (position === index ? text : typed)),
+        );
+        setFeedbacks((current) =>
+          current.map((shown, position) => (position === index ? null : shown)),
+        );
       }}
       onCheck={check}
+      onPreviousSentence={goToPreviousSentence}
       onNextSentence={goToNextSentence}
-      onFinish={finish}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
     />
@@ -212,7 +212,7 @@ export default function TranslateRoute() {
   const isEmpty = prompts !== undefined && prompts.length === 0;
 
   if (hasFailed || isEmpty) {
-    return <PromptsFailed onBack={() => router.replace('/lesson/gap-fill')} />;
+    return <PromptsFailed onBack={() => router.replace('/lesson/overview')} />;
   }
   if (!profile || !lesson || !prompts) return null;
 

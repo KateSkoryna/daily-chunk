@@ -1,6 +1,6 @@
 import { areAllGapsPicked, type GapKind } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { GapFill } from '../../components/GapFill/GapFill';
@@ -25,18 +25,19 @@ type GapFillExercise = {
 };
 
 type GapFillScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   exercises: GapFillExercise[];
   choices: (string | null)[];
   isChecked: boolean;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onChoose: (index: number, option: string) => void;
   onBack: () => void;
   onClose: () => void;
   onCheck: () => void;
-  onContinue: () => void;
 };
 
 type ExerciseProps = {
@@ -100,18 +101,19 @@ function Exercise({
 }
 
 function GapFillScreen({
+  continueButton,
   lessonNumber,
   xp,
   exercises,
   choices,
   isChecked,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onChoose,
   onBack,
   onClose,
   onCheck,
-  onContinue,
 }: GapFillScreenProps) {
   const { t } = useTranslation();
   const step = lessonStep('gap-fill');
@@ -166,6 +168,7 @@ function GapFillScreen({
         stepCount={step.count}
         currentStep={step.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       {sections.map((section, sectionIndex) => {
@@ -201,9 +204,7 @@ function GapFillScreen({
       })}
       <View className="mt-auto">
         {isChecked ? (
-          <Button onPress={onContinue}>
-            <Text>{t('common.next')}</Text>
-          </Button>
+          continueButton
         ) : (
           <Button disabled={!isAnswered} onPress={onCheck}>
             <Text>{t('gapFill.check')}</Text>

@@ -5,6 +5,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { isDesktopViewport } from '../../lib/browser-rem';
 import { displayedWord } from '../../lib/displayed-word';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { lessonStepNames } from '../../lib/lesson-step-names';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
@@ -61,6 +62,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo.flashcards,
     word: demoWords[0]!,
@@ -78,7 +82,6 @@ const meta = {
     onPrevious: fn(),
     isLastCard: false,
     onNext: fn(),
-    onNextSection: fn(),
     taskNames: [],
     onTaskSelect: fn(),
     onBack: fn(),
@@ -154,9 +157,9 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: t('flashcards.nextCard') }),
     );
-    await userEvent.click(
-      canvas.getByRole('button', { name: t('lesson.nextSection') }),
-    );
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
     await userEvent.click(
       canvas.getByRole('button', { name: t('lesson.quit') }),
     );
@@ -164,7 +167,6 @@ export const Default: Story = {
     expect(args.onListen).toHaveBeenCalledTimes(1);
     expect(args.onPrevious).toHaveBeenCalledTimes(1);
     expect(args.onNext).toHaveBeenCalledTimes(1);
-    expect(args.onNextSection).toHaveBeenCalledTimes(1);
     expect(args.onClose).toHaveBeenCalledTimes(1);
   },
 };
@@ -222,10 +224,9 @@ export const LastCard: Story = {
 
     expect(next.getAttribute('aria-disabled')).toBe('true');
     expect(args.onNext).not.toHaveBeenCalled();
-    await userEvent.click(
-      canvas.getByRole('button', { name: t('lesson.nextSection') }),
-    );
-    expect(args.onNextSection).toHaveBeenCalledTimes(1);
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
   },
 };
 
