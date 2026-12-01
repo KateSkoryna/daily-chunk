@@ -128,3 +128,19 @@ describe('sectionXp', () => {
     expect(lessonTaskTypes.length * sectionXp).toBe(140);
   });
 });
+
+describe('a lesson on an earlier date', () => {
+  it('pays no streak bonus again and keeps the later study date', () => {
+    const milestone = {
+      ...profile,
+      currentStreak: 7,
+      lastStudyDate: '2026-11-20',
+    };
+
+    expect(progressAfterLesson(milestone, 140, '2026-11-19')).toMatchObject({
+      streakBonus: 0,
+      currentStreak: 7,
+      lastStudyDate: '2026-11-20',
+    });
+  });
+});

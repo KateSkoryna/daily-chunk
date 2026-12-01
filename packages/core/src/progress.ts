@@ -39,14 +39,15 @@ export function progressAfterLesson(
   today: string,
 ): ProgressAfterLesson {
   const currentStreak = nextStreak(profile, today);
-  const isNewStudyDay = profile.lastStudyDate !== today;
+  const isNewStudyDay =
+    profile.lastStudyDate === null || today > profile.lastStudyDate;
   const streakBonus = isNewStudyDay ? (streakBonusXp[currentStreak] ?? 0) : 0;
   const xpEarned = sectionsXp + lessonXp + streakBonus;
   return {
     xp: profile.xp + xpEarned,
     currentStreak,
     longestStreak: Math.max(profile.longestStreak, currentStreak),
-    lastStudyDate: today,
+    lastStudyDate: isNewStudyDay ? today : profile.lastStudyDate,
     xpEarned,
     lessonBonus: lessonXp,
     streakBonus,
