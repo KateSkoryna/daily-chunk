@@ -28,11 +28,13 @@ function RecordControls({
     return (
       <View className="flex-row items-center justify-center gap-6">
         <RecordButton
+          size="small"
           state="done"
           accessibilityLabel={playRecordingLabel}
           onPress={onPlayRecording}
         />
         <RecordButton
+          size="small"
           state="idle"
           accessibilityLabel={recordAgainLabel}
           onPress={onRecord}
@@ -44,6 +46,7 @@ function RecordControls({
   return (
     <View className="flex-row items-center justify-center">
       <RecordButton
+        size="small"
         state={state}
         accessibilityLabel={state === 'recording' ? stopLabel : recordLabel}
         onPress={onRecord}

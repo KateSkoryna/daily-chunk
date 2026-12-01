@@ -25,7 +25,7 @@ export const recordControlsMeta = {
   },
   tokens: {
     color: ['highlight', 'success'],
-    other: ['record', 'border-3'],
+    other: ['control', 'border-3'],
     spacing: ['6'],
   },
   accessibility: [

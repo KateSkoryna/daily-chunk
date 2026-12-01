@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { toRem } from '../../lib/browser-rem';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor, WithText } from '../../lib/story-text';
 import { RecordControls } from './RecordControls';
@@ -62,6 +63,7 @@ export const Default: Story = {
     });
 
     expect(canvas.getAllByRole('button')).toHaveLength(1);
+    expect(toRem(record.getBoundingClientRect().height)).toBe(3.5);
     await userEvent.click(record);
     expect(args.onRecord).toHaveBeenCalledTimes(1);
   },
@@ -95,6 +97,8 @@ export const Recorded: Story = {
       name: t('listen.recordAgain'),
     });
 
+    expect(toRem(playRecording.getBoundingClientRect().height)).toBe(3.5);
+    expect(toRem(recordAgain.getBoundingClientRect().height)).toBe(3.5);
     expect(playRecording.getBoundingClientRect().right).toBeLessThan(
       recordAgain.getBoundingClientRect().left,
     );
