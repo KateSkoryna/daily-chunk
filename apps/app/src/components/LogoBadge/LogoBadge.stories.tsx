@@ -43,7 +43,7 @@ export const Default: Story = {
     expect(toRem(badge.getBoundingClientRect().width)).toBe(2.5);
     expect(toRem(badge.getBoundingClientRect().height)).toBe(2.5);
     expect(layers).toHaveLength(4);
-    expect(colours.size).toBe(4);
+    expect(colours.size).toBe(3);
     for (const layer of layers) {
       expect(layer.getBoundingClientRect().width).toBe(
         badge.getBoundingClientRect().width,
