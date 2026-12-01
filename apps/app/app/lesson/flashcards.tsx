@@ -10,7 +10,7 @@ import {
   type Lesson,
   type Word,
 } from '@daily-chunk/core';
-import type { NativeLanguage } from '@daily-chunk/languages';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -26,12 +26,14 @@ type FlashcardsTaskProps = {
   lesson: Lesson;
   words: Word[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
 function FlashcardsTask({
   lesson,
   words,
   nativeLanguage,
+  targetLanguage,
 }: FlashcardsTaskProps) {
   const router = useRouter();
   const [session, setSession] = useState(() =>
@@ -39,7 +41,6 @@ function FlashcardsTask({
   );
   const [isFlipped, setIsFlipped] = useState(false);
   const [isTipOpen, setIsTipOpen] = useState(false);
-  const targetLanguage = words[0]?.targetLanguage ?? 'de';
   const listening = useListening(targetLanguage);
   const navigation = useLessonNavigation({
     task: 'flashcards',
@@ -124,6 +125,7 @@ export default function FlashcardsRoute() {
       lesson={lesson}
       words={words}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

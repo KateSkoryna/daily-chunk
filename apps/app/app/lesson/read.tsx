@@ -8,7 +8,7 @@ import {
   type Word,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import type { NativeLanguage } from '@daily-chunk/languages';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -21,6 +21,7 @@ import { ReadScreen } from '../../src/features/lesson/ReadScreen';
 import { speakWord } from '../../src/lib/speak-word';
 import { useListening } from '../../src/lib/use-listening';
 import { displayedWord } from '../../src/lib/displayed-word';
+import { useAndroidBack } from '../../src/lib/use-android-back';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
 import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
@@ -30,6 +31,7 @@ type ReadTaskProps = {
   story: StoryResponse;
   words: Word[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
 function LoadedReadTask({
@@ -37,6 +39,7 @@ function LoadedReadTask({
   story,
   words,
   nativeLanguage,
+  targetLanguage,
 }: ReadTaskProps) {
   const router = useRouter();
   const [activeWord, setActiveWord] = useState<string | null>(null);
@@ -54,7 +57,6 @@ function LoadedReadTask({
       })),
     [story, lesson.id],
   );
-  const targetLanguage = words[0]?.targetLanguage ?? 'de';
   const navigation = useLessonNavigation({
     onBack: isQuizOpen ? () => setIsQuizOpen(false) : undefined,
     task: 'read',
@@ -139,6 +141,7 @@ function ReadTask(props: Omit<ReadTaskProps, 'story'>) {
 }
 
 function StoryFailed({ onBack }: { onBack: () => void }) {
+  useAndroidBack(onBack);
   const { t } = useTranslation();
 
   return (
@@ -188,6 +191,7 @@ export default function ReadRoute() {
       lesson={lesson}
       words={words}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

@@ -14,7 +14,7 @@ import {
   type Lesson,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import type { NativeLanguage } from '@daily-chunk/languages';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -23,6 +23,7 @@ import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
 import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { AnswerScreen } from '../../src/features/lesson/AnswerScreen';
+import { useAndroidBack } from '../../src/lib/use-android-back';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
 import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
@@ -31,12 +32,14 @@ type AnswerTaskProps = {
   lesson: Lesson;
   exercises: AnswerExercise[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
 function LoadedAnswerTask({
   lesson,
   exercises,
   nativeLanguage,
+  targetLanguage,
 }: AnswerTaskProps) {
   const router = useRouter();
   const [session, setSession] = useState(() =>
@@ -53,7 +56,7 @@ function LoadedAnswerTask({
       placedByExercise.some((tiles) => tiles.length > 0) ||
       wrongTileId !== undefined,
     nativeLanguage,
-    targetLanguage: 'de',
+    targetLanguage,
   });
   const exercise = exercises[session.index];
   const tiles = useMemo(
@@ -134,6 +137,7 @@ function LoadedAnswerTask({
 }
 
 function ExercisesFailed({ onBack }: { onBack: () => void }) {
+  useAndroidBack(onBack);
   const { t } = useTranslation();
 
   return (
@@ -188,6 +192,7 @@ export default function AnswerRoute() {
       lesson={lesson}
       exercises={exercises}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

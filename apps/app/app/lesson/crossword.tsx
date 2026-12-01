@@ -21,6 +21,7 @@ import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
 import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { CrosswordScreen } from '../../src/features/lesson/CrosswordScreen';
+import { useAndroidBack } from '../../src/lib/use-android-back';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
 import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
@@ -95,6 +96,7 @@ function LoadedCrosswordTask({
 }
 
 function CrosswordFailed({ onBack }: { onBack: () => void }) {
+  useAndroidBack(onBack);
   const { t } = useTranslation();
 
   return (

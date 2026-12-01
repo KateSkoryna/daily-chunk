@@ -18,6 +18,7 @@ import {
   TranslateScreen,
   type TranslateFeedback,
 } from '../../src/features/lesson/TranslateScreen';
+import { useAndroidBack } from '../../src/lib/use-android-back';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
 import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
@@ -167,6 +168,7 @@ function LoadedTranslateTask({
 }
 
 function PromptsFailed({ onBack }: { onBack: () => void }) {
+  useAndroidBack(onBack);
   const { t } = useTranslation();
 
   return (

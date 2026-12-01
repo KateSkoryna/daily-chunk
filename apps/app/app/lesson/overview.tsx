@@ -11,7 +11,6 @@ export default function LessonOverviewRoute() {
   const router = useRouter();
   const status = useAppStore((state) => state.status);
   const profile = useAppStore((state) => state.profile);
-  const words = useAppStore((state) => state.words);
   const lessons = useAppStore((state) => state.lessons);
   const lesson = lessons.find((candidate) => candidate.completedAt === null);
 
@@ -38,7 +37,7 @@ export default function LessonOverviewRoute() {
         completedTasks.map((task) => [task, sectionXp]),
       )}
       nativeLanguage={profile.languages.nativeLanguage}
-      targetLanguage={words[0]?.targetLanguage ?? 'de'}
+      targetLanguage={profile.languages.targetLanguage}
       onOpenTask={(task) => router.replace(lessonTaskRoute(task))}
       onStart={() => router.replace(lessonTaskRoute(firstOpenTask))}
       onClose={() => router.replace('/')}
