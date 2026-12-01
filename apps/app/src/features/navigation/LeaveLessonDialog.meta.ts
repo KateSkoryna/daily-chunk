@@ -4,13 +4,20 @@ export const leaveLessonDialogMeta = {
   name: 'LeaveLessonDialog',
   category: 'organism',
   description:
-    'The question that appears when someone goes back out of a lesson: leave and lose the progress of this lesson, or keep going. It owns no state; the lesson layout says when it is open and what leaving does.',
+    'The question that appears when someone leaves a lesson, or a section with answers in it: leave and lose what is not saved, or keep going. It owns no state; the lesson layout says when it is open and what leaving does.',
   spec: 'DESIGN.md §9.3 (alert-dialog), plan.md step 3.1',
   props: {
+    scope:
+      'lesson asks before the lesson is left, section before a half-done section is left',
     isOpen: 'Whether the dialog is shown',
     onLeave: 'Called when "Leave" is pressed',
     onClose:
       'Called whenever the dialog closes, also right after "Leave"; it only hides the dialog',
+  },
+  variants: {
+    lesson: 'Quit: the XP is kept, the lesson is lost',
+    section:
+      'Back or a step in the header: the answers of the section are lost',
   },
   states: ['closed', 'open'],
   relationships: {
@@ -37,8 +44,13 @@ export const leaveLessonDialogMeta = {
     'The leave button is destructive; both buttons have text labels',
   ],
   aiHints: {
-    useWhen: ['Going back out of a lesson that is not finished'],
-    avoidWhen: ['The Done screen, where nothing is lost'],
+    useWhen: [
+      'Going back out of a lesson that is not finished',
+      'Leaving a section that has answers',
+    ],
+    avoidWhen: [
+      'The lesson end and a section without answers: nothing is lost',
+    ],
     invalid: ['Hard-coded text'],
   },
 } satisfies ComponentMeta;

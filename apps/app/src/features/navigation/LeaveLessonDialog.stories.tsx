@@ -11,6 +11,7 @@ import {
 import { leaveLessonDialogMeta } from './LeaveLessonDialog.meta';
 
 function LeaveLessonDialogDemo({
+  scope,
   isOpen,
   onLeave,
   onClose,
@@ -19,6 +20,7 @@ function LeaveLessonDialogDemo({
 
   return (
     <LeaveLessonDialog
+      scope={scope}
       isOpen={isDialogOpen}
       onLeave={onLeave}
       onClose={() => {
@@ -35,10 +37,15 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     docs: { description: { component: metaToMarkdown(leaveLessonDialogMeta) } },
-    controls: { include: ['isOpen'] },
+    controls: { include: ['scope', 'isOpen'] },
   },
   args: { isOpen: true, onLeave: fn(), onClose: fn() },
   argTypes: {
+    scope: {
+      control: 'select',
+      options: ['lesson', 'section'],
+      description: 'What is left: the lesson or one section',
+    },
     isOpen: {
       control: 'boolean',
       description:
@@ -70,6 +77,17 @@ export const Default: Story = {
     expect(args.onClose).toHaveBeenCalledTimes(1);
     expect(args.onLeave).not.toHaveBeenCalled();
     await waitFor(() => expect(page.queryByRole('alertdialog')).toBe(null));
+  },
+};
+
+export const Section: Story = {
+  args: { scope: 'section' },
+  play: async ({ globals }) => {
+    const t = textFor(globals);
+    const dialog = await within(document.body).findByRole('alertdialog');
+
+    expect(within(dialog).getByText(t('leaveSection.title'))).toBeTruthy();
+    expect(within(dialog).getByText(t('leaveSection.body'))).toBeTruthy();
   },
 };
 

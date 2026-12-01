@@ -16,10 +16,12 @@ export const lessonStepperMeta = {
     label:
       'Text above the segments, already translated, for example the task number and name',
     xpLabel: 'The XP earned so far, already translated, shown on the right',
+    doneSteps:
+      'Optional. The finished tasks (from 1), in any order; without it every task before the current one counts as done. The current task stays yellow',
     segmentLabels:
       'Optional. The accessible name of each segment (the task name), already translated; used when onSelect is given',
     onSelect:
-      'Optional. Called with the tapped segment (from 1); the segments become buttons with a 3rem touch area. Leave it out to only show progress',
+      'Optional. Called with the tapped segment (from 1); the segments become buttons with a 3rem touch area (narrower than 3rem on screens below 24rem, where seven do not fit). Leave it out to only show progress',
     className: 'Extra classes; layout only',
   },
   variants: {

@@ -12,13 +12,20 @@ import {
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 
+const textKeys = {
+  lesson: { title: 'leaveLesson.title', body: 'leaveLesson.body' },
+  section: { title: 'leaveSection.title', body: 'leaveSection.body' },
+} as const;
+
 type LeaveLessonDialogProps = {
+  scope?: 'lesson' | 'section';
   isOpen: boolean;
   onLeave: () => void;
   onClose: () => void;
 };
 
 function LeaveLessonDialog({
+  scope = 'lesson',
   isOpen,
   onLeave,
   onClose,
@@ -35,8 +42,10 @@ function LeaveLessonDialog({
       }}
     >
       <AlertDialogContent>
-        <AlertDialogTitle>{t('leaveLesson.title')}</AlertDialogTitle>
-        <AlertDialogDescription>{t('leaveLesson.body')}</AlertDialogDescription>
+        <AlertDialogTitle>{t(textKeys[scope].title)}</AlertDialogTitle>
+        <AlertDialogDescription>
+          {t(textKeys[scope].body)}
+        </AlertDialogDescription>
         <AlertDialogFooter>
           <AlertDialogAction asChild>
             <Button variant="destructive" onPress={onLeave}>

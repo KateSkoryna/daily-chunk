@@ -14,6 +14,7 @@ type LessonHeaderProps = {
   xpLabel: string;
   stepCount: number;
   currentStep: number;
+  doneSteps?: number[];
   stepNames?: string[];
   onStepSelect?: (step: number) => void;
 };
@@ -26,6 +27,7 @@ function LessonHeader({
   xpLabel,
   stepCount,
   currentStep,
+  doneSteps,
   stepNames,
   onStepSelect,
 }: LessonHeaderProps) {
@@ -43,6 +45,7 @@ function LessonHeader({
         current={currentStep}
         label={stepLabel}
         xpLabel={xpLabel}
+        doneSteps={doneSteps}
         segmentLabels={stepNames}
         onSelect={onStepSelect}
       />
