@@ -4,6 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import {
+  finishFlashcards,
+  goToNextSection,
+  waitForSectionDone,
+} from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -31,19 +36,16 @@ const step = (name) => {
 try {
   step('reach the Read screen');
   await startDemoLesson(page, server.url);
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/crossword');
+  await finishFlashcards(page);
   await page.getByRole('button', { name: 'Go to: Listen & shadow' }).click();
   await page.waitForURL('**/lesson/listen');
-  await page.getByRole('button', { name: 'Next phrase' }).click();
-  await page.getByRole('button', { name: 'Next phrase' }).click();
-  await page.getByRole('button', { name: 'Next section →' }).click();
+  await page.getByRole('button', { name: 'Go to: Read the story' }).click();
   await page.waitForURL('**/lesson/read');
   await page.getByText('Tap an underlined word for its card').waitFor();
 
-  step('see the XP of the finished flashcards and listen');
+  step('see the XP of the finished flashcards');
   await page
-    .getByText('+40 XP', { exact: true })
+    .getByText('+20 XP', { exact: true })
     .locator('visible=true')
     .first()
     .waitFor();
@@ -97,10 +99,10 @@ try {
   await dialog.waitFor({ state: 'hidden' });
   assert.equal(pathname(), '/lesson/read');
 
-  step('go back to Listen');
+  step('go back to the list of sections');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await page.waitForURL('**/lesson/listen');
-  await page.getByRole('button', { name: 'Go to: Read the story' }).click();
+  await page.waitForURL('**/lesson/overview');
+  await page.getByRole('button', { name: /^4.*Read the story/ }).click();
   await page.waitForURL('**/lesson/read');
 
   step('answer the quiz, one wrong');
@@ -111,19 +113,27 @@ try {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Start the quiz' }).click();
   const quizAnswers = [
-    ['eine halbe Stunde', 'Next question →'],
-    ['18:40 Uhr', 'Next question →'],
-    ['im Internet', 'Next question →'],
-    ['19 Euro', 'Next question →'],
-    ['Gleis drei', 'Next section →'],
+    ['eine halbe Stunde', 'Next →'],
+    ['18:40 Uhr', 'Next →'],
+    ['im Internet', 'Next →'],
+    ['19 Euro', 'Next →'],
+    ['Gleis drei', null],
   ];
   for (const [answer, nextButton] of quizAnswers) {
     await page.getByRole('radio', { name: new RegExp(`^${answer}`) }).click();
-    await page.getByRole('button', { name: nextButton }).waitFor();
+    if (nextButton) {
+      await page.getByRole('button', { name: nextButton }).waitFor();
+    }
+    if (answer === '18:40 Uhr') {
+      await page.getByRole('button', { name: '← Previous' }).click();
+      await page.getByText('Quiz · Question 1 of 5').waitFor();
+      await page.getByRole('button', { name: 'Next →' }).click();
+      await page.getByText('Quiz · Question 2 of 5').waitFor();
+    }
     if (answer === '19 Euro') {
       await page.getByRole('radio', { name: /^29 Euro/ }).waitFor();
     }
-    if (nextButton !== 'Next section →') {
+    if (nextButton) {
       await page.getByRole('button', { name: nextButton }).click();
     }
   }
@@ -132,14 +142,12 @@ try {
     .waitFor();
 
   step('finish the task');
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/answer');
+  await waitForSectionDone(page, 'Sheriff badge: 2 of 7');
+  await goToNextSection(page, '/lesson/answer');
 
   step('read the saved result');
   await page.goto(`${server.url}/dev/storage-check`);
-  await page
-    .getByText('lesson: lesson-1 flashcards 3/3 listen 0/3 read 4/5')
-    .waitFor();
+  await page.getByText('lesson: lesson-1 flashcards 3/3 read 4/5').waitFor();
 
   assert.deepEqual(problems, []);
   console.log('read e2e passed');

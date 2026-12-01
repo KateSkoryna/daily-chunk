@@ -8,19 +8,22 @@ import {
   type Word,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import type { NativeLanguage } from '@daily-chunk/languages';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Notice } from '../../src/components/Notice/Notice';
 import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { ReadQuizScreen } from '../../src/features/lesson/ReadQuizScreen';
 import { ReadScreen } from '../../src/features/lesson/ReadScreen';
 import { speakWord } from '../../src/lib/speak-word';
 import { useListening } from '../../src/lib/use-listening';
 import { displayedWord } from '../../src/lib/displayed-word';
+import { useAndroidBack } from '../../src/lib/use-android-back';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
 type ReadTaskProps = {
@@ -28,6 +31,7 @@ type ReadTaskProps = {
   story: StoryResponse;
   words: Word[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
 function LoadedReadTask({
@@ -35,9 +39,9 @@ function LoadedReadTask({
   story,
   words,
   nativeLanguage,
+  targetLanguage,
 }: ReadTaskProps) {
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const [activeWord, setActiveWord] = useState<string | null>(null);
   const [isTranslationShown, setIsTranslationShown] = useState(false);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -53,70 +57,50 @@ function LoadedReadTask({
       })),
     [story, lesson.id],
   );
-  const targetLanguage = words[0]?.targetLanguage ?? 'de';
   const navigation = useLessonNavigation({
+    onBack: isQuizOpen ? () => setIsQuizOpen(false) : undefined,
     task: 'read',
+    hasProgress: session.answers.some((answer) => answer !== null),
     nativeLanguage,
     targetLanguage,
   });
   const listening = useListening(targetLanguage);
-  const isMoving = useRef(false);
-  const hasFinished = useRef(false);
   const lessonWords = lesson.wordIds.flatMap((wordId) =>
     words.filter((word) => word.id === wordId),
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      setActiveWord(null);
-      setIsTranslationShown(false);
-      setIsQuizOpen(false);
-      setQuestionIndex(0);
-      setSession(createQuizSession(questions.length));
-    }, [questions.length]),
-  );
-
-  async function goNextSection() {
-    if (isMoving.current) return;
-    isMoving.current = true;
-    try {
-      await saveTaskResult(
-        'read',
-        quizScore(
-          session,
-          questions.map((question) => question.answer),
-        ),
-      );
-      hasFinished.current = true;
-      router.push('/lesson/answer');
-    } catch {
-      return;
-    } finally {
-      isMoving.current = false;
-    }
-  }
+  const finish = useSectionFinish({
+    task: 'read',
+    result:
+      isQuizOpen && session.answers.every((answer) => answer !== null)
+        ? quizScore(
+            session,
+            questions.map((question) => question.answer),
+          )
+        : null,
+  });
 
   if (isQuizOpen) {
     return (
       <ReadQuizScreen
+        continueButton={<SectionContinue {...finish} />}
         lessonNumber={lesson.number}
         xp={lesson.xpEarned}
         questions={questions}
         answers={session.answers}
         questionIndex={questionIndex}
         taskNames={navigation.stepNames}
+        doneSteps={navigation.doneSteps}
         onTaskSelect={navigation.goToStep}
         onAnswer={(option) =>
           setSession((current) =>
             answerQuizQuestion(current, questionIndex, option),
           )
         }
+        onPreviousQuestion={() => setQuestionIndex((current) => current - 1)}
         onNextQuestion={() => setQuestionIndex((current) => current + 1)}
-        onBack={() => setIsQuizOpen(false)}
+        onBack={navigation.goBack}
         onClose={() => router.replace('/')}
-        onContinue={goNextSection}
       />
     );
   }
@@ -141,6 +125,7 @@ function LoadedReadTask({
         speakWord(displayedWord(word), word.targetLanguage);
       }}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
@@ -156,6 +141,7 @@ function ReadTask(props: Omit<ReadTaskProps, 'story'>) {
 }
 
 function StoryFailed({ onBack }: { onBack: () => void }) {
+  useAndroidBack(onBack);
   const { t } = useTranslation();
 
   return (
@@ -195,7 +181,7 @@ export default function ReadRoute() {
   }, [lessonId, loadStory]);
 
   if (hasFailed) {
-    return <StoryFailed onBack={() => router.replace('/lesson/listen')} />;
+    return <StoryFailed onBack={() => router.replace('/lesson/overview')} />;
   }
   if (!profile || !lesson) return null;
 
@@ -205,6 +191,7 @@ export default function ReadRoute() {
       lesson={lesson}
       words={words}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

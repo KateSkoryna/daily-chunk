@@ -7,6 +7,7 @@ import {
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import type { TargetLanguage } from '@daily-chunk/languages';
+import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
 import { Crossword } from '../../components/Crossword/Crossword';
@@ -17,7 +18,6 @@ import { Noun } from '../../components/Noun/Noun';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
 import { TopBar } from '../../components/TopBar/TopBar';
-import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { crosswordGrid } from '../../lib/crossword-grid';
 import { lessonStep } from '../../lib/lesson-step';
@@ -25,18 +25,19 @@ import { useIsDesktop } from '../../lib/use-is-desktop';
 import { cn } from '../../lib/utils';
 
 type CrosswordScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   puzzle: CrosswordPuzzle;
   session: CrosswordSession;
   targetLanguage: TargetLanguage;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onCellPress: (key: string) => void;
   onKeyPress: (letter: string) => void;
   onHint: () => void;
   onCloseClue: () => void;
-  onNext: () => void;
   onBack: () => void;
   onClose: () => void;
 };
@@ -72,18 +73,19 @@ function SolvedWord({
 }
 
 function CrosswordScreen({
+  continueButton,
   lessonNumber,
   xp,
   puzzle,
   session,
   targetLanguage,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onCellPress,
   onKeyPress,
   onHint,
   onCloseClue,
-  onNext,
   onBack,
   onClose,
 }: CrosswordScreenProps) {
@@ -170,6 +172,7 @@ function CrosswordScreen({
         stepCount={step.count}
         currentStep={step.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       <SectionLabel>{t('crossword.title')}</SectionLabel>
@@ -279,13 +282,9 @@ function CrosswordScreen({
           )}
         </View>
       </View>
-      {isTypingOnPhone ? null : (
-        <View className="mt-auto">
-          <Button disabled={!areWordsFound} onPress={onNext}>
-            <Text>{t('lesson.nextSection')}</Text>
-          </Button>
-        </View>
-      )}
+      {continueButton && !isTypingOnPhone ? (
+        <View className="mt-auto">{continueButton}</View>
+      ) : null}
     </Screen>
   );
 }

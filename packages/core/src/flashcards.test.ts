@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  areAllFlashcardsSeen,
   createFlashcardSession,
   goToFlashcard,
   flashcardResult,
@@ -17,6 +18,7 @@ describe('flashcard session', () => {
     expect(createFlashcardSession(wordIds)).toEqual({
       wordIds: ['a', 'b', 'c'],
       index: 0,
+      seen: [true, false, false],
     });
   });
 
@@ -62,5 +64,13 @@ describe('flashcard session', () => {
     expect(goToFlashcard(session, 2).index).toBe(2);
     expect(goToFlashcard(session, 3)).toBe(session);
     expect(goToFlashcard(session, -1)).toBe(session);
+  });
+
+  it('is finished once every card was seen, in any order', () => {
+    const start = createFlashcardSession(wordIds);
+    const last = goToFlashcard(start, 2);
+
+    expect(areAllFlashcardsSeen(last)).toBe(false);
+    expect(areAllFlashcardsSeen(previousFlashcard(last))).toBe(true);
   });
 });

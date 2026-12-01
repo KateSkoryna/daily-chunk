@@ -3,22 +3,26 @@ import {
   goToListenPhrase,
   isFirstListenPhrase,
   isLastListenPhrase,
+  isListenFinished,
   listenResult,
   maxListenRepeats,
   nextListenPhrase,
   previousListenPhrase,
+  recordListenPlayed,
   recordListenRepeat,
   type Lesson,
   type Word,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import type { NativeLanguage } from '@daily-chunk/languages';
-import { useFocusEffect, useRouter } from 'expo-router';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { ListenScreen } from '../../src/features/lesson/ListenScreen';
 import { useSpokenPhrase } from '../../src/lib/use-spoken-phrase';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useVoiceRecorder } from '../../src/lib/use-voice-recorder';
 import { waveformBars } from '../../src/lib/waveform-bars';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
@@ -29,44 +33,58 @@ type ListenTaskProps = {
   lesson: Lesson;
   words: Word[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
-function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
+function ListenTask({
+  lesson,
+  words,
+  nativeLanguage,
+  targetLanguage,
+}: ListenTaskProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const [session, setSession] = useState(() =>
     createListenSession(lesson.wordIds),
   );
   const [speedIndex, setSpeedIndex] = useState(0);
+  const recorder = useVoiceRecorder();
   const navigation = useLessonNavigation({
     task: 'listen',
+    hasProgress:
+      session.repeats.some((count) => count > 0) ||
+      session.played.some(Boolean) ||
+      recorder.state === 'recording',
     nativeLanguage,
-    targetLanguage: words[0]?.targetLanguage ?? 'de',
+    targetLanguage,
   });
   const [step, setStep] = useState<1 | 2>(1);
   const [hasFailed, setHasFailed] = useState(false);
+  const [isRecorderBroken, setIsRecorderBroken] = useState(false);
   const isMoving = useRef(false);
-  const hasFinished = useRef(false);
-  const recorder = useVoiceRecorder();
   const word = words.find(
     (candidate) => candidate.id === session.wordIds[session.phraseIndex],
   );
   const speed = speeds[speedIndex] ?? 1;
   const phrase = useSpokenPhrase({
     text: word?.sentence ?? '',
-    targetLanguage: word?.targetLanguage ?? 'de',
+    targetLanguage,
     speed,
+    onPlayedToEnd: useCallback(() => setSession(recordListenPlayed), []),
   });
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      setSession(createListenSession(lesson.wordIds));
-      setStep(1);
-    }, [lesson.wordIds]),
-  );
+  const finish = useSectionFinish({
+    task: 'listen',
+    result:
+      isListenFinished(
+        session,
+        !recorder.isPermissionDenied && !isRecorderBroken,
+      ) &&
+      recorder.state !== 'recording' &&
+      !recorder.isBusy
+        ? listenResult(session)
+        : null,
+  });
 
   if (!word) return null;
 
@@ -78,14 +96,13 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       const hasFinishedRecording = await recorder.toggle();
       if (hasFinishedRecording) {
         setSession((current) =>
-          current.phraseIndex === recordedPhraseIndex
-            ? recordListenRepeat(current)
-            : current,
+          recordListenRepeat(current, recordedPhraseIndex),
         );
       }
     } catch {
       await recorder.reset();
       setHasFailed(true);
+      setIsRecorderBroken(true);
     }
   }
 
@@ -105,7 +122,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       phrase.stop();
       await recorder.reset();
       phrase.reset();
-      setSession(previousListenPhrase(session));
+      setSession(previousListenPhrase);
     } catch {
       setHasFailed(true);
     } finally {
@@ -121,7 +138,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       phrase.stop();
       await recorder.reset();
       phrase.reset();
-      setSession(goToListenPhrase(session, phraseNumber - 1));
+      setSession((current) => goToListenPhrase(current, phraseNumber - 1));
     } catch {
       setHasFailed(true);
     } finally {
@@ -129,21 +146,15 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
     }
   }
 
-  async function moveOn(isFinishing: boolean) {
+  async function moveOn() {
     if (isMoving.current) return;
     isMoving.current = true;
     setHasFailed(false);
     try {
       phrase.stop();
       await recorder.reset();
-      if (isFinishing) {
-        await saveTaskResult('listen', listenResult(session));
-        hasFinished.current = true;
-        router.push('/lesson/read');
-      } else {
-        phrase.reset();
-        setSession(nextListenPhrase(session));
-      }
+      phrase.reset();
+      setSession(nextListenPhrase);
     } catch {
       setHasFailed(true);
     } finally {
@@ -153,6 +164,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
 
   return (
     <ListenScreen
+      continueButton={<SectionContinue {...finish} />}
       lessonNumber={lesson.number}
       xp={lesson.xpEarned}
       word={word}
@@ -187,6 +199,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
         total: maxListenRepeats,
       }}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
@@ -204,8 +217,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       onPhraseSelect={jumpToPhrase}
       onPrevious={moveBack}
       isLastPhrase={isLastListenPhrase(session)}
-      onNext={() => moveOn(false)}
-      onNextSection={() => moveOn(true)}
+      onNext={moveOn}
     />
   );
 }
@@ -232,6 +244,7 @@ export default function ListenRoute() {
       lesson={lesson}
       words={words}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

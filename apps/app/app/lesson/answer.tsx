@@ -5,6 +5,8 @@ import {
   expectedAnswerWord,
   isLastAnswerExercise,
   nextAnswerExercise,
+  previousAnswerExercise,
+  answerWords,
   recordAnswerTap,
   shouldHintAnswerWord,
   type AnswerExercise,
@@ -12,42 +14,50 @@ import {
   type Lesson,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import type { NativeLanguage } from '@daily-chunk/languages';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Notice } from '../../src/components/Notice/Notice';
 import { Screen } from '../../src/components/Screen/Screen';
 import { TopBar } from '../../src/components/TopBar/TopBar';
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { AnswerScreen } from '../../src/features/lesson/AnswerScreen';
+import { useAndroidBack } from '../../src/lib/use-android-back';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
 type AnswerTaskProps = {
   lesson: Lesson;
   exercises: AnswerExercise[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
 function LoadedAnswerTask({
   lesson,
   exercises,
   nativeLanguage,
+  targetLanguage,
 }: AnswerTaskProps) {
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const [session, setSession] = useState(() =>
     createAnswerSession(exercises.length),
   );
-  const [placed, setPlaced] = useState<AnswerTile[]>([]);
+  const [placedByExercise, setPlacedByExercise] = useState<AnswerTile[][]>(() =>
+    exercises.map(() => []),
+  );
+  const placed = placedByExercise[session.index] ?? [];
   const [wrongTileId, setWrongTileId] = useState<string>();
   const navigation = useLessonNavigation({
     task: 'answer',
+    hasProgress:
+      placedByExercise.some((tiles) => tiles.length > 0) ||
+      wrongTileId !== undefined,
     nativeLanguage,
-    targetLanguage: 'de',
+    targetLanguage,
   });
-  const isMoving = useRef(false);
-  const hasFinished = useRef(false);
   const exercise = exercises[session.index];
   const tiles = useMemo(
     () =>
@@ -60,15 +70,15 @@ function LoadedAnswerTask({
     (tile) => !placed.some((placedTile) => placedTile.id === tile.id),
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      setSession(createAnswerSession(exercises.length));
-      setPlaced([]);
-      setWrongTileId(undefined);
-    }, [exercises.length]),
-  );
+  const finish = useSectionFinish({
+    task: 'answer',
+    result: exercises.every(
+      ({ answer }, index) =>
+        placedByExercise[index]?.length === answerWords(answer).length,
+    )
+      ? answerResult(session)
+      : null,
+  });
 
   if (!exercise) return null;
 
@@ -83,35 +93,25 @@ function LoadedAnswerTask({
     const isRight = tile.text === expectedWord;
     setSession((current) => recordAnswerTap(current, isRight));
     if (isRight) {
-      setPlaced((current) => [...current, tile]);
+      setPlacedByExercise((current) =>
+        current.map((tiles, index) =>
+          index === session.index ? [...tiles, tile] : tiles,
+        ),
+      );
       setWrongTileId(undefined);
     } else {
       setWrongTileId(id);
     }
   }
 
-  async function goNext() {
-    if (isMoving.current) return;
-    if (!isLastAnswerExercise(session)) {
-      setSession(nextAnswerExercise(session));
-      setPlaced([]);
-      setWrongTileId(undefined);
-      return;
-    }
-    isMoving.current = true;
-    try {
-      await saveTaskResult('answer', answerResult(session));
-      hasFinished.current = true;
-      router.push('/lesson/gap-fill');
-    } catch {
-      return;
-    } finally {
-      isMoving.current = false;
-    }
+  function goToQuestion(nextSession: typeof session) {
+    setSession(nextSession);
+    setWrongTileId(undefined);
   }
 
   return (
     <AnswerScreen
+      continueButton={<SectionContinue {...finish} />}
       lessonNumber={lesson.number}
       xp={lesson.xpEarned}
       question={exercise.question}
@@ -125,9 +125,11 @@ function LoadedAnswerTask({
       translation={exercise.translation}
       isLast={isLastAnswerExercise(session)}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onTilePress={pressTile}
-      onNext={goNext}
+      onPrevious={() => goToQuestion(previousAnswerExercise(session))}
+      onNext={() => goToQuestion(nextAnswerExercise(session))}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
     />
@@ -135,6 +137,7 @@ function LoadedAnswerTask({
 }
 
 function ExercisesFailed({ onBack }: { onBack: () => void }) {
+  useAndroidBack(onBack);
   const { t } = useTranslation();
 
   return (
@@ -177,7 +180,9 @@ export default function AnswerRoute() {
   const isEmpty = exercises !== undefined && exercises.length === 0;
 
   if (hasFailed || isEmpty) {
-    return <ExercisesFailed onBack={() => router.replace('/lesson/read')} />;
+    return (
+      <ExercisesFailed onBack={() => router.replace('/lesson/overview')} />
+    );
   }
   if (!profile || !lesson || !exercises) return null;
 
@@ -187,6 +192,7 @@ export default function AnswerRoute() {
       lesson={lesson}
       exercises={exercises}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

@@ -14,6 +14,7 @@ export function useVoiceRecorder() {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [state, setState] = useState<RecordButtonState>('idle');
   const [isPermissionDenied, setIsPermissionDenied] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(false);
   const isBusy = useRef(false);
   const isRecording = useRef(false);
   const player = useRef<AudioPlayer | null>(null);
@@ -52,6 +53,7 @@ export function useVoiceRecorder() {
   async function toggle(): Promise<boolean> {
     if (isBusy.current) return false;
     isBusy.current = true;
+    setIsSwitching(true);
     try {
       if (isRecording.current) {
         await stopRecording();
@@ -62,6 +64,7 @@ export function useVoiceRecorder() {
       return false;
     } finally {
       isBusy.current = false;
+      setIsSwitching(false);
     }
   }
 
@@ -88,6 +91,7 @@ export function useVoiceRecorder() {
   return {
     state,
     isPermissionDenied,
+    isBusy: isSwitching,
     toggle,
     reset,
     playRecording,

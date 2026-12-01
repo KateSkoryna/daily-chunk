@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { goToNextSection, waitForSectionDone } from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -136,15 +137,17 @@ try {
   await page.getByRole('button', { name: 'Card 3', exact: true }).click();
   await showsCard(3, 'Gleis');
 
-  step('finish on the last card');
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/crossword');
+  step('see the section screen by itself after every card was seen');
+  await waitForSectionDone(page, 'Sheriff badge: 1 of 7');
+  await page.getByText('Section complete').waitFor();
+  await page.getByText('01 / Flashcards').waitFor();
+  await page
+    .getByText('+20 XP', { exact: true })
+    .locator('visible=true')
+    .first()
+    .waitFor();
+  await goToNextSection(page, '/lesson/crossword');
   assert.equal(pathname(), '/lesson/crossword');
-
-  step('come back to the flashcards');
-  await page.goBack();
-  await page.waitForURL('**/lesson/flashcards');
-  await showsCard(1, 'Bahnhof');
 
   step('read the saved result');
   await page.goto(`${server.url}/dev/storage-check`);

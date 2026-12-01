@@ -1,6 +1,7 @@
 import type { StoryQuestion } from '@daily-chunk/core';
 import { quizCorrectNeeded } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { LessonHeader } from '../../components/LessonHeader/LessonHeader';
@@ -8,39 +9,43 @@ import { Notice } from '../../components/Notice/Notice';
 import { OptionGrid } from '../../components/OptionGrid/OptionGrid';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
+import { TaskNavigator } from '../../components/TaskNavigator/TaskNavigator';
 import { TopBar } from '../../components/TopBar/TopBar';
-import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { lessonStep } from '../../lib/lesson-step';
 
 type ReadQuizScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   questions: StoryQuestion[];
   answers: (string | null)[];
   questionIndex: number;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onAnswer: (option: string) => void;
+  onPreviousQuestion: () => void;
   onNextQuestion: () => void;
   onBack: () => void;
   onClose: () => void;
-  onContinue: () => void;
 };
 
 function ReadQuizScreen({
+  continueButton,
   lessonNumber,
   xp,
   questions,
   answers,
   questionIndex,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onAnswer,
+  onPreviousQuestion,
   onNextQuestion,
   onBack,
   onClose,
-  onContinue,
 }: ReadQuizScreenProps) {
   const { t } = useTranslation();
   const step = lessonStep('read');
@@ -83,6 +88,7 @@ function ReadQuizScreen({
         stepCount={step.count}
         currentStep={step.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       <View className="gap-2.5">
@@ -103,6 +109,12 @@ function ReadQuizScreen({
           accessibilityLabel={t('quiz.answers')}
         />
       </View>
+      <TaskNavigator
+        canGoBack={questionIndex > 0}
+        canGoOn={isAnswered && !isLast}
+        onPrevious={onPreviousQuestion}
+        onNext={onNextQuestion}
+      />
       <View className="mt-auto gap-2.5">
         {isAnswered && isLast && (
           <Notice>
@@ -111,11 +123,7 @@ function ReadQuizScreen({
               : t('quiz.failed', { correct, total, needed })}
           </Notice>
         )}
-        {isAnswered && (
-          <Button onPress={isLast ? onContinue : onNextQuestion}>
-            <Text>{isLast ? t('lesson.nextSection') : t('quiz.next')}</Text>
-          </Button>
-        )}
+        {continueButton}
       </View>
     </Screen>
   );

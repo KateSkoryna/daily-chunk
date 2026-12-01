@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { lessonStepNames } from '../../lib/lesson-step-names';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
 import { lessonThirteen, stepXpDemo } from '../../mocks/lesson';
@@ -86,6 +87,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo.answer,
     question: exercise.question,
@@ -99,6 +103,7 @@ const meta = {
     taskNames: [],
     onTaskSelect: fn(),
     onTilePress: fn(),
+    onPrevious: fn(),
     onNext: fn(),
     onBack: fn(),
     onClose: fn(),
@@ -139,9 +144,13 @@ export const Default: Story = {
     expect(args.onTilePress).toHaveBeenCalledTimes(answerWordsInOrder.length);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: t('answer.next') }),
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
     );
     expect(args.onNext).toHaveBeenCalledTimes(1);
+    await userEvent.click(
+      canvas.getByRole('button', { name: t('lesson.previousTask') }),
+    );
+    expect(args.onPrevious).toHaveBeenCalledTimes(1);
   },
 };
 
@@ -244,7 +253,7 @@ export const LastQuestionDone: Story = {
 
     expect(await canvas.findByText(t('answer.right'))).toBeTruthy();
     expect(
-      canvas.getByRole('button', { name: t('lesson.nextSection') }),
-    ).toBeTruthy();
+      canvas.getByRole('button', { name: t('lesson.nextTask') }),
+    ).toHaveAttribute('aria-disabled', 'true');
   },
 };

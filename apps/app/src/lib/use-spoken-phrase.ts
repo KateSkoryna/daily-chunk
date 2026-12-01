@@ -10,12 +10,14 @@ type SpokenPhraseInput = {
   text: string;
   targetLanguage: TargetLanguage;
   speed: number;
+  onPlayedToEnd?: () => void;
 };
 
 export function useSpokenPhrase({
   text,
   targetLanguage,
   speed,
+  onPlayedToEnd,
 }: SpokenPhraseInput) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [playedSeconds, setPlayedSeconds] = useState(0);
@@ -61,11 +63,23 @@ export function useSpokenPhrase({
       onDone: endIfLatest(() => {
         setIsPlaying(false);
         setPlayedSeconds(durationSeconds);
+        onPlayedToEnd?.();
       }),
       onStopped: endIfLatest(() => setIsPlaying(false)),
-      onError: endIfLatest(() => setIsPlaying(false)),
+      onError: endIfLatest(() => {
+        setIsPlaying(false);
+        onPlayedToEnd?.();
+      }),
     });
-  }, [isPlaying, stop, text, targetLanguage, speed, durationSeconds]);
+  }, [
+    isPlaying,
+    stop,
+    text,
+    targetLanguage,
+    speed,
+    durationSeconds,
+    onPlayedToEnd,
+  ]);
 
   const reset = useCallback(() => {
     stop();

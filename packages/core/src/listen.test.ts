@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isListenFinished,
+  recordListenPlayed,
   createListenSession,
   goToListenPhrase,
   isFirstListenPhrase,
@@ -36,6 +38,7 @@ describe('listen session', () => {
       wordIds: ['a', 'b', 'c'],
       phraseIndex: 0,
       repeats: [0, 0, 0],
+      played: [false, false, false],
     });
   });
 
@@ -90,5 +93,30 @@ describe('listen session', () => {
     expect(jumped.phraseIndex).toBe(2);
     expect(jumped.repeats).toEqual([1, 0, 0]);
     expect(goToListenPhrase(session, 3)).toBe(session);
+  });
+
+  it('is finished once every phrase was recorded', () => {
+    let session = createListenSession(['a', 'b']);
+    session = nextListenPhrase(recordListenRepeat(session));
+
+    expect(isListenFinished(session, true)).toBe(false);
+    expect(isListenFinished(recordListenRepeat(session), true)).toBe(true);
+  });
+
+  it('counts played phrases only when recording is not possible', () => {
+    let session = createListenSession(['a', 'b']);
+    session = nextListenPhrase(recordListenPlayed(session));
+    session = recordListenPlayed(session);
+
+    expect(isListenFinished(session, true)).toBe(false);
+    expect(isListenFinished(session, false)).toBe(true);
+  });
+});
+
+describe('a repeat that is saved after the phrase changed', () => {
+  it('counts for the phrase it was recorded on', () => {
+    const session = nextListenPhrase(createListenSession(['a', 'b']));
+
+    expect(recordListenRepeat(session, 0).repeats).toEqual([1, 0]);
   });
 });

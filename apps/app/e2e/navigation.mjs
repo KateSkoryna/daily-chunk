@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { finishFlashcardsUpToDone } from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -102,10 +103,104 @@ try {
   await dialog.getByRole('button', { name: 'Keep going' }).click();
   assert.equal(pathname(), '/lesson/translate');
 
-  await openApp('/lesson/done');
-  await page.getByRole('button', { name: 'Quit' }).click();
-  await page.waitForURL((url) => url.pathname === '/');
+  await page.goto(`${server.url}/lesson/done`);
+  await page.waitForURL('**/lesson/overview');
   assert.equal(await page.getByRole('alertdialog').count(), 0);
+
+  await startDemoLesson(page, server.url);
+  await finishFlashcardsUpToDone(page);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.waitForURL('**/lesson/overview');
+  assert.equal(await page.getByRole('alertdialog').count(), 0);
+  await page.getByText('+20 XP').first().waitFor();
+  await page.getByText('Flashcards', { exact: true }).click();
+  await page.waitForURL('**/lesson/flashcards');
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.waitForURL('**/lesson/crossword');
+  const steps = page.getByRole('toolbar').locator('visible=true');
+  await steps
+    .getByRole('button', { name: 'Go to: Flashcards, Done', exact: true })
+    .waitFor();
+  await page.goto(`${server.url}/lesson/answer`);
+  await page.getByText('Question 1 of 3').waitFor();
+  assert.equal(await steps.getByTestId('segment-done').count(), 1);
+  assert.equal(await steps.getByTestId('segment-upcoming').count(), 5);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bar = await steps.getByTestId('segment-upcoming').last().boundingBox();
+  assert.ok(bar.x + bar.width <= 390 - 24 + 1, 'the stepper fits its column');
+  for (const button of await steps.getByRole('button').all()) {
+    assert.ok((await button.boundingBox()).width >= 48, 'steps are 48px wide');
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page
+    .getByRole('button', { name: 'Quit' })
+    .locator('visible=true')
+    .click();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  await page.getByText('20', { exact: true }).first().waitFor();
+
+  await startDemoLesson(page, server.url);
+  await finishFlashcardsUpToDone(page);
+  await page.getByRole('button', { name: 'Quit' }).click();
+  await dialog.getByText('You keep your XP.', { exact: false }).waitFor();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  await page.getByText('40', { exact: true }).first().waitFor();
+  await page.goto(server.url);
+  await page.getByText('40', { exact: true }).first().waitFor();
+
+  await startDemoLesson(page, server.url);
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await page.getByText('Card 2 of 3').waitFor();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await dialog.getByText('Leave this section?').waitFor();
+  await dialog.getByRole('button', { name: 'Keep going' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByText('Card 2 of 3').waitFor();
+  await page.getByRole('button', { name: 'Go to: Crossword' }).click();
+  await dialog.getByText('Leave this section?').waitFor();
+  await dialog.getByRole('button', { name: 'Keep going' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL('**/lesson/overview');
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: /^2.*Crossword/ }).click();
+  await page.waitForURL('**/lesson/crossword');
+  await page
+    .getByRole('button', { name: 'Back', exact: true })
+    .locator('visible=true')
+    .click();
+  await page.waitForURL('**/lesson/overview');
+  assert.equal(await dialog.count(), 0);
+
+  await page
+    .getByRole('button', { name: /^1.*Flashcards/ })
+    .locator('visible=true')
+    .click();
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await page.getByText('Card 2 of 3').waitFor();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await dialog.getByText('Leave this section?').waitFor();
+  await page.goBack();
+  await dialog.getByText('Leave the lesson?').waitFor();
+  assert.equal(await dialog.count(), 1);
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('textbox', { name: 'Word 1' }).waitFor();
+
+  await startDemoLesson(page, server.url);
+  await page.getByRole('button', { name: 'Quit' }).click();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  await page.goBack();
+  await page.waitForTimeout(1500);
+  assert.notEqual((await page.locator('body').innerText()).trim(), '');
+
+  await page.goto(`${server.url}/lesson/flashcards`);
+  await page.waitForURL((url) => url.pathname === '/');
+  assert.equal(await dialog.count(), 0);
 
   console.log('navigation e2e passed');
 } finally {

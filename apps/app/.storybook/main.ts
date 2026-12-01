@@ -26,12 +26,18 @@ const config: StorybookConfig = {
           ),
         },
       },
-      optimizeDeps: { rolldownOptions: { shimMissingExports: true } },
+      optimizeDeps: {
+        include: ['react-native-reanimated'],
+        rolldownOptions: { shimMissingExports: true },
+      },
     }),
   framework: {
     name: '@storybook/react-native-web-vite',
     options: {
-      pluginReactOptions: { jsxImportSource: 'nativewind' },
+      pluginReactOptions: {
+        jsxImportSource: 'nativewind',
+        babel: { plugins: ['react-native-worklets/plugin'] },
+      },
     },
   },
 };

@@ -1,0 +1,250 @@
+import { memo, useEffect, useState } from 'react';
+import { Animated, Easing, Platform, View } from 'react-native';
+
+import { rewardDurations, slamMilliseconds } from '../../lib/reward-durations';
+import { cn } from '../../lib/utils';
+import { PressableFocus } from '../PressableFocus/PressableFocus';
+import { Text } from '../ui/text';
+import { blockCount, blockOrder, blockRows } from './block-letters';
+
+const useNativeDriver = Platform.OS !== 'web';
+const fallDistance = 260;
+const hoverDistance = 30;
+const jumpHeight = 18;
+const fallGap = 16;
+const leaveGap = 6;
+
+type BlockWordProps = {
+  isLanded: boolean;
+  isLeaving: boolean;
+  isMotionReduced: boolean;
+  isDisabled: boolean;
+  label: string;
+  hint: string;
+  onPress: () => void;
+};
+
+type BlockProps = Pick<
+  BlockWordProps,
+  'isLanded' | 'isLeaving' | 'isMotionReduced'
+> & { order: number };
+
+function tween(
+  value: Animated.Value,
+  toValue: number,
+  duration: number,
+  easing = Easing.inOut(Easing.sin),
+) {
+  return Animated.timing(value, {
+    toValue,
+    duration,
+    easing,
+    useNativeDriver,
+  });
+}
+
+const Block = memo(function Block({
+  order,
+  isLanded,
+  isLeaving,
+  isMotionReduced,
+}: BlockProps) {
+  const isLast = order === blockCount - 1;
+  const isHovering = isLast && !isLanded;
+  const [offset] = useState(() => new Animated.Value(isLanded ? 0 : 1));
+  const [hop] = useState(() => new Animated.Value(0));
+  const [stretch] = useState(() => new Animated.Value(1));
+  const [lastOpacity] = useState(() => new Animated.Value(isLanded ? 1 : 0));
+  const [style] = useState(() => ({
+    opacity: isLast
+      ? lastOpacity
+      : offset.interpolate({
+          inputRange: [0, 0.6, 1],
+          outputRange: [1, 1, 0],
+          extrapolate: 'clamp',
+        }),
+    transform: [
+      {
+        translateY: Animated.add(
+          hop,
+          offset.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, isLast ? -hoverDistance : -fallDistance],
+          }),
+        ),
+      },
+      { scaleY: stretch },
+    ],
+  }));
+
+  useEffect(() => {
+    if (isMotionReduced) {
+      offset.setValue(isLeaving ? 1 : 0);
+      lastOpacity.setValue(isLeaving ? 0 : 1);
+      hop.setValue(0);
+      stretch.setValue(1);
+      return;
+    }
+    if (isLast && !isLeaving) return;
+    const move = Animated.sequence([
+      Animated.delay(isLeaving ? order * leaveGap : order * fallGap),
+      Animated.parallel([
+        tween(
+          offset,
+          isLeaving ? 1 : 0,
+          rewardDurations.fall,
+          isLeaving ? Easing.in(Easing.quad) : Easing.out(Easing.back(0.7)),
+        ),
+        ...(isLast ? [tween(lastOpacity, 0, rewardDurations.fall)] : []),
+      ]),
+    ]);
+    move.start();
+    return () => move.stop();
+  }, [
+    hop,
+    isLast,
+    isLeaving,
+    isMotionReduced,
+    lastOpacity,
+    offset,
+    order,
+    stretch,
+  ]);
+
+  useEffect(() => {
+    if (!isHovering || isMotionReduced) return;
+    const appear = tween(lastOpacity, 1, rewardDurations.fast);
+    const jumps = Animated.loop(
+      Animated.sequence([
+        tween(stretch, 0.8, 120),
+        Animated.parallel([
+          tween(stretch, 1.1, 160, Easing.out(Easing.quad)),
+          tween(hop, -jumpHeight, 180, Easing.out(Easing.quad)),
+        ]),
+        Animated.parallel([
+          tween(stretch, 1, 170),
+          tween(hop, 0, 170, Easing.in(Easing.quad)),
+        ]),
+        tween(stretch, 0.9, 70),
+        tween(stretch, 1, 110),
+        Animated.delay(60),
+      ]),
+    );
+    appear.start();
+    jumps.start();
+    return () => {
+      appear.stop();
+      jumps.stop();
+    };
+  }, [hop, isHovering, isMotionReduced, lastOpacity, stretch]);
+
+  useEffect(() => {
+    if (!isLanded || isLeaving || isMotionReduced) return;
+    const jump = isLast
+      ? Animated.sequence([
+          Animated.parallel([
+            tween(lastOpacity, 1, 80),
+            tween(hop, -jumpHeight * 1.4, 130, Easing.out(Easing.quad)),
+            tween(stretch, 1.15, 130),
+          ]),
+          Animated.parallel([
+            tween(offset, 0, slamMilliseconds - 130, Easing.in(Easing.quad)),
+            tween(hop, 0, slamMilliseconds - 130, Easing.in(Easing.quad)),
+          ]),
+          tween(stretch, 0.7, 70),
+          Animated.spring(stretch, {
+            toValue: 1,
+            friction: 4,
+            useNativeDriver,
+          }),
+        ])
+      : Animated.sequence([
+          Animated.delay(slamMilliseconds),
+          tween(hop, -3 - ((order * 5) % 8), 160, Easing.out(Easing.quad)),
+          tween(hop, 0, 220, Easing.in(Easing.quad)),
+        ]);
+    jump.start();
+    return () => jump.stop();
+  }, [
+    hop,
+    isLanded,
+    isLast,
+    isLeaving,
+    isMotionReduced,
+    lastOpacity,
+    offset,
+    order,
+    stretch,
+  ]);
+
+  return (
+    <Animated.View
+      testID="block"
+      style={{
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        ...style,
+      }}
+    >
+      <View className="absolute inset-0 translate-x-glitch translate-y-glitch bg-highlight" />
+      <View className={cn('flex-1', isHovering ? 'bg-ring' : 'bg-primary')} />
+    </Animated.View>
+  );
+});
+
+function BlockWord({
+  isLanded,
+  isLeaving,
+  isMotionReduced,
+  isDisabled,
+  label,
+  hint,
+  onPress,
+}: BlockWordProps) {
+  return (
+    <PressableFocus
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={isDisabled}
+      tabIndex={isDisabled ? -1 : 0}
+      onPress={onPress}
+      className="w-full max-w-content gap-6 self-center pt-12"
+    >
+      <View
+        aria-hidden
+        importantForAccessibility="no-hide-descendants"
+        className="w-full max-w-button-max gap-0.5 self-center"
+      >
+        {blockRows.map((row, rowIndex) => (
+          <View key={rowIndex} className="flex-row gap-0.5">
+            {row.map((isBlock, column) => (
+              <View key={column} className="aspect-square flex-1">
+                {isBlock ? (
+                  <Block
+                    order={blockOrder(rowIndex, column)}
+                    isLanded={isLanded}
+                    isLeaving={isLeaving}
+                    isMotionReduced={isMotionReduced}
+                  />
+                ) : null}
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+      <Text
+        variant="label"
+        aria-hidden
+        className={cn('text-center text-ring', isLanded && 'opacity-0')}
+      >
+        {hint}
+      </Text>
+    </PressableFocus>
+  );
+}
+
+export { BlockWord };
+export type { BlockWordProps };

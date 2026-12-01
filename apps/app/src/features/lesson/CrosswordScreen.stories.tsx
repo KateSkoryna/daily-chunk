@@ -13,6 +13,7 @@ import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { lessonStepNames } from '../../lib/lesson-step-names';
+import { SectionContinue } from '../../components/SectionContinue/SectionContinue';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { appLanguageOf, textFor, WithText } from '../../lib/story-text';
 import { crosswordPuzzleFor } from '../../mocks/crossword';
@@ -106,6 +107,9 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    continueButton: (
+      <SectionContinue isReady hasFailed={false} onContinue={fn()} />
+    ),
     lessonNumber: lessonThirteen.number,
     xp: stepXpDemo.crossword,
     puzzle,
@@ -117,7 +121,6 @@ const meta = {
     onKeyPress: fn(),
     onHint: fn(),
     onCloseClue: fn(),
-    onNext: fn(),
     onBack: fn(),
     onClose: fn(),
   },
@@ -277,16 +280,10 @@ export const AllSolved: Story = {
   play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
-    const next = await canvas.findByRole('button', {
-      name: t('lesson.nextSection'),
-    });
-
-    expect(canvas.getByText(t('crossword.allSolved'))).toBeTruthy();
-    expect(next.getAttribute('aria-disabled')).not.toBe('true');
-
-    await userEvent.click(next);
-
-    expect(args.onNext).toHaveBeenCalledTimes(1);
+    expect(await canvas.findByText(t('crossword.allSolved'))).toBeTruthy();
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
   },
 };
 
@@ -342,16 +339,10 @@ export const LessonWordsFound: Story = {
   play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
-    const next = await canvas.findByRole('button', {
-      name: t('lesson.nextSection'),
-    });
-
-    expect(canvas.getByText(t('crossword.allSolved'))).toBeTruthy();
-    expect(next.getAttribute('aria-disabled')).not.toBe('true');
-
-    await userEvent.click(next);
-
-    expect(args.onNext).toHaveBeenCalledTimes(1);
+    expect(await canvas.findByText(t('crossword.allSolved'))).toBeTruthy();
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.nextSection') }),
+    ).toBeNull();
   },
 };
 

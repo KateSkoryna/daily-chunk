@@ -117,6 +117,11 @@ export function nextAnswerExercise(session: AnswerSession): AnswerSession {
   return { ...session, index: session.index + 1, mistakesInRow: 0 };
 }
 
+export function previousAnswerExercise(session: AnswerSession): AnswerSession {
+  if (session.index === 0) return session;
+  return { ...session, index: session.index - 1, mistakesInRow: 0 };
+}
+
 export function answerResult(session: AnswerSession): TaskResult {
   return {
     correct: session.mistakes.filter((count) => count === 0).length,

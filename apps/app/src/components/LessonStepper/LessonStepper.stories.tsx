@@ -95,6 +95,58 @@ export const Default: Story = {
   },
 };
 
+export const FinishedOutOfOrder: Story = {
+  args: { current: 5, doneSteps: [1, 4], onSelect: fn() },
+  parameters: { controls: { disable: true } },
+  globals: { viewport: { value: 'mobile2', isRotated: false } },
+  render: (args) => (
+    <View className="p-gutter">
+      <WithText>
+        {(t, appLanguage) => (
+          <LessonStepper
+            {...args}
+            label={t('lesson.stepLabel', {
+              step: '05',
+              task: t('lesson.tasks.answer'),
+            })}
+            xpLabel={t('lesson.xpEarned', { count: 20 })}
+            segmentLabels={lessonStepNames(t, appLanguage, 'de')}
+          />
+        )}
+      </WithText>
+    </View>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const bar = await canvas.findByRole('toolbar');
+    const statuses = Array.from(
+      bar.querySelectorAll('[data-testid^="segment-"]'),
+      (segment) => segment.getAttribute('data-testid'),
+    );
+
+    expect(statuses).toEqual(
+      [
+        'done',
+        'upcoming',
+        'upcoming',
+        'done',
+        'current',
+        'upcoming',
+        'upcoming',
+      ].map((status) => `segment-${status}`),
+    );
+    expect(args.doneSteps).toEqual([1, 4]);
+    expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth,
+    );
+    const [first, second] = Array.from(
+      bar.querySelectorAll('[data-testid^="segment-"]'),
+      (segment) => segment.getBoundingClientRect(),
+    );
+    expect(toRem(second!.left - first!.right)).toBe(0.25);
+  },
+};
+
 export const BossProgress: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

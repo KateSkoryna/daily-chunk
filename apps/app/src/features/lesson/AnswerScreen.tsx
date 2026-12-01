@@ -1,4 +1,5 @@
 import { useTranslation } from '@daily-chunk/i18n';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { AnswerFeedback } from '../../components/AnswerFeedback/AnswerFeedback';
@@ -10,14 +11,15 @@ import {
   SentenceBuilder,
   type SentenceTile,
 } from '../../components/SentenceBuilder/SentenceBuilder';
+import { TaskNavigator } from '../../components/TaskNavigator/TaskNavigator';
 import { TopBar } from '../../components/TopBar/TopBar';
-import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { lessonStep } from '../../lib/lesson-step';
 
 type AnswerTile = Pick<SentenceTile, 'id' | 'text'>;
 
 type AnswerScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   question: string;
@@ -31,14 +33,17 @@ type AnswerScreenProps = {
   translation: string;
   isLast: boolean;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onTilePress: (id: string) => void;
+  onPrevious: () => void;
   onNext: () => void;
   onBack: () => void;
   onClose: () => void;
 };
 
 function AnswerScreen({
+  continueButton,
   lessonNumber,
   xp,
   question,
@@ -52,8 +57,10 @@ function AnswerScreen({
   translation,
   isLast,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onTilePress,
+  onPrevious,
   onNext,
   onBack,
   onClose,
@@ -106,6 +113,7 @@ function AnswerScreen({
         stepCount={step.count}
         currentStep={step.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       <View className="gap-2.5">
@@ -130,19 +138,21 @@ function AnswerScreen({
       ) : wrongTileId ? (
         <Notice>{t('answer.notThis')}</Notice>
       ) : null}
+      <TaskNavigator
+        canGoBack={questionNumber > 1}
+        canGoOn={isDone && !isLast}
+        onPrevious={onPrevious}
+        onNext={onNext}
+      />
       {isDone && (
         <AnswerFeedback status="correct" tabLabel={t('answer.right')}>
           <Text variant="reading">{rightAnswer}</Text>
           <Text variant="caption">{translation}</Text>
         </AnswerFeedback>
       )}
-      <View className="mt-auto">
-        {isDone && (
-          <Button onPress={onNext}>
-            <Text>{isLast ? t('lesson.nextSection') : t('answer.next')}</Text>
-          </Button>
-        )}
-      </View>
+      {continueButton ? (
+        <View className="mt-auto">{continueButton}</View>
+      ) : null}
     </Screen>
   );
 }

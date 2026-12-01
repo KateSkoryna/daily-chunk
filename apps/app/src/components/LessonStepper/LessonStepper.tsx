@@ -21,6 +21,7 @@ type LessonStepperProps = {
   current: number;
   label: string;
   xpLabel: string;
+  doneSteps?: number[];
   segmentLabels?: string[];
   onSelect?: (position: number) => void;
   className?: string;
@@ -30,11 +31,12 @@ function statusOf(
   position: number,
   current: number,
   variant: LessonStepperVariant,
+  doneSteps?: number[],
 ): SegmentStatus {
   if (variant === 'progress') return position <= current ? 'done' : 'upcoming';
-  if (position < current) return 'done';
   if (position === current) return 'current';
-  return 'upcoming';
+  const isDone = doneSteps ? doneSteps.includes(position) : position < current;
+  return isDone ? 'done' : 'upcoming';
 }
 
 function LessonStepper({
@@ -43,6 +45,7 @@ function LessonStepper({
   current,
   label,
   xpLabel,
+  doneSteps,
   segmentLabels,
   onSelect,
   className,
@@ -65,16 +68,17 @@ function LessonStepper({
         aria-valuemin={onSelect ? undefined : variant === 'progress' ? 0 : 1}
         aria-valuemax={onSelect ? undefined : total}
         aria-valuenow={onSelect ? undefined : current}
-        className="flex-row gap-1"
+        className={cn('flex-row', onSelect ? '-mr-1' : 'gap-1')}
       >
         {positions.map((position) => {
+          const status = statusOf(position, current, variant, doneSteps);
           const segment = (
             <View
-              testID={`segment-${statusOf(position, current, variant)}`}
+              testID={`segment-${status}`}
               className={cn(
                 'h-2 rounded-segment',
                 !onSelect && 'flex-1',
-                segmentClasses[statusOf(position, current, variant)],
+                segmentClasses[status],
               )}
             />
           );
@@ -88,7 +92,7 @@ function LessonStepper({
               accessibilityLabel={segmentLabels?.[position - 1]}
               aria-current={position === current ? 'step' : undefined}
               onPress={() => onSelect(position)}
-              className="-my-5 flex-1 justify-center"
+              className="-my-5 min-w-0 flex-1 justify-center pr-1"
             >
               {segment}
             </PressableFocus>

@@ -1,18 +1,8 @@
-import type { LessonTaskType } from './lesson';
 import type { Profile } from './profile';
 
 export const lessonXp = 100;
 
-export const placeholderTaskBonusXp: Readonly<Record<LessonTaskType, number>> =
-  {
-    flashcards: 20,
-    crossword: 20,
-    listen: 20,
-    read: 20,
-    answer: 20,
-    'gap-fill': 30,
-    translate: 40,
-  };
+export const sectionXp = 20;
 
 export const streakBonusXp: Readonly<Record<number, number>> = {
   3: 30,
@@ -26,7 +16,7 @@ export const streakBonusXp: Readonly<Record<number, number>> = {
 export type ProgressAfterLesson = Pick<
   Profile,
   'xp' | 'currentStreak' | 'longestStreak' | 'lastStudyDate'
-> & { xpEarned: number };
+> & { xpEarned: number; lessonBonus: number; streakBonus: number };
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
@@ -45,17 +35,21 @@ function nextStreak(profile: Profile, today: string): number {
 
 export function progressAfterLesson(
   profile: Profile,
+  sectionsXp: number,
   today: string,
 ): ProgressAfterLesson {
   const currentStreak = nextStreak(profile, today);
-  const isNewStudyDay = profile.lastStudyDate !== today;
-  const bonus = isNewStudyDay ? (streakBonusXp[currentStreak] ?? 0) : 0;
-  const xpEarned = lessonXp + bonus;
+  const isNewStudyDay =
+    profile.lastStudyDate === null || today > profile.lastStudyDate;
+  const streakBonus = isNewStudyDay ? (streakBonusXp[currentStreak] ?? 0) : 0;
+  const xpEarned = sectionsXp + lessonXp + streakBonus;
   return {
     xp: profile.xp + xpEarned,
     currentStreak,
     longestStreak: Math.max(profile.longestStreak, currentStreak),
-    lastStudyDate: today,
+    lastStudyDate: isNewStudyDay ? today : profile.lastStudyDate,
     xpEarned,
+    lessonBonus: lessonXp,
+    streakBonus,
   };
 }

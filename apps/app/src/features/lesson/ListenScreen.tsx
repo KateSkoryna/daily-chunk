@@ -1,6 +1,7 @@
 import type { Word } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import type { GenderRole, NativeLanguage } from '@daily-chunk/languages';
+import type { ReactNode } from 'react';
 import { Platform, Text as NativeText, View } from 'react-native';
 
 import { ArticleChip } from '../../components/ArticleChip/ArticleChip';
@@ -16,7 +17,6 @@ import { Screen } from '../../components/Screen/Screen';
 import { StepIndicator } from '../../components/StepIndicator/StepIndicator';
 import { Waveform } from '../../components/Waveform/Waveform';
 import { TopBar } from '../../components/TopBar/TopBar';
-import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { lessonStep } from '../../lib/lesson-step';
 import { cn } from '../../lib/utils';
@@ -38,6 +38,7 @@ const phraseCardShape =
     : 'aspect-square';
 
 type ListenScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   word: Word;
@@ -57,6 +58,7 @@ type ListenScreenProps = {
   phrase: { current: number; total: number };
   repeat: { current: number; total: number };
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onBack: () => void;
   onClose: () => void;
@@ -69,10 +71,10 @@ type ListenScreenProps = {
   onPhraseSelect: (phrase: number) => void;
   onPrevious: () => void;
   onNext: () => void;
-  onNextSection: () => void;
 };
 
 function ListenScreen({
+  continueButton,
   lessonNumber,
   xp,
   word,
@@ -86,6 +88,7 @@ function ListenScreen({
   phrase,
   repeat,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onBack,
   onClose,
@@ -98,7 +101,6 @@ function ListenScreen({
   onPhraseSelect,
   onPrevious,
   onNext,
-  onNextSection,
 }: ListenScreenProps) {
   const { t } = useTranslation();
   const lessonPosition = lessonStep('listen');
@@ -132,6 +134,7 @@ function ListenScreen({
         stepCount={lessonPosition.count}
         currentStep={lessonPosition.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       <StepIndicator
@@ -241,11 +244,9 @@ function ListenScreen({
         />
       )}
       {notice && <Notice>{notice}</Notice>}
-      <View className="mt-auto">
-        <Button onPress={onNextSection}>
-          <Text>{t('lesson.nextSection')}</Text>
-        </Button>
-      </View>
+      {continueButton ? (
+        <View className="mt-auto">{continueButton}</View>
+      ) : null}
     </Screen>
   );
 }

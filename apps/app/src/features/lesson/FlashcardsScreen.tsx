@@ -4,6 +4,7 @@ import {
   getTargetLanguagePack,
   type NativeLanguage,
 } from '@daily-chunk/languages';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { ArticleChip } from '../../components/ArticleChip/ArticleChip';
@@ -19,10 +20,10 @@ import { TopBar } from '../../components/TopBar/TopBar';
 import { TipButton } from '../../components/TipButton/TipButton';
 import { TipCard } from '../../components/TipCard/TipCard';
 import { WordCard } from '../../components/WordCard/WordCard';
-import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 
 type FlashcardsScreenProps = {
+  continueButton?: ReactNode;
   lessonNumber: number;
   xp: number;
   word: Word;
@@ -40,8 +41,8 @@ type FlashcardsScreenProps = {
   onCardSelect: (card: number) => void;
   onPrevious: () => void;
   onNext: () => void;
-  onNextSection: () => void;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onBack: () => void;
   onClose: () => void;
@@ -110,6 +111,7 @@ function CardBack({
 }
 
 function FlashcardsScreen({
+  continueButton,
   lessonNumber,
   xp,
   word,
@@ -127,8 +129,8 @@ function FlashcardsScreen({
   onCardSelect,
   onPrevious,
   onNext,
-  onNextSection,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onBack,
   onClose,
@@ -148,6 +150,7 @@ function FlashcardsScreen({
           />
         }
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
         right={
           <TopBar.Action
@@ -211,11 +214,9 @@ function FlashcardsScreen({
       <View className="items-center">
         <ListenButton isListening={isListening} onPress={onListen} />
       </View>
-      <View className="mt-auto">
-        <Button onPress={onNextSection}>
-          <Text>{t('lesson.nextSection')}</Text>
-        </Button>
-      </View>
+      {continueButton ? (
+        <View className="mt-auto">{continueButton}</View>
+      ) : null}
     </Screen>
   );
 }

@@ -7,6 +7,7 @@ export const flashcardsScreenMeta = {
     'Task 1 of the lesson: one word card at a time. Tap the card to flip it, listen to the word, then go to the next card, or back to the previous one. The screen owns neither the current card nor the flip: both come in as props.',
   spec: 'design/screens/Flashcards.dc.html (S3), plan.md §4',
   props: {
+    continueButton: 'The SectionContinue button of the section, at the bottom',
     lessonNumber: 'The number of the lesson, for the header',
     xp: 'The XP earned so far in this lesson',
     word: 'The word on the card',
@@ -25,14 +26,13 @@ export const flashcardsScreenMeta = {
     onCardSelect: 'Called with the card (from 1) whose dot was tapped',
     onPrevious: 'Called by the previous button',
     isLastCard: 'True on the last card; the next card button is disabled',
-    onNextSection:
-      'Called by the primary button: finish the cards and go to the next section',
     onNext: 'Called by the next card button',
+    doneSteps: 'The finished sections (from 1), for the stepper',
     taskNames:
       'The names of the seven tasks, already translated, for the stepper buttons',
     onTaskSelect:
       'Called with the task (from 1) whose stepper segment was tapped',
-    onBack: 'Called by the back button: the list of lesson tasks',
+    onBack: 'Called by the back button: the list of sections',
     onClose: 'Called by the quit button',
   },
   states: [
@@ -44,6 +44,7 @@ export const flashcardsScreenMeta = {
   ],
   relationships: {
     composedOf: [
+      'SectionContinue',
       'Screen',
       'LessonHeader',
       'WordCard',

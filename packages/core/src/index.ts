@@ -35,8 +35,8 @@ export { partsOfSpeech } from './word';
 export type { PartOfSpeech, ReviewStage, Word } from './word';
 export {
   lessonXp,
-  placeholderTaskBonusXp,
   progressAfterLesson,
+  sectionXp,
   streakBonusXp,
 } from './progress';
 export type { ProgressAfterLesson } from './progress';
@@ -96,12 +96,14 @@ export {
   mistakesBeforeHint,
   isLastAnswerExercise,
   nextAnswerExercise,
+  previousAnswerExercise,
   recordAnswerTap,
   shouldHintAnswerWord,
 } from './answer-task';
 export type { AnswerProblem, AnswerSession, AnswerTile } from './answer-task';
 export {
   createFlashcardSession,
+  areAllFlashcardsSeen,
   flashcardResult,
   goToFlashcard,
   isFirstFlashcard,
@@ -115,6 +117,8 @@ export {
   goToListenPhrase,
   isFirstListenPhrase,
   isLastListenPhrase,
+  isListenFinished,
+  recordListenPlayed,
   listenResult,
   maxListenRepeats,
   nextListenPhrase,
@@ -149,6 +153,11 @@ export type {
   CrosswordPuzzle,
   CrosswordSession,
 } from './crossword';
+export {
+  areAllSectionsFinished,
+  finishedSections,
+  nextOpenSection,
+} from './sections';
 export { gapKinds } from './ai';
 export { areAllGapsPicked, gapFillResult } from './gap-fill';
 export type { GapFillChoices } from './gap-fill';

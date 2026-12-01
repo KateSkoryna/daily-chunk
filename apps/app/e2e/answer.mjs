@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { serveDist } from './serve-dist.mjs';
+import { goToNextSection, waitForSectionDone } from './section-done.mjs';
 import { startDemoLesson } from './start-demo-lesson.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -86,7 +87,16 @@ try {
   await placeWords(firstWords.slice(1));
   await page.getByText('Right order').waitFor();
   await page.getByText(questions[0].translation).waitFor();
-  await page.getByRole('button', { name: 'Next question →' }).click();
+  await page.getByRole('button', { name: 'Next →' }).click();
+
+  step('look back at the first answer');
+  await page.getByText('Question 2 of 3').waitFor();
+  const nextTask = page.getByRole('button', { name: 'Next →' });
+  assert.equal(await nextTask.getAttribute('aria-disabled'), 'true');
+  await page.getByRole('button', { name: '← Previous' }).click();
+  await page.getByText('Question 1 of 3').waitFor();
+  await page.getByText(questions[0].translation).waitFor();
+  await nextTask.click();
 
   step('answer the second and third question without a mistake');
   for (const [index, { question, answer }] of questions.slice(1).entries()) {
@@ -95,13 +105,13 @@ try {
     await placeWords(answer.split(' '));
     await page.getByText('Right order').waitFor();
     if (index === 0) {
-      await page.getByRole('button', { name: 'Next question →' }).click();
+      await page.getByRole('button', { name: 'Next →' }).click();
     }
   }
 
   step('finish the task');
-  await page.getByRole('button', { name: 'Next section →' }).click();
-  await page.waitForURL('**/lesson/gap-fill');
+  await waitForSectionDone(page, 'Sheriff badge: 1 of 7');
+  await goToNextSection(page, '/lesson/gap-fill');
 
   step('read the saved result');
   await page.goto(`${server.url}/dev/storage-check`);

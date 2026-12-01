@@ -31,6 +31,7 @@ type ReadScreenProps = {
   nativeLanguage: NativeLanguage;
   activeWord: string | null;
   taskNames: string[];
+  doneSteps?: number[];
   onTaskSelect: (step: number) => void;
   onWordPress: (word: string) => void;
   onTranslationToggle: () => void;
@@ -53,6 +54,7 @@ function ReadScreen({
   nativeLanguage,
   activeWord,
   taskNames,
+  doneSteps,
   onTaskSelect,
   onWordPress,
   onTranslationToggle,
@@ -102,6 +104,7 @@ function ReadScreen({
         stepCount={step.count}
         currentStep={step.current}
         stepNames={taskNames}
+        doneSteps={doneSteps}
         onStepSelect={onTaskSelect}
       />
       <View className="gap-2.5">

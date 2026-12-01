@@ -3,10 +3,26 @@ import type { TaskResult } from './lesson';
 export type FlashcardSession = {
   wordIds: string[];
   index: number;
+  seen: boolean[];
 };
 
+function showFlashcard(
+  session: FlashcardSession,
+  index: number,
+): FlashcardSession {
+  return {
+    ...session,
+    index,
+    seen: session.seen.map((isSeen, position) => isSeen || position === index),
+  };
+}
+
 export function createFlashcardSession(wordIds: string[]): FlashcardSession {
-  return { wordIds: [...wordIds], index: 0 };
+  return {
+    wordIds: [...wordIds],
+    index: 0,
+    seen: wordIds.map((_wordId, index) => index === 0),
+  };
 }
 
 export function isFirstFlashcard(session: FlashcardSession): boolean {
@@ -19,12 +35,12 @@ export function isLastFlashcard(session: FlashcardSession): boolean {
 
 export function nextFlashcard(session: FlashcardSession): FlashcardSession {
   if (isLastFlashcard(session)) return session;
-  return { ...session, index: session.index + 1 };
+  return showFlashcard(session, session.index + 1);
 }
 
 export function previousFlashcard(session: FlashcardSession): FlashcardSession {
   if (isFirstFlashcard(session)) return session;
-  return { ...session, index: session.index - 1 };
+  return showFlashcard(session, session.index - 1);
 }
 
 export function goToFlashcard(
@@ -32,7 +48,11 @@ export function goToFlashcard(
   index: number,
 ): FlashcardSession {
   if (index < 0 || index >= session.wordIds.length) return session;
-  return { ...session, index };
+  return showFlashcard(session, index);
+}
+
+export function areAllFlashcardsSeen(session: FlashcardSession): boolean {
+  return session.seen.every(Boolean);
 }
 
 export function flashcardResult(session: FlashcardSession): TaskResult {

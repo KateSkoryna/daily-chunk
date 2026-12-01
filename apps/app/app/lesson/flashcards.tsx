@@ -1,4 +1,5 @@
 import {
+  areAllFlashcardsSeen,
   createFlashcardSession,
   goToFlashcard,
   flashcardResult,
@@ -9,13 +10,15 @@ import {
   type Lesson,
   type Word,
 } from '@daily-chunk/core';
-import type { NativeLanguage } from '@daily-chunk/languages';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 
+import { SectionContinue } from '../../src/components/SectionContinue/SectionContinue';
 import { FlashcardsScreen } from '../../src/features/lesson/FlashcardsScreen';
 import { displayedWord } from '../../src/lib/displayed-word';
 import { useLessonNavigation } from '../../src/lib/use-lesson-navigation';
+import { useSectionFinish } from '../../src/lib/use-section-finish';
 import { useListening } from '../../src/lib/use-listening';
 import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
@@ -23,39 +26,33 @@ type FlashcardsTaskProps = {
   lesson: Lesson;
   words: Word[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
 function FlashcardsTask({
   lesson,
   words,
   nativeLanguage,
+  targetLanguage,
 }: FlashcardsTaskProps) {
   const router = useRouter();
-  const saveTaskResult = useAppStore((state) => state.saveTaskResult);
   const [session, setSession] = useState(() =>
     createFlashcardSession(lesson.wordIds),
   );
   const [isFlipped, setIsFlipped] = useState(false);
   const [isTipOpen, setIsTipOpen] = useState(false);
-  const targetLanguage = words[0]?.targetLanguage ?? 'de';
   const listening = useListening(targetLanguage);
   const navigation = useLessonNavigation({
     task: 'flashcards',
+    hasProgress: session.seen.filter(Boolean).length > 1,
     nativeLanguage,
     targetLanguage,
   });
-  const isMoving = useRef(false);
-  const hasFinished = useRef(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFinished.current) return;
-      hasFinished.current = false;
-      setSession(createFlashcardSession(lesson.wordIds));
-      setIsFlipped(false);
-      setIsTipOpen(false);
-    }, [lesson.wordIds]),
-  );
+  const finish = useSectionFinish({
+    task: 'flashcards',
+    result: areAllFlashcardsSeen(session) ? flashcardResult(session) : null,
+  });
 
   const word = words.find(
     (candidate) => candidate.id === session.wordIds[session.index],
@@ -70,22 +67,9 @@ function FlashcardsTask({
     setIsTipOpen(false);
   }
 
-  async function goNextSection() {
-    if (isMoving.current) return;
-    isMoving.current = true;
-    try {
-      await saveTaskResult('flashcards', flashcardResult(session));
-      hasFinished.current = true;
-      router.push('/lesson/crossword');
-    } catch {
-      return;
-    } finally {
-      isMoving.current = false;
-    }
-  }
-
   return (
     <FlashcardsScreen
+      continueButton={<SectionContinue {...finish} />}
       lessonNumber={lesson.number}
       xp={lesson.xpEarned}
       word={word}
@@ -109,8 +93,8 @@ function FlashcardsTask({
       onPrevious={() => showCard(previousFlashcard(session))}
       isLastCard={isLastFlashcard(session)}
       onNext={() => showCard(nextFlashcard(session))}
-      onNextSection={goNextSection}
       taskNames={navigation.stepNames}
+      doneSteps={navigation.doneSteps}
       onTaskSelect={navigation.goToStep}
       onBack={navigation.goBack}
       onClose={() => router.replace('/')}
@@ -141,6 +125,7 @@ export default function FlashcardsRoute() {
       lesson={lesson}
       words={words}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }
