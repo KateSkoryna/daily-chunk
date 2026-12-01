@@ -15,7 +15,6 @@ export function useVoiceRecorder() {
   const [state, setState] = useState<RecordButtonState>('idle');
   const [isPermissionDenied, setIsPermissionDenied] = useState(false);
   const [isSwitching, setIsSwitching] = useState(false);
-  const [isPlayingBack, setIsPlayingBack] = useState(false);
   const isBusy = useRef(false);
   const isRecording = useRef(false);
   const player = useRef<AudioPlayer | null>(null);
@@ -23,17 +22,12 @@ export function useVoiceRecorder() {
   function stopPlayback() {
     player.current?.remove();
     player.current = null;
-    setIsPlayingBack(false);
   }
 
   function playRecording() {
     stopPlayback();
     if (!recorder.uri) return;
     player.current = createAudioPlayer(recorder.uri);
-    player.current.addListener('playbackStatusUpdate', (status) => {
-      if (status.didJustFinish) setIsPlayingBack(false);
-    });
-    setIsPlayingBack(true);
     player.current.play();
   }
 
@@ -97,7 +91,7 @@ export function useVoiceRecorder() {
   return {
     state,
     isPermissionDenied,
-    isBusy: isSwitching || isPlayingBack,
+    isBusy: isSwitching,
     toggle,
     reset,
     playRecording,

@@ -14,7 +14,7 @@ import {
   type Word,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
-import type { NativeLanguage } from '@daily-chunk/languages';
+import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -33,35 +33,42 @@ type ListenTaskProps = {
   lesson: Lesson;
   words: Word[];
   nativeLanguage: NativeLanguage;
+  targetLanguage: TargetLanguage;
 };
 
-function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
+function ListenTask({
+  lesson,
+  words,
+  nativeLanguage,
+  targetLanguage,
+}: ListenTaskProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const [session, setSession] = useState(() =>
     createListenSession(lesson.wordIds),
   );
   const [speedIndex, setSpeedIndex] = useState(0);
+  const recorder = useVoiceRecorder();
   const navigation = useLessonNavigation({
     task: 'listen',
     hasProgress:
       session.repeats.some((count) => count > 0) ||
-      session.played.some(Boolean),
+      session.played.some(Boolean) ||
+      recorder.state === 'recording',
     nativeLanguage,
-    targetLanguage: words[0]?.targetLanguage ?? 'de',
+    targetLanguage,
   });
   const [step, setStep] = useState<1 | 2>(1);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRecorderBroken, setIsRecorderBroken] = useState(false);
   const isMoving = useRef(false);
-  const recorder = useVoiceRecorder();
   const word = words.find(
     (candidate) => candidate.id === session.wordIds[session.phraseIndex],
   );
   const speed = speeds[speedIndex] ?? 1;
   const phrase = useSpokenPhrase({
     text: word?.sentence ?? '',
-    targetLanguage: word?.targetLanguage ?? 'de',
+    targetLanguage,
     speed,
     onPlayedToEnd: useCallback(() => setSession(recordListenPlayed), []),
   });
@@ -89,9 +96,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       const hasFinishedRecording = await recorder.toggle();
       if (hasFinishedRecording) {
         setSession((current) =>
-          current.phraseIndex === recordedPhraseIndex
-            ? recordListenRepeat(current)
-            : current,
+          recordListenRepeat(current, recordedPhraseIndex),
         );
       }
     } catch {
@@ -117,7 +122,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       phrase.stop();
       await recorder.reset();
       phrase.reset();
-      setSession(previousListenPhrase(session));
+      setSession(previousListenPhrase);
     } catch {
       setHasFailed(true);
     } finally {
@@ -133,7 +138,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       phrase.stop();
       await recorder.reset();
       phrase.reset();
-      setSession(goToListenPhrase(session, phraseNumber - 1));
+      setSession((current) => goToListenPhrase(current, phraseNumber - 1));
     } catch {
       setHasFailed(true);
     } finally {
@@ -149,7 +154,7 @@ function ListenTask({ lesson, words, nativeLanguage }: ListenTaskProps) {
       phrase.stop();
       await recorder.reset();
       phrase.reset();
-      setSession(nextListenPhrase(session));
+      setSession(nextListenPhrase);
     } catch {
       setHasFailed(true);
     } finally {
@@ -239,6 +244,7 @@ export default function ListenRoute() {
       lesson={lesson}
       words={words}
       nativeLanguage={profile.languages.nativeLanguage}
+      targetLanguage={profile.languages.targetLanguage}
     />
   );
 }

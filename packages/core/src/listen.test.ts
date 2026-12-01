@@ -112,3 +112,11 @@ describe('listen session', () => {
     expect(isListenFinished(session, false)).toBe(true);
   });
 });
+
+describe('a repeat that is saved after the phrase changed', () => {
+  it('counts for the phrase it was recorded on', () => {
+    const session = nextListenPhrase(createListenSession(['a', 'b']));
+
+    expect(recordListenRepeat(session, 0).repeats).toEqual([1, 0]);
+  });
+});

@@ -18,13 +18,14 @@ export function createListenSession(wordIds: string[]): ListenSession {
   };
 }
 
-export function recordListenRepeat(session: ListenSession): ListenSession {
+export function recordListenRepeat(
+  session: ListenSession,
+  phraseIndex = session.phraseIndex,
+): ListenSession {
   return {
     ...session,
     repeats: session.repeats.map((count, index) =>
-      index === session.phraseIndex
-        ? Math.min(count + 1, maxListenRepeats)
-        : count,
+      index === phraseIndex ? Math.min(count + 1, maxListenRepeats) : count,
     ),
   };
 }
