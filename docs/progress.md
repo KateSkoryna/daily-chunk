@@ -1003,6 +1003,7 @@ Branches are one per step (phase 3 is back to the normal rule).
 - App: `useSectionFinish` and `SectionContinue` (saves on the tap, a notice after a failed save), route `/lesson/done`, `SectionDoneScreen`, `SheriffStar`, `BlockWord`, `BonusRow`; `[task].tsx` placeholder removed.
 - Previous and Next (`TaskNavigator`, owner 2026-12-01) in the quiz, Answer and Translate: earlier answers are kept and shown; the quiz and Answer ones cannot be changed. The Android back button does what Back on the screen does in the sections and on the done screen (`useAndroidBack`); **not testable on the web, check on the A54**.
 - Step bar (owner 2026-12-01): it ran 18px past the column (seven 48px buttons and six gaps in 342px), now it fits; done segments are the finished sections, also named "done" for a screen reader.
+- Done motion after the A54 check (owner, 2026-12-01): water, drop and shadow run on the UI thread with Reanimated (worklets plugin added to Storybook); animation objects are made once; the last block jumps until it drops; softer and shorter timings (DESIGN.md §11); DONE sits higher. Previous, Next and Check are centred on a phone.
 - For step 3.13: the old `DoneScreen` (accuracy, Chunk's line, review list) is not routed; it has to be merged into the lesson end.
 
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
