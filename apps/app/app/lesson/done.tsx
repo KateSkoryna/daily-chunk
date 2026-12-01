@@ -16,17 +16,22 @@ export default function SectionDoneRoute() {
   const languages = useAppStore((state) => state.profile?.languages);
   const leaveSectionReward = useAppStore((state) => state.leaveSectionReward);
   const currentReward = useAppStore((state) => state.sectionReward);
+  const status = useAppStore((state) => state.status);
+  const hasOpenLesson = useAppStore((state) =>
+    state.lessons.some((lesson) => lesson.completedAt === null),
+  );
   const [reward] = useState(currentReward);
   const hasNoReward = reward === undefined;
   const goToSections = () => router.replace('/lesson/overview');
 
   useEffect(() => {
-    if (hasNoReward) router.replace('/');
-  }, [hasNoReward, router]);
+    if (!hasNoReward || status !== 'ready') return;
+    router.replace(hasOpenLesson ? '/lesson/overview' : '/');
+  }, [hasNoReward, hasOpenLesson, router, status]);
 
   useAndroidBack(goToSections, hasNoReward ? false : !reward.lessonEnd);
 
-  useEffect(() => leaveSectionReward, [leaveSectionReward]);
+  useEffect(() => () => leaveSectionReward(), [leaveSectionReward]);
 
   if (!reward || !languages) return null;
 

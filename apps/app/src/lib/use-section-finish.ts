@@ -49,7 +49,7 @@ export function useSectionFinish({
     try {
       const outcome = await finishSection(task, result);
       if (!isMounted.current) {
-        leaveSectionReward();
+        leaveSectionReward(task);
         return;
       }
       if (isPausedNow.current) return;

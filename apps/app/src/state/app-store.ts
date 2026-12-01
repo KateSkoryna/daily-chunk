@@ -71,7 +71,7 @@ export type AppState = {
     task: LessonTaskType,
     result: TaskResult,
   ) => Promise<SectionReward | LessonTaskType>;
-  leaveSectionReward: () => void;
+  leaveSectionReward: (onlyOf?: LessonTaskType) => void;
   loadStory: (lessonId: string) => Promise<void>;
   loadAnswerExercises: (lessonId: string) => Promise<void>;
   loadCrossword: (lessonId: string) => Promise<void>;
@@ -162,6 +162,53 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       return isRepeat && reward.nextTask ? reward.nextTask : reward;
     };
 
+    const closeOpenLesson = async () => {
+      const openLesson = get().lessons.find(
+        (lesson) => lesson.completedAt === null,
+      );
+      const storage = await getStorage();
+      const { profile } = get();
+      if (openLesson && profile && openLesson.xpEarned > 0) {
+        const rewarded: Profile = {
+          ...profile,
+          xp: profile.xp + openLesson.xpEarned,
+          updatedAt: now().toISOString(),
+        };
+        await storage.profile.save(rewarded);
+        set((state) => ({
+          profile: rewarded,
+          lessons: state.lessons.map((lesson) =>
+            lesson.id === openLesson.id ? { ...lesson, xpEarned: 0 } : lesson,
+          ),
+        }));
+      }
+      if (openLesson) await storage.lessons.remove(openLesson.id);
+      set((state) => ({
+        lessons: state.lessons.filter((lesson) => lesson.id !== openLesson?.id),
+        stories: {},
+        answerExercises: {},
+        crosswords: {},
+        gapSentences: {},
+        translationPrompts: {},
+        sectionReward: undefined,
+      }));
+    };
+
+    const closeLeftoverLesson = async () => {
+      await pendingFinish.catch(() => undefined);
+      if (finishedLesson) get().leaveSectionReward();
+      const openLesson = get().lessons.find(
+        (lesson) => lesson.completedAt === null,
+      );
+      if (!openLesson) return;
+      const isFromThisSession = openLesson.wordIds.every((wordId) =>
+        get().typedWordIds.includes(wordId),
+      );
+      if (!isFromThisSession || finishedSections(openLesson).length > 0) {
+        await closeOpenLesson();
+      }
+    };
+
     return {
       status: 'idle',
       profile: undefined,
@@ -209,6 +256,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
           languages,
           typedText,
         });
+        if (normalisedWords.length > 0) await closeLeftoverLesson();
         const typedWordIds = new Set(
           normalisedWords.map((normalisedWord) =>
             wordIdFor(languages.targetLanguage, normalisedWord.lemma),
@@ -275,38 +323,17 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
             get().leaveSectionReward();
             return;
           }
-          const { lessons, words, profile } = get();
-          const openLesson = lessons.find(
-            (lesson) => lesson.completedAt === null,
-          );
-          const newWords = words.filter(isNewWord);
-          const storage = await getStorage();
-          if (openLesson) await storage.lessons.remove(openLesson.id);
-          if (openLesson && profile && openLesson.xpEarned > 0) {
-            const rewarded = {
-              ...profile,
-              xp: profile.xp + openLesson.xpEarned,
-              updatedAt: now().toISOString(),
-            };
-            await storage.profile.save(rewarded);
-            set({
-              profile: rewarded,
-              lessons: lessons.filter((lesson) => lesson.id !== openLesson.id),
-            });
-          }
-          for (const word of newWords) await storage.words.remove(word.id);
-          set({
-            lessons: lessons.filter((lesson) => lesson.id !== openLesson?.id),
-            words: words.filter((word) => !isNewWord(word)),
-            stories: {},
-            answerExercises: {},
-            crosswords: {},
-            gapSentences: {},
-            translationPrompts: {},
+          const newWords = get().words.filter(isNewWord);
+          await closeOpenLesson();
+          set((state) => ({
+            words: state.words.filter((word) => !isNewWord(word)),
             typedWordIds: [],
             pluralInput: undefined,
-            sectionReward: undefined,
-          });
+          }));
+          const storage = await getStorage();
+          await Promise.allSettled(
+            newWords.map((word) => storage.words.remove(word.id)),
+          );
         } finally {
           isAbandoning = false;
         }
@@ -336,17 +363,23 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       },
 
       finishSection: (task, result) => {
-        const shown = get().sectionReward;
-        if (shown?.task === task) return Promise.resolve(shown);
         if (isAbandoning) {
           return Promise.reject(new Error('The lesson is being left'));
         }
-        const request = saveSection(task, result);
+        const request = pendingFinish
+          .catch(() => undefined)
+          .then(() => {
+            const shown = get().sectionReward;
+            return shown && (shown.task === task || finishedLesson)
+              ? shown
+              : saveSection(task, result);
+          });
         pendingFinish = request;
         return request;
       },
 
-      leaveSectionReward: () => {
+      leaveSectionReward: (onlyOf) => {
+        if (onlyOf && get().sectionReward?.task !== onlyOf) return;
         const finished = finishedLesson;
         finishedLesson = undefined;
         if (!finished) {

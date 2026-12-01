@@ -609,6 +609,148 @@ describe('app store', () => {
     expect((await storage.profile.get())?.xp).toBe(40);
   });
 
+  const right = { correct: 1, total: 1 };
+
+  function restart(created: ReturnType<typeof createStoreWith>) {
+    return createAppStore({
+      getStorage: async () => created.storage,
+      ai: createMockAiService(),
+      now: () => new Date('2026-11-20T11:00:00.000Z'),
+    });
+  }
+
+  async function startedLesson() {
+    const created = createStoreWith();
+    await created.store.getState().load('en');
+    await created.store.getState().addTypedWords('Gleis');
+    await created.store.getState().startLesson();
+    return created;
+  }
+
+  it('pays and closes a lesson left open by a restart before a new one starts', async () => {
+    const created = await startedLesson();
+    for (const task of lessonTaskTypes.slice(0, 6)) {
+      await created.store.getState().finishSection(task, right);
+    }
+
+    const store = restart(created);
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Bahnhof');
+    const lesson = await store.getState().startLesson();
+
+    expect(lesson).toMatchObject({
+      wordIds: ['word-de-bahnhof'],
+      taskResults: {},
+      xpEarned: 0,
+    });
+    expect((await created.storage.profile.get())?.xp).toBe(120);
+    expect([...created.savedWords.keys()]).toEqual(['word-de-bahnhof']);
+  });
+
+  it('keeps an open lesson when the typed text is not recognised', async () => {
+    const created = await startedLesson();
+    const store = restart(created);
+    await store.getState().load('en');
+
+    await store.getState().addTypedWords('Unbekannt');
+
+    expect(store.getState().lessons).toHaveLength(1);
+  });
+
+  it.each(['profile.save', 'lessons.remove'] as const)(
+    'pays the XP once when %s fails and leaving is tried again',
+    async (call) => {
+      const { store, storage, savedLessons } = await startedLesson();
+      await store.getState().finishSection('flashcards', right);
+      const failing =
+        call === 'profile.save'
+          ? vi.spyOn(storage.profile, 'save')
+          : vi.spyOn(storage.lessons, 'remove');
+      failing.mockRejectedValueOnce(new Error('disk'));
+
+      await expect(store.getState().abandonLesson()).rejects.toThrow('disk');
+      expect(store.getState().lessons).toHaveLength(1);
+      expect(savedLessons.size).toBe(1);
+      expect((await storage.profile.get())?.xp).toBe(
+        call === 'profile.save' ? 0 : 20,
+      );
+      await store.getState().abandonLesson();
+
+      expect((await storage.profile.get())?.xp).toBe(20);
+      expect(store.getState().profile?.xp).toBe(20);
+      expect(savedLessons.size).toBe(0);
+    },
+  );
+
+  it('clears the lesson content even when a word cannot be removed', async () => {
+    const { store, storage } = await startedLesson();
+    await store.getState().loadGapSentences('lesson-1');
+    vi.spyOn(storage.words, 'remove').mockRejectedValueOnce(new Error('disk'));
+
+    await store.getState().abandonLesson();
+
+    expect(store.getState()).toMatchObject({
+      lessons: [],
+      words: [],
+      gapSentences: {},
+      typedWordIds: [],
+    });
+  });
+
+  it('keeps both sections when two saves overlap and the first is slower', async () => {
+    const { store, storage, savedLessons } = await startedLesson();
+    const save = storage.lessons.save;
+    vi.spyOn(storage.lessons, 'save').mockImplementationOnce(async (lesson) => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      await save(lesson);
+    });
+
+    await Promise.all([
+      store.getState().finishSection('crossword', right),
+      store.getState().finishSection('flashcards', right),
+    ]);
+
+    expect(savedLessons.get('lesson-1')).toMatchObject({
+      taskResults: { crossword: right, flashcards: right },
+      xpEarned: 40,
+    });
+  });
+
+  it('waits for every running save before the lesson is left', async () => {
+    const { store, storage, savedLessons } = await startedLesson();
+    const save = storage.lessons.save;
+    vi.spyOn(storage.lessons, 'save').mockImplementationOnce(async (lesson) => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      await save(lesson);
+    });
+
+    await Promise.all([
+      store.getState().finishSection('crossword', right),
+      store.getState().finishSection('flashcards', right),
+      store.getState().abandonLesson(),
+    ]);
+
+    expect(savedLessons.size).toBe(0);
+    expect(store.getState().lessons).toEqual([]);
+    expect((await storage.profile.get())?.xp).toBe(40);
+  });
+
+  it('keeps the finished lesson when it is left while the last section is saved', async () => {
+    const { store, storage, savedLessons } = await startedLesson();
+    for (const task of lessonTaskTypes.slice(0, 6)) {
+      await store.getState().finishSection(task, right);
+    }
+
+    await Promise.all([
+      store.getState().finishSection('translate', right),
+      store.getState().abandonLesson(),
+    ]);
+
+    expect(savedLessons.get('lesson-1')?.completedAt).not.toBeNull();
+    expect((await storage.profile.get())?.xp).toBe(240);
+    expect(store.getState().profile?.xp).toBe(240);
+  });
+
   it('does not bring a lesson back when it is left during a save', async () => {
     const { store, savedLessons } = createStoreWith();
     await store.getState().load('en');
