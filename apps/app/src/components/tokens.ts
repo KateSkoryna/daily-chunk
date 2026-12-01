@@ -85,6 +85,7 @@ export const otherTokens = [
   'tabbar',
   'rail',
   'flashcard',
+  'star',
   'content',
   'page',
   'button-max',
@@ -96,8 +97,12 @@ export const otherTokens = [
   'shadow-hard',
   'shadow-hard-lg',
   'duration-fast',
+  'duration-fall',
   'duration-flip',
   'duration-reward',
+  'duration-glide',
+  'duration-pour',
+  'duration-wave',
 ] as const;
 
 export type SemanticToken = (typeof semanticTokens)[number];

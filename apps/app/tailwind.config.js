@@ -107,6 +107,7 @@ module.exports = {
         tabbar: '3.5rem',
         rail: '15rem',
         flashcard: '22.5rem',
+        star: '12.5rem',
       },
       maxWidth: {
         content: '45rem',
@@ -125,7 +126,15 @@ module.exports = {
         segment: '0.125rem',
       },
       borderWidth: { DEFAULT: '0.125rem', 2: '0.125rem', 3: '0.1875rem' },
-      transitionDuration: { fast: '120ms', flip: '500ms', reward: '600ms' },
+      transitionDuration: {
+        fast: '120ms',
+        fall: '260ms',
+        flip: '500ms',
+        reward: '600ms',
+        glide: '800ms',
+        pour: '900ms',
+        wave: '2400ms',
+      },
     },
   },
 };

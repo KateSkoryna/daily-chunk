@@ -120,7 +120,9 @@
       "translate": "Translate a sentence"
     },
     "nextSection": "Next section →",
-    "finish": "Finish lesson"
+    "finish": "Finish lesson",
+    "previousTask": "← Previous",
+    "nextTask": "Next →"
   },
   "tutor": {
     "says": "Chunk says",
@@ -285,5 +287,20 @@
     "next": "Next question →",
     "passed": "{{correct}} of {{total}} right. This counts toward your next level.",
     "failed": "{{correct}} of {{total}} right. {{needed}} are needed to count toward your next level."
+  },
+  "leaveSection": {
+    "title": "Leave this section?",
+    "body": "Are you sure? Everything you did in this section will be lost."
+  },
+  "sectionDone": {
+    "section": "Section complete",
+    "lesson": "Lesson complete",
+    "drop": "Done. Tap to drop the last block",
+    "hint": "Tap to drop the last block",
+    "badge": "Sheriff badge: {{count}} of {{total}}",
+    "badgeEarned": "Sheriff badge earned",
+    "sections": "{{total}} sections",
+    "lessonFinished": "Lesson finished",
+    "streak": "{{days}}-day streak"
   }
 }

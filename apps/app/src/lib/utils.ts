@@ -13,6 +13,7 @@ const sizeNames = [
   'tabbar',
   'rail',
   'flashcard',
+  'star',
 ];
 
 const mergeClassNames = extendTailwindMerge({
