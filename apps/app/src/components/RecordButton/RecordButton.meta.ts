@@ -12,11 +12,11 @@ export const recordButtonMeta = {
       'Called when the button is pressed: start, stop or play, depending on the state',
     accessibilityLabel:
       'The text alternative for what a press does in this state, from i18n',
-    size: 'default (5rem, read aloud) or small (4rem, shadowing)',
+    size: 'default (5rem, read aloud) or small (3.5rem, shadowing: the size of the play button)',
   },
   variants: {
     default: '5rem circle',
-    small: '4rem circle',
+    small: '3.5rem circle',
   },
   states: ['idle', 'recording', 'done'],
   relationships: {
@@ -26,7 +26,7 @@ export const recordButtonMeta = {
   },
   tokens: {
     color: ['highlight', 'success', 'background', 'primary-foreground'],
-    other: ['record', 'button', 'border-3'],
+    other: ['record', 'control', 'border-3'],
   },
   accessibility: [
     'A button whose name says what the press does now, such as start, stop or play the recording, from i18n',

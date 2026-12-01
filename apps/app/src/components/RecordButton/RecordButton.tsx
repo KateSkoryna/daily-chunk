@@ -29,7 +29,7 @@ const iconNames = {
 
 const sizeClasses = {
   default: 'size-record',
-  small: 'size-button',
+  small: 'size-control',
 } satisfies Record<RecordButtonSize, string>;
 
 type RecordButtonProps = {

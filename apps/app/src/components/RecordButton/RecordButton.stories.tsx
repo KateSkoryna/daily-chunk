@@ -44,7 +44,7 @@ const meta = {
     size: {
       control: 'inline-radio',
       options: ['default', 'small'],
-      description: 'default is 5rem (read aloud), small is 4rem (shadowing).',
+      description: 'default is 5rem (read aloud), small is 3.5rem (shadowing).',
     },
   },
   render: ({ state, ...args }) => (
@@ -83,7 +83,7 @@ export const Default: Story = {
     const box = button.getBoundingClientRect();
     const icon = button.querySelector('svg')!;
     const swatchColour = getComputedStyle(swatch).backgroundColor;
-    const expectedSize = args.size === 'small' ? 4 : 5;
+    const expectedSize = args.size === 'small' ? 3.5 : 5;
 
     expect(toRem(box.width)).toBe(expectedSize);
     expect(toRem(box.height)).toBe(expectedSize);
@@ -153,7 +153,7 @@ export const AllStates: Story = {
     const done = playButtons[0]!;
     const small = playButtons[1]!;
 
-    expect(toRem(small.getBoundingClientRect().width)).toBe(4);
+    expect(toRem(small.getBoundingClientRect().width)).toBe(3.5);
     expect(toRem(idle.getBoundingClientRect().width)).toBe(5);
     expect(getComputedStyle(recording).backgroundColor).not.toBe(
       getComputedStyle(idle).backgroundColor,
