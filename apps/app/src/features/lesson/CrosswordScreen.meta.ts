@@ -4,22 +4,21 @@ export const crosswordScreenMeta = {
   name: 'CrosswordScreen',
   category: 'organism',
   description:
-    'Task 2 of the lesson (web desktop: the grid and the task panel side by side, the share of the grid growing with its columns, half at 9 columns; the next button under them): find the lesson words in a crossword from a clue in the target language. Tapping a cell opens its word: a panel shows the clue, a line about the word and a lamp for the translation, and the letter keyboard replaces the next button. Every letter is checked at once; three wrong letters on a cell and Chunk fills it in. A link word joins the lesson words and does not count. When a word is solved the panel closes and the word is shown with its article; when all are solved the next button turns on.',
+    'Task 2 of the lesson (web desktop: the grid and the task panel side by side, the share of the grid growing with its columns, half at 9 columns; the next button under them): find the lesson words in a crossword from a clue in the target language. Tapping a cell opens its word: a panel shows the clue with its translation, a line about the word and a lamp for a hint (a sentence with the word left out); the person types on their own keyboard. Every letter is checked at once; three wrong letters on a cell and Chunk fills it in. A link word joins the lesson words and does not count. When a word is solved the panel closes and the word is shown with its article; when all are solved the next button turns on. In the phone app it hides while a word is open, under the phone keyboard.',
   spec: 'design/screens/Crossword.dc.html, CrosswordActive.dc.html; DESIGN.md §9.3',
   props: {
     lessonNumber: 'The number of the lesson, shown in the header',
     xp: 'The XP earned so far in this lesson',
     puzzle:
-      'The crossword: grid size, words with their clues and translations, given cells',
+      'The crossword: grid size, words with their clues, clue translations and hints, given cells',
     session:
       'Where the learner is: the open word, the letters, wrong tries, hints and solved words',
-    keyboardRows: 'The letter rows of the target-language pack',
     targetLanguage: 'The target language, for the article of a solved word',
     taskNames: 'The names of the lesson tasks, for the stepper',
     onTaskSelect: 'Called with the number of the task picked in the stepper',
     onCellPress: 'Called with the key of a pressed cell',
     onKeyPress: 'Called with the letter of a pressed key',
-    onHint: 'Called by the lamp: show the translation of the open word',
+    onHint: 'Called by the lamp: show the hint of the open word',
     onCloseClue: 'Called by the close button of the clue panel',
     onNext: 'Called by the next button once every word is solved',
     onBack: 'Called by the back button',
@@ -60,7 +59,7 @@ export const crosswordScreenMeta = {
       'success',
       'foreground',
     ],
-    typography: ['label-sm', 'body', 'caption'],
+    typography: ['label-sm', 'body', 'body-sm', 'caption'],
     spacing: ['1', '2', '3'],
     other: ['touch'],
   },
@@ -75,8 +74,8 @@ export const crosswordScreenMeta = {
     avoidWhen: ['Picking a missing word in a sentence: that is GapFillScreen'],
     invalid: [
       'Counting a link word in the score',
-      'Showing a translation before the lamp is pressed',
-      'Hard-coded copy or keyboard letters: they come from i18n and the language pack',
+      'A hint that gives the answer or its translation away',
+      'Hard-coded copy: it comes from i18n and the puzzle',
     ],
   },
 } satisfies ComponentMeta;

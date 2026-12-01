@@ -33,7 +33,8 @@ const puzzle: CrosswordPuzzle = {
       gender: 'masc',
       wordId: 'word-bahnhof',
       clue: 'Ein Gebäude, in dem sich Reisende und Züge treffen.',
-      translation: 'вокзал',
+      clueTranslation: 'перевод подсказки',
+      hint: 'Das ist ___.',
     },
     {
       number: 2,
@@ -45,7 +46,8 @@ const puzzle: CrosswordPuzzle = {
       gender: 'masc',
       wordId: null,
       clue: 'Er fährt auf Schienen und hält am Bahnhof.',
-      translation: 'поезд',
+      clueTranslation: 'перевод подсказки',
+      hint: 'Das ist ___.',
     },
     {
       number: 3,
@@ -57,7 +59,8 @@ const puzzle: CrosswordPuzzle = {
       gender: 'neut',
       wordId: 'word-gleis',
       clue: 'Zwei Schienen mit einer Nummer, von denen der Zug abfährt.',
-      translation: 'путь, платформа',
+      clueTranslation: 'перевод подсказки',
+      hint: 'Das ist ___.',
     },
     {
       number: 4,
@@ -69,7 +72,8 @@ const puzzle: CrosswordPuzzle = {
       gender: 'fem',
       wordId: 'word-fahrkarte',
       clue: 'Ohne sie darfst du nicht mitfahren. Du kaufst sie am Automaten.',
-      translation: 'билет',
+      clueTranslation: 'перевод подсказки',
+      hint: 'Das ist ___.',
     },
   ],
   givenCells: ['2,2', '0,8', '2,8'],
@@ -217,7 +221,7 @@ describe('the crossword session', () => {
     expect(gleis.lastSolvedIndex).toBe(2);
   });
 
-  it('shows the translation hint once per word', () => {
+  it('shows the hint once per word', () => {
     const opened = typeCrosswordLetter(
       puzzle,
       selectCrosswordEntry(createCrosswordSession(puzzle), 0),
@@ -334,5 +338,33 @@ describe('crosswordResult', () => {
       correct: 0,
       total: 3,
     });
+  });
+});
+
+describe('typing without umlauts', () => {
+  const umlautPuzzle: CrosswordPuzzle = {
+    ...puzzle,
+    givenCells: [],
+    entries: [{ ...puzzle.entries[0]!, answer: 'ÄRß', lemma: 'Ärß' }],
+  };
+  const typingAlternatives = { ä: 'ae', ß: 'ss' };
+  const open = selectCrosswordEntry(createCrosswordSession(umlautPuzzle), 0);
+
+  it('takes A for Ä and S for ß, and shows the real letter', () => {
+    const solved = [...'ARS'].reduce(
+      (session, letter) =>
+        typeCrosswordLetter(umlautPuzzle, session, letter, typingAlternatives),
+      open,
+    );
+
+    expect(Object.values(solved.letters)).toEqual(['Ä', 'R', 'ß']);
+    expect(solved.lastEvent).toBe('solved');
+  });
+
+  it('still refuses another letter', () => {
+    expect(
+      typeCrosswordLetter(umlautPuzzle, open, 'E', typingAlternatives)
+        .lastEvent,
+    ).toBe('wrong');
   });
 });

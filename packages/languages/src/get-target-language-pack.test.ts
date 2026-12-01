@@ -41,13 +41,6 @@ describe('getTargetLanguagePack', () => {
     expect(getTargetLanguagePack('de').speechLocale).toBe('de-DE');
   });
 
-  it('lays out the letter keyboard as a German QWERTZ with umlauts and ß', () => {
-    const { keyboardRows } = getTargetLanguagePack('de');
-
-    expect(keyboardRows).toEqual(['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNMß']);
-    expect(new Set(keyboardRows.join('')).size).toBe(30);
-  });
-
   it('lets a person type ä, ö, ü and ß as ae, oe, ue and ss', () => {
     expect(getTargetLanguagePack('de').typingAlternatives).toEqual({
       ä: 'ae',

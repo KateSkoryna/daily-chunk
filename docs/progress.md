@@ -991,6 +991,10 @@ Branches are one per step (phase 3 is back to the normal rule).
 
 - `LogoBadge` is a smooth sheriff star with round tips, DC in `primary` instead of `foreground`. The app icon, splash and favicon still show the old logo.
 
+### Crossword typing and hints (owner request 2026-11-30)
+
+- No drawn keyboard on the web, the person types on their own keyboard (system keyboard on a phone, Escape closes the word, A counts for Ä and S for ß); the clue has its translation under it; the hint is a sentence with the word left out instead of the translation. `LetterKeyboard.web.tsx` and `keyboardRows` removed. The clue translations (EN, RU) are written for the mock, **please read them**.
+
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 
 - "Again does not work": on the web and in a touch-emulated browser Again does move the card to the end of the queue, but the counter ("Card 1 of 3") does not change, so it looks like nothing happened, most of all when the same card comes back. Now a counter of the Again presses appears next to it (`flashcards.againCount`: "Again: 2" / «Ещё раз: 2»; **the Russian is mine**), `againCount` in the flashcard session (`core`, test) and a prop on `FlashcardsScreen` (meta, story `CardSentBack`, e2e checks "Again: 1"). If the button itself does nothing on the phone, this is not the cause and I need what you see.

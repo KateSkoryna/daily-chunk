@@ -81,15 +81,19 @@ function LoadedCrosswordTask({
       xp={lesson.xpEarned}
       puzzle={puzzle}
       session={session}
-      keyboardRows={
-        getTargetLanguagePack(languages.targetLanguage).keyboardRows
-      }
       targetLanguage={languages.targetLanguage}
       taskNames={navigation.stepNames}
       onTaskSelect={navigation.goToStep}
       onCellPress={pressCell}
       onKeyPress={(letter) =>
-        setSession((current) => typeCrosswordLetter(puzzle, current, letter))
+        setSession((current) =>
+          typeCrosswordLetter(
+            puzzle,
+            current,
+            letter,
+            getTargetLanguagePack(languages.targetLanguage).typingAlternatives,
+          ),
+        )
       }
       onHint={() => setSession(showCrosswordHint)}
       onCloseClue={() => setSession(closeCrosswordEntry)}

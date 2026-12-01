@@ -6,6 +6,5 @@ export const germanPack = {
   pluralCaption: '(Pl.)',
   pickerGenders: ['masc', 'fem', 'neut'],
   speechLocale: 'de-DE',
-  keyboardRows: ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNMß'],
   typingAlternatives: { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' },
 } satisfies TargetLanguagePack;

@@ -1,4 +1,4 @@
-import type { GenderRole } from '@daily-chunk/languages';
+import type { GenderRole, TargetLanguagePack } from '@daily-chunk/languages';
 
 import type { TaskResult } from './lesson';
 import type { Word } from './word';
@@ -20,7 +20,8 @@ export type CrosswordEntry = {
   /** null for a link word: it joins the lesson words and does not count */
   wordId: string | null;
   clue: string;
-  translation: string;
+  clueTranslation: string;
+  hint: string;
 };
 
 export type CrosswordPuzzle = {
@@ -207,10 +208,15 @@ export function typeCrosswordLetter(
   puzzle: CrosswordPuzzle,
   session: CrosswordSession,
   letter: string,
+  typingAlternatives: TargetLanguagePack['typingAlternatives'] = {},
 ): CrosswordSession {
   const cell = nextCrosswordCell(puzzle, session);
   if (!cell || session.activeIndex === null) return session;
-  const isRight = letter.toLowerCase() === cell.letter.toLowerCase();
+  const typedLetter = letter.toLowerCase();
+  const rightLetter = cell.letter.toLowerCase();
+  const isRight =
+    typedLetter === rightLetter ||
+    typingAlternatives[rightLetter]?.startsWith(typedLetter) === true;
   const tries = (session.wrongTries[cell.key] ?? 0) + (isRight ? 0 : 1);
   const isFilled = !isRight && tries >= wrongTriesBeforeFill;
   const letters =

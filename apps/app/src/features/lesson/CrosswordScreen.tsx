@@ -29,7 +29,6 @@ type CrosswordScreenProps = {
   xp: number;
   puzzle: CrosswordPuzzle;
   session: CrosswordSession;
-  keyboardRows: readonly string[];
   targetLanguage: TargetLanguage;
   taskNames: string[];
   onTaskSelect: (step: number) => void;
@@ -77,7 +76,6 @@ function CrosswordScreen({
   xp,
   puzzle,
   session,
-  keyboardRows,
   targetLanguage,
   taskNames,
   onTaskSelect,
@@ -123,7 +121,7 @@ function CrosswordScreen({
     if (isHinted) {
       return {
         tone: 'quiet',
-        text: t('crossword.hint', { translation: entry.translation }),
+        text: t('crossword.hint', { hint: entry.hint }),
       };
     }
     return {
@@ -190,6 +188,7 @@ function CrosswordScreen({
         >
           {activeEntry && activeFeedback ? (
             <View
+              testID="crossword-panel"
               className={cn(
                 'gap-2 border-2 bg-card p-2',
                 activeEntry.wordId === null ? 'border-border' : 'border-ring',
@@ -199,6 +198,7 @@ function CrosswordScreen({
                 <View className="min-w-0 flex-1 gap-1">
                   <Text variant="label-sm">{clueLabel(activeEntry)}</Text>
                   <Text variant="body">{activeEntry.clue}</Text>
+                  <Text variant="body-sm">{activeEntry.clueTranslation}</Text>
                 </View>
                 <TopBar.Button
                   icon="cross"
@@ -271,7 +271,7 @@ function CrosswordScreen({
           )}
           {activeEntry && (
             <LetterKeyboard
-              rows={keyboardRows}
+              focusKey={String(activeIndex)}
               label={t('crossword.keyboard')}
               onKeyPress={onKeyPress}
               onDismiss={onCloseClue}
