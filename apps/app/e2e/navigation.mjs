@@ -103,8 +103,8 @@ try {
   await dialog.getByRole('button', { name: 'Keep going' }).click();
   assert.equal(pathname(), '/lesson/translate');
 
-  await openApp('/lesson/done');
-  await page.waitForURL((url) => url.pathname === '/');
+  await page.goto(`${server.url}/lesson/done`);
+  await page.waitForURL('**/lesson/overview');
   assert.equal(await page.getByRole('alertdialog').count(), 0);
 
   await startDemoLesson(page, server.url);
@@ -174,6 +174,32 @@ try {
     .locator('visible=true')
     .click();
   await page.waitForURL('**/lesson/overview');
+  assert.equal(await dialog.count(), 0);
+
+  await page
+    .getByRole('button', { name: /^1.*Flashcards/ })
+    .locator('visible=true')
+    .click();
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await page.getByText('Card 2 of 3').waitFor();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await dialog.getByText('Leave this section?').waitFor();
+  await page.goBack();
+  await dialog.getByText('Leave the lesson?').waitFor();
+  assert.equal(await dialog.count(), 1);
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('textbox', { name: 'Word 1' }).waitFor();
+
+  await startDemoLesson(page, server.url);
+  await page.getByRole('button', { name: 'Quit' }).click();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  await page.goBack();
+  await page.waitForTimeout(1500);
+  assert.notEqual((await page.locator('body').innerText()).trim(), '');
+
+  await page.goto(`${server.url}/lesson/flashcards`);
+  await page.waitForURL((url) => url.pathname === '/');
   assert.equal(await dialog.count(), 0);
 
   console.log('navigation e2e passed');

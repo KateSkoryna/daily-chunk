@@ -25,15 +25,41 @@ export default function LessonLayout() {
     null,
   );
 
+  const hasOpenLesson = useAppStore((state) =>
+    state.lessons.some((lesson) => lesson.completedAt === null),
+  );
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [hasLeaveFailed, setHasLeaveFailed] = useState(false);
   const [leaveSection, setLeaveSection] = useState<(() => void) | null>(null);
   const askToLeaveSection = useCallback(
     (leave: () => void) => setLeaveSection(() => leave),
     [],
   );
 
-  usePreventRemove(!isDoneScreen && leavingAction === null, ({ data }) =>
-    setAskedAction(data.action),
+  usePreventRemove(
+    !isDoneScreen && leavingAction === null && (hasOpenLesson || isLeaving),
+    ({ data }) => {
+      if (isLeaving) return;
+      setLeaveSection(null);
+      setHasLeaveFailed(false);
+      setAskedAction(data.action);
+    },
   );
+
+  async function leaveLesson() {
+    const action = askedAction;
+    setIsLeaving(true);
+    setHasLeaveFailed(false);
+    try {
+      await abandonLesson();
+      setLeavingAction(action);
+    } catch {
+      setHasLeaveFailed(true);
+      setAskedAction(action);
+    } finally {
+      setIsLeaving(false);
+    }
+  }
 
   useEffect(() => {
     if (leavingAction) {
@@ -46,6 +72,7 @@ export default function LessonLayout() {
       <LessonPauseContext.Provider
         value={
           askedAction !== null ||
+          isLeaving ||
           leavingAction !== null ||
           leaveSection !== null
         }
@@ -64,13 +91,8 @@ export default function LessonLayout() {
       />
       <LeaveLessonDialog
         isOpen={askedAction !== null}
-        onLeave={async () => {
-          try {
-            await abandonLesson();
-          } finally {
-            setLeavingAction(askedAction);
-          }
-        }}
+        hasFailed={hasLeaveFailed}
+        onLeave={leaveLesson}
         onClose={() => setAskedAction(null)}
       />
     </>

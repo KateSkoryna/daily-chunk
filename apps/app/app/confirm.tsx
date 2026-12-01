@@ -1,6 +1,6 @@
 import { isNewWord } from '@daily-chunk/core';
-import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef } from 'react';
 
 import { ConfirmScreen } from '../src/features/words/ConfirmScreen';
 import { useAppStore, useStartAppStore } from '../src/state/use-app-store';
@@ -21,9 +21,13 @@ export default function ConfirmRoute() {
       ? newWords
       : newWords.filter((word) => typedWordIds.includes(word.id));
 
-  useEffect(() => {
-    if (status === 'ready' && todayWords.length === 0) router.replace('/');
-  }, [status, todayWords.length, router]);
+  const hasNoWords = status === 'ready' && todayWords.length === 0;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (hasNoWords) router.replace('/');
+    }, [hasNoWords, router]),
+  );
 
   if (!profile || todayWords.length === 0) return null;
 
