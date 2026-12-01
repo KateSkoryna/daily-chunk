@@ -27,9 +27,12 @@ describe('star motion', () => {
     const end = starFrame({ ...input, from: 2, filled: 3, elapsed: 5000 });
 
     expect(start.level).toBeCloseTo(levelOf(2, 7));
-    expect(start.drop).not.toBeNull();
+    expect(start.dropOpacity).toBe(0);
+    const falling = starFrame({ ...input, from: 2, filled: 3, elapsed: 560 });
+    expect(falling.dropOpacity).toBe(1);
+    expect(falling.drop).toBeGreaterThan(start.drop);
     expect(end.level).toBeCloseTo(levelOf(3, 7));
-    expect(end.drop).toBeNull();
+    expect(end.dropOpacity).toBe(0);
   });
 
   it('gives only a full star a shadow', () => {

@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+let lastKnown = false;
+
 export function useReducedMotion() {
-  const [isMotionReduced, setIsMotionReduced] = useState(false);
+  const [isMotionReduced, setIsMotionReduced] = useState(lastKnown);
 
   useEffect(() => {
     let isActive = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((isReduced) => {
+    const update = (isReduced: boolean) => {
+      lastKnown = isReduced;
       if (isActive) setIsMotionReduced(isReduced);
-    });
+    };
+    AccessibilityInfo.isReduceMotionEnabled().then(update);
     const subscription = AccessibilityInfo.addEventListener(
       'reduceMotionChanged',
-      setIsMotionReduced,
+      update,
     );
     return () => {
       isActive = false;

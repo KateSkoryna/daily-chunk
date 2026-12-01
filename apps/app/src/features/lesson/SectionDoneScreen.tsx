@@ -1,5 +1,5 @@
 import { useTranslation } from '@daily-chunk/i18n';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 
 import { BlockWord } from '../../components/BlockWord/BlockWord';
@@ -9,19 +9,19 @@ import { Screen } from '../../components/Screen/Screen';
 import { SheriffStar } from '../../components/SheriffStar/SheriffStar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
-import { rewardDurations } from '../../lib/reward-durations';
+import { rewardDurations, slamMilliseconds } from '../../lib/reward-durations';
 import { useCountUp } from '../../lib/use-count-up';
 import { useReducedMotion } from '../../lib/use-reduced-motion';
 
 const useNativeDriver = Platform.OS !== 'web';
-const autoDropDelay = 2200;
-const lessonEndDelay = 2700;
+const autoDropDelay = 2500;
+const lessonEndDelay = 3100;
 const reducedLessonEndDelay = 2000;
 const leaveDuration = 300;
-const skipDelay = 1200;
+const skipDelay = 800;
 const doubleTapMilliseconds = 600;
-const firstBonusDelay = 750;
-const bonusGap = 500;
+const firstBonusDelay = 600;
+const bonusGap = 400;
 const fallDistance = 120;
 
 type LessonEnd = {
@@ -55,6 +55,17 @@ function FallIn({
   children: ReactNode;
 }) {
   const [offset] = useState(() => new Animated.Value(1));
+  const [style] = useState(() => ({
+    opacity: Animated.subtract(1, offset),
+    transform: [
+      {
+        translateY: offset.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, -fallDistance],
+        }),
+      },
+    ],
+  }));
 
   useEffect(() => {
     if (isMotionReduced) {
@@ -65,30 +76,14 @@ function FallIn({
       toValue: 0,
       duration: rewardDurations.fall,
       delay,
-      easing: Easing.in(Easing.ease),
+      easing: Easing.out(Easing.cubic),
       useNativeDriver,
     });
     fall.start();
     return () => fall.stop();
   }, [delay, isMotionReduced, offset]);
 
-  return (
-    <Animated.View
-      style={{
-        opacity: Animated.subtract(1, offset),
-        transform: [
-          {
-            translateY: offset.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0, -fallDistance],
-            }),
-          },
-        ],
-      }}
-    >
-      {children}
-    </Animated.View>
-  );
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 function Fade({
@@ -124,8 +119,36 @@ function FadeIn({ children }: { children: ReactNode }) {
   );
 }
 
-function Reward({ title, xp }: { title: string; xp: number }) {
+function Reward({
+  title,
+  xp,
+  isMotionReduced,
+}: {
+  title: string;
+  xp: number;
+  isMotionReduced: boolean;
+}) {
   const { t } = useTranslation();
+  const shownXp = useCountUp(xp, isMotionReduced);
+  const [scale] = useState(() => new Animated.Value(1));
+  const [popStyle] = useState(() => ({ transform: [{ scale }] }));
+  const [startXp] = useState(xp);
+
+  useEffect(() => {
+    if (isMotionReduced || xp === startXp) return;
+    const pop = Animated.sequence([
+      Animated.timing(scale, {
+        toValue: 1.14,
+        duration: rewardDurations.reward / 2,
+        delay: slamMilliseconds,
+        easing: Easing.inOut(Easing.sin),
+        useNativeDriver,
+      }),
+      Animated.spring(scale, { toValue: 1, friction: 6, useNativeDriver }),
+    ]);
+    pop.start();
+    return () => pop.stop();
+  }, [isMotionReduced, scale, startXp, xp]);
 
   return (
     <View className="items-center gap-1">
@@ -136,9 +159,11 @@ function Reward({ title, xp }: { title: string; xp: number }) {
       >
         {title}
       </Text>
-      <Text variant="display-xl" className="text-primary">
-        {t('lesson.xpEarned', { count: xp })}
-      </Text>
+      <Animated.View style={popStyle}>
+        <Text variant="display-xl" className="text-primary">
+          {t('lesson.xpEarned', { count: shownXp })}
+        </Text>
+      </Animated.View>
     </View>
   );
 }
@@ -166,6 +191,32 @@ function SectionDoneScreen({
   const [canSkip, setCanSkip] = useState(false);
   const [glide] = useState(() => new Animated.Value(0));
   const [shake] = useState(() => new Animated.Value(0));
+  const shakeStyle = useMemo(
+    () => ({
+      transform: [
+        {
+          translateX: shake.interpolate({
+            inputRange: [-1, 1],
+            outputRange: [-4, 4],
+          }),
+        },
+      ],
+    }),
+    [shake],
+  );
+  const glideStyle = useMemo(
+    () => ({
+      transform: [
+        {
+          translateY: glide.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, -starTop],
+          }),
+        },
+      ],
+    }),
+    [glide, starTop],
+  );
   const hasLanded = phase !== 'building' || isMotionReduced;
   const isLessonEnd = phase === 'lessonEnd';
   const hasLessonEnd = lessonEnd !== undefined;
@@ -196,11 +247,6 @@ function SectionDoneScreen({
   const lessonXp = bonuses
     .slice(0, isMotionReduced ? bonusCount : shownBonuses)
     .reduce((sum, bonus) => sum + bonus.xp, 0);
-  const shownSectionXp = useCountUp(hasLanded ? sectionXp : 0, isMotionReduced);
-  const shownTotal = useCountUp(
-    isLessonEnd ? lessonXp : sectionsXp - (hasLanded ? 0 : sectionXp),
-    isMotionReduced,
-  );
   const filled = hasLanded ? finishedCount : finishedCount - 1;
 
   useEffect(() => {
@@ -231,7 +277,7 @@ function SectionDoneScreen({
           Animated.timing(shake, {
             toValue,
             duration: 53,
-            delay: toValue === 1 ? rewardDurations.fast : 0,
+            delay: toValue === 1 ? slamMilliseconds : 0,
             easing: Easing.step0,
             useNativeDriver,
           }),
@@ -310,17 +356,7 @@ function SectionDoneScreen({
         </View>
       </FadeIn>
       <Animated.View
-        style={{
-          minHeight: starHeight + endHeight,
-          transform: [
-            {
-              translateX: shake.interpolate({
-                inputRange: [-1, 1],
-                outputRange: [-4, 4],
-              }),
-            },
-          ],
-        }}
+        style={[{ minHeight: starHeight + endHeight }, shakeStyle]}
       >
         <View
           aria-hidden={isLessonEnd}
@@ -344,7 +380,11 @@ function SectionDoneScreen({
           />
           <View className="py-4">
             <Fade isShown={!isLessonEnd && phase !== 'leaving'} startsShown>
-              <Reward title={t('sectionDone.section')} xp={shownSectionXp} />
+              <Reward
+                title={t('sectionDone.section')}
+                xp={hasLanded ? sectionXp : 0}
+                isMotionReduced={isMotionReduced}
+              />
             </Fade>
           </View>
         </View>
@@ -353,16 +393,7 @@ function SectionDoneScreen({
             setStarTop(nativeEvent.layout.y);
             setStarHeight(nativeEvent.layout.height);
           }}
-          style={{
-            transform: [
-              {
-                translateY: glide.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, -starTop],
-                }),
-              },
-            ],
-          }}
+          style={glideStyle}
         >
           <FadeIn>
             <SheriffStar
@@ -382,7 +413,11 @@ function SectionDoneScreen({
             }
           >
             <FadeIn>
-              <Reward title={t('sectionDone.lesson')} xp={shownTotal} />
+              <Reward
+                title={t('sectionDone.lesson')}
+                xp={lessonXp}
+                isMotionReduced={isMotionReduced}
+              />
             </FadeIn>
             <View className="w-full max-w-content gap-2.5 self-center">
               {bonuses.map((bonus, index) => (

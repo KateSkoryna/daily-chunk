@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 
-import { rewardDurations } from '../../lib/reward-durations';
+import { rewardDurations, slamMilliseconds } from '../../lib/reward-durations';
 import { cn } from '../../lib/utils';
 import { PressableFocus } from '../PressableFocus/PressableFocus';
 import { Text } from '../ui/text';
@@ -9,7 +9,8 @@ import { blockCount, blockOrder, blockRows } from './block-letters';
 
 const useNativeDriver = Platform.OS !== 'web';
 const fallDistance = 260;
-const hoverDistance = 70;
+const hoverDistance = 30;
+const jumpHeight = 18;
 const fallGap = 16;
 const leaveGap = 6;
 
@@ -28,47 +29,153 @@ type BlockProps = Pick<
   'isLanded' | 'isLeaving' | 'isMotionReduced'
 > & { order: number };
 
-function Block({ order, isLanded, isLeaving, isMotionReduced }: BlockProps) {
+function tween(
+  value: Animated.Value,
+  toValue: number,
+  duration: number,
+  easing = Easing.inOut(Easing.sin),
+) {
+  return Animated.timing(value, {
+    toValue,
+    duration,
+    easing,
+    useNativeDriver,
+  });
+}
+
+const Block = memo(function Block({
+  order,
+  isLanded,
+  isLeaving,
+  isMotionReduced,
+}: BlockProps) {
   const isLast = order === blockCount - 1;
+  const isHovering = isLast && !isLanded;
   const [offset] = useState(() => new Animated.Value(isLanded ? 0 : 1));
   const [hop] = useState(() => new Animated.Value(0));
-  const isHovering = isLast && !isLanded;
+  const [stretch] = useState(() => new Animated.Value(1));
+  const [lastOpacity] = useState(() => new Animated.Value(isLanded ? 1 : 0));
+  const [style] = useState(() => ({
+    opacity: isLast
+      ? lastOpacity
+      : offset.interpolate({
+          inputRange: [0, 0.6, 1],
+          outputRange: [1, 1, 0],
+          extrapolate: 'clamp',
+        }),
+    transform: [
+      {
+        translateY: Animated.add(
+          hop,
+          offset.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, isLast ? -hoverDistance : -fallDistance],
+          }),
+        ),
+      },
+      { scaleY: stretch },
+    ],
+  }));
 
   useEffect(() => {
     if (isMotionReduced) {
       offset.setValue(isLeaving ? 1 : 0);
+      lastOpacity.setValue(isLeaving ? 0 : 1);
+      hop.setValue(0);
+      stretch.setValue(1);
       return;
     }
-    const target = isLeaving ? 1 : 0;
-    if (isHovering) return;
-    const move = Animated.timing(offset, {
-      toValue: target,
-      duration:
-        isLast && !isLeaving ? rewardDurations.fast : rewardDurations.fall,
-      delay: isLeaving ? order * leaveGap : isLast ? 0 : order * fallGap,
-      easing: Easing.in(Easing.ease),
-      useNativeDriver,
-    });
+    if (isLast && !isLeaving) return;
+    const move = Animated.sequence([
+      Animated.delay(isLeaving ? order * leaveGap : order * fallGap),
+      Animated.parallel([
+        tween(
+          offset,
+          isLeaving ? 1 : 0,
+          rewardDurations.fall,
+          isLeaving ? Easing.in(Easing.quad) : Easing.out(Easing.back(0.7)),
+        ),
+        ...(isLast ? [tween(lastOpacity, 0, rewardDurations.fall)] : []),
+      ]),
+    ]);
     move.start();
     return () => move.stop();
-  }, [isHovering, isLast, isLeaving, isMotionReduced, offset, order]);
+  }, [
+    hop,
+    isLast,
+    isLeaving,
+    isMotionReduced,
+    lastOpacity,
+    offset,
+    order,
+    stretch,
+  ]);
+
+  useEffect(() => {
+    if (!isHovering || isMotionReduced) return;
+    const appear = tween(lastOpacity, 1, rewardDurations.fast);
+    const jumps = Animated.loop(
+      Animated.sequence([
+        tween(stretch, 0.8, 120),
+        Animated.parallel([
+          tween(stretch, 1.1, 160, Easing.out(Easing.quad)),
+          tween(hop, -jumpHeight, 180, Easing.out(Easing.quad)),
+        ]),
+        Animated.parallel([
+          tween(stretch, 1, 170),
+          tween(hop, 0, 170, Easing.in(Easing.quad)),
+        ]),
+        tween(stretch, 0.9, 70),
+        tween(stretch, 1, 110),
+        Animated.delay(60),
+      ]),
+    );
+    appear.start();
+    jumps.start();
+    return () => {
+      appear.stop();
+      jumps.stop();
+    };
+  }, [hop, isHovering, isMotionReduced, lastOpacity, stretch]);
 
   useEffect(() => {
     if (!isLanded || isLeaving || isMotionReduced) return;
-    const jump = Animated.sequence([
-      Animated.timing(hop, {
-        toValue: -4 - ((order * 7) % 10),
-        duration: 120,
-        delay: isLast ? rewardDurations.fast : 0,
-        useNativeDriver,
-      }),
-      Animated.timing(hop, { toValue: 0, duration: 120, useNativeDriver }),
-    ]);
+    const jump = isLast
+      ? Animated.sequence([
+          Animated.parallel([
+            tween(lastOpacity, 1, 80),
+            tween(hop, -jumpHeight * 1.4, 130, Easing.out(Easing.quad)),
+            tween(stretch, 1.15, 130),
+          ]),
+          Animated.parallel([
+            tween(offset, 0, slamMilliseconds - 130, Easing.in(Easing.quad)),
+            tween(hop, 0, slamMilliseconds - 130, Easing.in(Easing.quad)),
+          ]),
+          tween(stretch, 0.7, 70),
+          Animated.spring(stretch, {
+            toValue: 1,
+            friction: 4,
+            useNativeDriver,
+          }),
+        ])
+      : Animated.sequence([
+          Animated.delay(slamMilliseconds),
+          tween(hop, -3 - ((order * 7) % 7), 160, Easing.out(Easing.quad)),
+          tween(hop, 0, 220, Easing.in(Easing.quad)),
+        ]);
     jump.start();
     return () => jump.stop();
-  }, [hop, isLanded, isLast, isLeaving, isMotionReduced, order]);
-
-  const distance = isLast && !isLeaving ? hoverDistance : fallDistance;
+  }, [
+    hop,
+    isLanded,
+    isLast,
+    isLeaving,
+    isMotionReduced,
+    lastOpacity,
+    offset,
+    order,
+    stretch,
+  ]);
 
   return (
     <Animated.View
@@ -79,25 +186,14 @@ function Block({ order, isLanded, isLeaving, isMotionReduced }: BlockProps) {
         right: 0,
         bottom: 0,
         left: 0,
-        opacity: isLast && !isLeaving ? 1 : Animated.subtract(1, offset),
-        transform: [
-          {
-            translateY: Animated.add(
-              hop,
-              offset.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, -distance],
-              }),
-            ),
-          },
-        ],
+        ...style,
       }}
     >
       <View className="absolute inset-0 translate-x-glitch translate-y-glitch bg-highlight" />
       <View className={cn('flex-1', isHovering ? 'bg-ring' : 'bg-primary')} />
     </Animated.View>
   );
-}
+});
 
 function BlockWord({
   isLanded,
@@ -115,7 +211,7 @@ function BlockWord({
       disabled={isDisabled}
       tabIndex={isDisabled ? -1 : 0}
       onPress={onPress}
-      className="w-full max-w-content gap-6 self-center pt-20"
+      className="w-full max-w-content gap-6 self-center pt-12"
     >
       <View
         aria-hidden

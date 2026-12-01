@@ -4,7 +4,7 @@ export const blockWordMeta = {
   name: 'BlockWord',
   category: 'molecule',
   description:
-    'The word DONE built from square blocks, always in Latin letters. The blocks fall in from the bottom row up; the last one hovers until it is dropped by a tap or by the screen. When the lesson ends the blocks fly up and away.',
+    'The word DONE built from square blocks, always in Latin letters. The blocks fall in from the bottom row up; the last one jumps above its place from the start, ready to finish the word, until it is dropped by a tap or by the screen. When the lesson ends the blocks fly up and away.',
   spec: 'DESIGN.md §9 BlockWord, §11.1',
   props: {
     isLanded: 'True once the last block is in its place',
@@ -24,7 +24,7 @@ export const blockWordMeta = {
   tokens: {
     color: ['primary', 'highlight', 'ring'],
     typography: ['label'],
-    other: ['duration-fall', 'duration-fast'],
+    other: ['duration-fall'],
   },
   accessibility: ['The whole word is one named button; blocks are hidden'],
   aiHints: {

@@ -633,11 +633,11 @@ module.exports = {
       borderWidth: { DEFAULT: '0.125rem', 2: '0.125rem', 3: '0.1875rem' },
       transitionDuration: {
         fast: '120ms',
-        fall: '260ms',
+        fall: '360ms',
         flip: '500ms',
-        reward: '600ms',
-        glide: '800ms',
-        pour: '900ms',
+        reward: '800ms',
+        glide: '720ms',
+        pour: '1100ms',
         wave: '2400ms',
       },
     },
@@ -668,29 +668,29 @@ React Native Reusables uses the standard shadcn file. Point it at our paths: `"t
 | ----------------- | ------ | -------------------------------------------------------------------------- |
 | `duration-fast`   | 120ms  | Button press, chip select. Easing `steps(2)` for the pixel feel            |
 | `duration-flip`   | 500ms  | Flashcard flip (rotateY, in perspective, ease in and out)                  |
-| `duration-reward` | 600ms  | XP count-up                                                                |
-| `duration-fall`   | 260ms  | One block or bonus row falling into place, or a block flying away. Ease in |
-| `duration-glide`  | 800ms  | The full star moving to the top of the lesson end. Ease in and out         |
-| `duration-pour`   | 900ms  | The water level rising in the star. Ease in and out                        |
+| `duration-reward` | 800ms  | XP count-up                                                                |
+| `duration-fall`   | 360ms  | One block or bonus row falling into place, or a block flying away. Ease in |
+| `duration-glide`  | 720ms  | The full star moving to the top of the lesson end. Ease in and out         |
+| `duration-pour`   | 1100ms  | The water level rising in the star. Ease in and out                        |
 | `duration-wave`   | 2400ms | One pass of the water surface, linear, repeating                           |
 
-### 11.1 Section complete and lesson end (owner, 2026-11-30)
+### 11.1 Section complete and lesson end (owner, 2026-11-30; softer motion 2026-12-01)
 
 Back leads one level up: from a section and from the section complete screen to the list of sections, from the quiz to its story. When Back or a step in the header would lose answers, `LeaveLessonDialog` (`scope="section"`) asks first. Every lesson section has one primary button, Continue, at the bottom (`SectionContinue`): inactive until the app sees that the section is finished (in Flashcards: on the last card, when every card was seen). It opens the section complete screen at once, without a timer; the screen fades in over 300ms and its button is in the same place. Inside the quiz, Answer and Translate, `TaskNavigator` (Previous and Next, both `secondary`, `gap-2.5`, under the task, centred on a phone and on the left from `tablet`; owner, 2026-12-01) moves between the tasks: Next is inactive until the task is answered and on the last one, Previous on the first. Check in Gap fill and Start the quiz take the place of Continue until they are pressed. On Android the system back button does what Back on the screen does. After section 7 it becomes the lesson end: one screen, no cut. The XP of a finished lesson is saved before the animation starts, so leaving the lesson end early loses nothing. Leaving an unfinished lesson keeps the XP of its finished sections (no lesson or streak bonus); the lesson itself is deleted.
 
 After each section:
 
-1. The blocks of `BlockWord` fall in from the bottom row up, each `duration-fall`, 16ms apart. The last block hovers above its place in `ring` colour. The hint line appears after 500ms.
-2. A tap on the word slams the last block in (`duration-fast`). Without a tap it drops after 2200ms. It turns `primary`, the screen shakes once by at most 0.25rem (160ms, `steps(3)`) and the blocks hop by at most 0.875rem (240ms).
-3. The XP counts up (`duration-reward`), a drop falls into the star (320ms), and the level rises by one section (`duration-pour`), overshoots a little and settles.
+1. The blocks of `BlockWord` fall in from the bottom row up, each `duration-fall`, 16ms apart, and settle softly. From the first moment the last block jumps above its place in `ring` colour (about 700ms a jump), ready to finish the word.
+2. A tap on the word drops the last block in: it jumps up once and lands (330ms), with a squash. Without a tap it drops after 2500ms. It turns `primary`, the screen shakes once by at most 0.25rem (160ms, `steps(3)`) and the blocks hop by at most 0.625rem (380ms).
+3. After the landing the XP counts up (`duration-reward`, ease out) and grows a little, a drop fades in and falls into the star (460ms), and the level rises by one section (`duration-pour`) (the water starts to wave only now), overshoots a little and settles.
 4. The primary button works at any time: Next section, or Back to base in section 7.
 
 After section 7, by itself (a tap on the word skips the wait):
 
-1. When the star is full, the pink shadow rises behind it like the same water (1100ms), then sways slowly (3600ms each way).
-2. 1700ms after the shadow starts, the blocks fly up and away (`duration-fall`, 6ms apart) and the section text fades (300ms).
+1. When the star is full, the pink shadow rises behind it like the same water (1200ms), then sways slowly (3600ms each way).
+2. 3100ms after the landing starts, the blocks fly up and away (`duration-fall`, 6ms apart) and the section text fades (300ms).
 3. The same star glides to the top (`duration-glide`); its shadow lags behind and flows back (1400ms).
-4. The title fades in (300ms) and the bonus rows fall in one by one (`duration-fall`, 500ms apart); each adds its XP to the total. The streak row is shown only on a day that gives a streak bonus.
+4. The title fades in (300ms) and the bonus rows fall in one by one (`duration-fall`, 400ms apart); each adds its XP to the total. The streak row is shown only on a day that gives a streak bonus.
 
 The phone keyboard: the screen moves up with the keyboard as it slides in and out, following it frame by frame, never in one jump after it (`Screen`, owner 2026-11-27). This follows the system keyboard, so reduced motion does not change it.
 

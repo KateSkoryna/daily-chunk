@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { rewardDurations } from './reward-durations';
+import { rewardDurations, slamMilliseconds } from './reward-durations';
 
 export function useCountUp(target: number, isMotionReduced: boolean) {
   const [shown, setShown] = useState(target);
@@ -17,9 +17,11 @@ export function useCountUp(target: number, isMotionReduced: boolean) {
     const tick = () => {
       const share = Math.min(
         1,
-        (performance.now() - startedAt) / rewardDurations.reward,
+        Math.max(0, performance.now() - startedAt - slamMilliseconds) /
+          rewardDurations.reward,
       );
-      latest.current = Math.round(from + (target - from) * share);
+      const eased = 1 - (1 - share) ** 3;
+      latest.current = Math.round(from + (target - from) * eased);
       setShown(latest.current);
       if (share < 1) frame = requestAnimationFrame(tick);
     };
