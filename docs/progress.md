@@ -983,6 +983,10 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Review: 0 blocking, 2 medium, 5 low. Fixed: a check result no longer lands on text changed while it ran (`Textarea` got `readOnly`, the text box is read-only during a check, and a ref guards against a double tap on Check); a wrong answer without a fix shows the failed notice instead of counting as correct; the meta names task 7; the mock check fails on a sentence it does not know instead of accepting it; `firstTranslationDifference` names an extra word (empty right word) and a missing word inside the sentence (empty wrong word), and the box then shows the right sentence; the story args pass the real fix; the route takes both languages from the profile. Left, named: a failed load of the sentences needs a new visit to retry (same as the other task routes).
 - Evidence: `npx nx run-many -t lint typecheck check-meta` → exit 0; `npx prettier --check .` → exit 0; `npm run e2e` → 10 e2e passed (navigation, storage, home, flashcards, crossword, listen, read, answer, gap fill, translate); `npm run test:ci` (Ubuntu image, after the review fixes) → 9 languages, 16 i18n, 142 core, 516 app passed; again after the owner's button changes → 10 languages, 16 i18n, 142 core, 518 app passed, 10 e2e passed.
 
+### Repeat buttons in Listen (owner request 2026-12-01)
+
+- Record, stop and play in the Repeat tab are `size-control`, like the buttons of the Listen tab (`RecordButton` `small` is now 3.5rem).
+
 ### Star logo (owner request 2026-11-30)
 
 - `LogoBadge` is a smooth sheriff star with round tips, DC in `primary` instead of `foreground`. The app icon, splash and favicon still show the old logo.
