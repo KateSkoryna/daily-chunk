@@ -4,7 +4,7 @@ export const taskNavigatorMeta = {
   name: 'TaskNavigator',
   category: 'molecule',
   description:
-    'Previous and Next under a task, to move between the tasks inside one lesson section.',
+    'Previous and Next under a task, to move between the tasks inside one lesson section. Centred on a phone, on the left from tablet.',
   spec: 'DESIGN.md §11.1',
   props: {
     canGoBack: 'False on the first task; Previous is inactive then',

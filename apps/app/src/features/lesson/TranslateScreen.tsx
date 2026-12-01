@@ -203,7 +203,7 @@ function TranslateScreen({
       />
       {hasCheckFailed ? <Notice>{t('lesson.somethingFailed')}</Notice> : null}
       {feedback ? <Feedback feedback={feedback} answer={answer} /> : null}
-      <View className="flex-row items-center gap-2.5">
+      <View className="flex-row items-center justify-center gap-2.5 tablet:justify-start">
         <Button
           variant="secondary"
           disabled={answer.trim() === '' || isChecking || feedback !== null}

@@ -20,7 +20,7 @@ function TaskNavigator({
   const { t } = useTranslation();
 
   return (
-    <View className="flex-row flex-wrap items-center gap-2.5">
+    <View className="flex-row flex-wrap items-center justify-center gap-2.5 tablet:justify-start">
       <Button variant="secondary" disabled={!canGoBack} onPress={onPrevious}>
         <Text>{t('lesson.previousTask')}</Text>
       </Button>

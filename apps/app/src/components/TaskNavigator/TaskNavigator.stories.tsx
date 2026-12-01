@@ -59,8 +59,14 @@ export const Disabled: Story = {
 export const NarrowScreen: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   play: async ({ canvasElement }) => {
-    await within(canvasElement).findAllByRole('button');
+    const boxes = (await within(canvasElement).findAllByRole('button')).map(
+      (button) => button.getBoundingClientRect(),
+    );
+    const firstRow = boxes.filter(({ top }) => top === boxes[0]!.top);
+    const left = firstRow[0]!.left;
+    const right = canvasElement.clientWidth - firstRow.at(-1)!.right;
 
+    expect(Math.abs(left - right)).toBeLessThan(2);
     expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
       canvasElement.clientWidth,
     );
