@@ -160,7 +160,7 @@ const Block = memo(function Block({
         ])
       : Animated.sequence([
           Animated.delay(slamMilliseconds),
-          tween(hop, -3 - ((order * 7) % 7), 160, Easing.out(Easing.quad)),
+          tween(hop, -3 - ((order * 5) % 8), 160, Easing.out(Easing.quad)),
           tween(hop, 0, 220, Easing.in(Easing.quad)),
         ]);
     jump.start();

@@ -123,13 +123,15 @@ function Reward({
   title,
   xp,
   isMotionReduced,
+  countDelay,
 }: {
   title: string;
   xp: number;
   isMotionReduced: boolean;
+  countDelay: number;
 }) {
   const { t } = useTranslation();
-  const shownXp = useCountUp(xp, isMotionReduced);
+  const shownXp = useCountUp(xp, isMotionReduced, countDelay);
   const [scale] = useState(() => new Animated.Value(1));
   const [popStyle] = useState(() => ({ transform: [{ scale }] }));
   const [startXp] = useState(xp);
@@ -140,7 +142,7 @@ function Reward({
       Animated.timing(scale, {
         toValue: 1.14,
         duration: rewardDurations.reward / 2,
-        delay: slamMilliseconds,
+        delay: countDelay,
         easing: Easing.inOut(Easing.sin),
         useNativeDriver,
       }),
@@ -148,7 +150,7 @@ function Reward({
     ]);
     pop.start();
     return () => pop.stop();
-  }, [isMotionReduced, scale, startXp, xp]);
+  }, [countDelay, isMotionReduced, scale, startXp, xp]);
 
   return (
     <View className="items-center gap-1">
@@ -183,6 +185,7 @@ function SectionDoneScreen({
   const { t } = useTranslation();
   const isMotionReduced = useReducedMotion();
   const shownSince = useRef(Infinity);
+  const hasGoneOn = useRef(false);
   const [phase, setPhase] = useState<Phase>('building');
   const [shownBonuses, setShownBonuses] = useState(1);
   const [starTop, setStarTop] = useState(0);
@@ -324,6 +327,14 @@ function SectionDoneScreen({
     }
   }
 
+  const canSkipToEnd = phase === 'landed' && hasLessonEnd && canSkip;
+  const wordLabelKey =
+    phase === 'building'
+      ? 'sectionDone.drop'
+      : canSkipToEnd
+        ? 'sectionDone.skip'
+        : 'sectionDone.word';
+
   const badgeLabel =
     filled === sectionCount
       ? t('sectionDone.badgeEarned')
@@ -374,7 +385,7 @@ function SectionDoneScreen({
               phase !== 'building' &&
               !(phase === 'landed' && hasLessonEnd && canSkip)
             }
-            label={t('sectionDone.drop')}
+            label={t(wordLabelKey)}
             hint={t('sectionDone.hint')}
             onPress={pressWord}
           />
@@ -382,6 +393,7 @@ function SectionDoneScreen({
             <Fade isShown={!isLessonEnd && phase !== 'leaving'} startsShown>
               <Reward
                 title={t('sectionDone.section')}
+                countDelay={slamMilliseconds}
                 xp={hasLanded ? sectionXp : 0}
                 isMotionReduced={isMotionReduced}
               />
@@ -415,6 +427,7 @@ function SectionDoneScreen({
             <FadeIn>
               <Reward
                 title={t('sectionDone.lesson')}
+                countDelay={0}
                 xp={lessonXp}
                 isMotionReduced={isMotionReduced}
               />
@@ -440,8 +453,11 @@ function SectionDoneScreen({
       <View className="mt-auto">
         <Button
           onPress={() => {
-            if (Date.now() - shownSince.current >= doubleTapMilliseconds)
-              onNext();
+            const isTooEarly =
+              Date.now() - shownSince.current < doubleTapMilliseconds;
+            if (isTooEarly || hasGoneOn.current) return;
+            hasGoneOn.current = true;
+            onNext();
           }}
         >
           <Text>

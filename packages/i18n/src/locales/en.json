@@ -292,6 +292,8 @@
     "section": "Section complete",
     "lesson": "Lesson complete",
     "drop": "Done. Tap to drop the last block",
+    "word": "Done",
+    "skip": "Done. Tap to go on",
     "hint": "Tap to drop the last block",
     "badge": "Sheriff badge: {{count}} of {{total}}",
     "badgeEarned": "Sheriff badge earned",
