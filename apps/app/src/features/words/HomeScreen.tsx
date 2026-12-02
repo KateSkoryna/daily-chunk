@@ -76,7 +76,9 @@ function HomeScreen({
         />
         <GlitchTitle>{t('app.name')}</GlitchTitle>
       </View>
-      <TutorQuote tabLabel={t('tutor.says')}>{t('home.chunkLine')}</TutorQuote>
+      <TutorQuote size="compact" tabLabel={t('tutor.says')}>
+        {t('home.chunkLine')}
+      </TutorQuote>
       <PressableFocus accessibilityRole="button" onPress={onOpenBossRound}>
         <LessonStepper
           variant="progress"
@@ -94,7 +96,6 @@ function HomeScreen({
           maxFields={maxWords}
           onChange={onWordsChange}
           onWordsLeftOut={onWordsLeftOut}
-          placeholder={t('home.wordsPlaceholder')}
         />
         {notice && <Notice>{notice}</Notice>}
         <View className="flex-row items-center justify-between">
