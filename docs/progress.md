@@ -1013,6 +1013,12 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Fix: the app talks to SQLite only through async calls (`async-database.ts`, a Drizzle `sqlite-proxy` over `prepareAsync`), and migrations run async too (`run-migrations.ts`, 5 tests).
 - Evidence: 120 fresh Home loads with 8 browsers at once, 51 failed on `main`, 0 with the fix; a database made by `main` opens with the new code and the old code still reads it; `npm run test:ci` exit 0 (4 CPUs); owner check in the browser: XP kept after a reload.
 
+### Home word fields and compact Chunk line (branch `feat/home-word-fields`, owner request 2026-12-02)
+
+- Owner decisions from the approved Home board (`design/screens` HomeUnfinishedLesson in the design canvas): the word fields have the control border (`border-input`) and turn cyan while typed in; every empty field shows its number (Word 1, Word 2…) instead of the "Any form" line in the first one; Chunk's line on Home is a compact `TutorQuote` (`size="compact"`: smaller padding, `label-sm` line).
+- `Button` `size="compact"`: the touch height with the small label, for a button next to a square touch button (used by the Lessons tab next).
+- `DESIGN.md` §9.1, §9.2, §9.3 (TutorQuote, WordFields) updated; metas and stories (`TutorQuote` Compact, `Button` Compact, `WordFields` hints).
+
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 
 - "Again does not work": on the web and in a touch-emulated browser Again does move the card to the end of the queue, but the counter ("Card 1 of 3") does not change, so it looks like nothing happened, most of all when the same card comes back. Now a counter of the Again presses appears next to it (`flashcards.againCount`: "Again: 2" / «Ещё раз: 2»; **the Russian is mine**), `againCount` in the flashcard session (`core`, test) and a prop on `FlashcardsScreen` (meta, story `CardSentBack`, e2e checks "Again: 1"). If the button itself does nothing on the phone, this is not the cause and I need what you see.

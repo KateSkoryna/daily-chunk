@@ -18,7 +18,6 @@ type WordFieldsProps = {
   words: WordField[];
   minFields: number;
   maxFields: number;
-  placeholder?: string;
   onChange: (words: WordField[]) => void;
   onWordsLeftOut?: (count: number) => void;
 };
@@ -27,7 +26,6 @@ function WordFields({
   words,
   minFields,
   maxFields,
-  placeholder,
   onChange,
   onWordsLeftOut,
 }: WordFieldsProps) {
@@ -86,12 +84,12 @@ function WordFields({
             onSubmitEditing={() => submitField(index)}
             submitBehavior="submit"
             returnKeyType="next"
-            placeholder={index === 0 ? placeholder : undefined}
+            placeholder={t('home.wordField', { number: index + 1 })}
             {...placeholderProps}
             accessibilityLabel={t('home.wordField', { number: index + 1 })}
             autoCorrect={false}
             spellCheck={false}
-            className="h-touch min-w-0 flex-1 border-2 border-field bg-card px-3 font-content text-body text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-touch min-w-0 flex-1 border-2 border-input bg-card px-3 font-content text-body text-foreground outline-none placeholder:text-muted-foreground focus:border-ring"
           />
           {index >= minFields || field.text.trim() !== '' ? (
             <TopBar.Button

@@ -4,7 +4,7 @@ export const homeScreenMeta = {
   name: 'HomeScreen',
   category: 'organism',
   description:
-    'The first tab: add the words you met today. Shows the stats, Chunk’s line, the progress to the Boss round, a list of word fields (typed, pasted or by voice) and the button that checks them. The tab bar belongs to the navigation layout, not to the screen.',
+    'The first tab: add the words you met today. Shows the stats, Chunk’s line (compact), the progress to the Boss round, a list of word fields (typed, pasted or by voice) and the button that checks them. The tab bar belongs to the navigation layout, not to the screen.',
   spec: 'design/screens/Main.dc.html (S1), plan.md §4',
   props: {
     xp: 'Total XP',

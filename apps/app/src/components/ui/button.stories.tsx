@@ -239,3 +239,28 @@ export const WithIcon: Story = {
     expect(getComputedStyle(icon).color).toBe(getComputedStyle(label).color);
   },
 };
+
+export const Compact: Story = {
+  args: { variant: 'default' },
+  parameters: { controls: { include: ['variant', 'label'] } },
+  render: ({ label, ...args }) => (
+    <View className="items-start gap-4 p-gutter">
+      <WithText>
+        {(t) => (
+          <Button {...args} size="compact">
+            <Text>{label || t('common.continue')}</Text>
+          </Button>
+        )}
+      </WithText>
+    </View>
+  ),
+  play: async ({ canvasElement, args, globals }) => {
+    const button = await within(canvasElement).findByRole('button', {
+      name: args.label || textFor(globals)('common.continue'),
+    });
+    const label = button.querySelector('div') as HTMLElement;
+
+    expect(toRem(button.getBoundingClientRect().height)).toBe(3);
+    expect(toRem(getComputedStyle(label).fontSize)).toBe(1);
+  },
+};

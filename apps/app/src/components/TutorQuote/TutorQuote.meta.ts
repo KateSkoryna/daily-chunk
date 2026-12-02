@@ -4,10 +4,11 @@ export const tutorQuoteMeta = {
   name: 'TutorQuote',
   category: 'molecule',
   description:
-    'The tutor’s only voice: one short line in a box with a label tab on the top border. It speaks at the start of a lesson, after a pass or a fail, and on streak milestones. The variant only changes the colour and adds a ✓ or ✗ icon; the layout never changes.',
+    'The tutor’s only voice: one short line in a box with a label tab on the top border. It speaks at the start of a lesson, after a pass or a fail, and on streak milestones. The variant only changes the colour and adds a ✓ or ✗ icon; the layout never changes. The compact size is a smaller box with a smaller line, for Home.',
   spec: 'DESIGN.md §9.3, design/system/components/TutorQuote.md',
   props: {
     variant: 'start (yellow), pass (cyan with ✓) or fail (red with ✗)',
+    size: 'default, or compact (smaller padding and a label-sm line, Home)',
     tabLabel:
       'The text on the tab, already translated: the tutor’s name or the result',
     children: 'The tutor’s line, at most 2 short sentences',
@@ -20,7 +21,12 @@ export const tutorQuoteMeta = {
   },
   states: ['default'],
   relationships: {
-    usedIn: ['Lesson done', 'Read aloud score', 'Lesson start'],
+    usedIn: [
+      'Home (compact)',
+      'Lesson done',
+      'Read aloud score',
+      'Lesson start',
+    ],
     pairsWith: ['LessonStepper'],
   },
   tokens: {
@@ -32,7 +38,7 @@ export const tutorQuoteMeta = {
       'foreground',
     ],
     typography: ['label', 'label-sm'],
-    spacing: ['1', '2', '3.5', '6'],
+    spacing: ['1', '2', '3', '3.5', '4', '6'],
   },
   accessibility: [
     'The tab text and the line are real text, read in that order',

@@ -16,11 +16,10 @@ function WordFieldsDemo({ words, onChange, ...props }: WordFieldsProps) {
   return (
     <View className="p-gutter">
       <WithText>
-        {(t) => (
+        {() => (
           <WordFields
             {...props}
             words={fieldTexts}
-            placeholder={t('home.wordsPlaceholder')}
             onChange={(next) => {
               setFieldTexts(next);
               onChange(next);
@@ -88,6 +87,11 @@ export const Default: Story = {
     expect(
       canvas.queryByRole('button', { name: /^Remove|^Удалить/ }),
     ).toBeNull();
+    expect(
+      canvas
+        .getAllByRole('textbox')
+        .map((field) => (field as HTMLInputElement).placeholder),
+    ).toEqual([1, 2, 3].map((number) => fieldName(t, number)));
 
     await userEvent.type(first, 'Bahnhof');
     expect((first as HTMLInputElement).value).toBe('Bahnhof');

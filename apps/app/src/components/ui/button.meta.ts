@@ -9,6 +9,7 @@ export const buttonMeta = {
   spec: 'DESIGN.md §9.1, design/system/components/Button.md',
   props: {
     variant: 'Visual weight of the action, see variants',
+    size: 'default, or compact: the touch height (3rem) with the small label, beside a square touch button; for the default, secondary and again variants (ghost is already that tall)',
     disabled:
       'Blocks the action until the screen is ready, for example fewer than 3 words added; every variant turns grey',
     onPress: 'Called on press',
