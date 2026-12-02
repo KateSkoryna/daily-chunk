@@ -43,7 +43,7 @@ export default function StorageCheck() {
           : loaded === 'loading'
             ? 'loading'
             : loaded
-              ? `profile: ${loaded.id}, xp ${loaded.xp}, ${loaded.languages.nativeLanguage} to ${loaded.languages.targetLanguage}`
+              ? `profile: ${loaded.id}, streak ${loaded.currentStreak}, ${loaded.languages.nativeLanguage} to ${loaded.languages.targetLanguage}`
               : 'profile: none'}
       </Text>
       {lessons.map((lesson) => (

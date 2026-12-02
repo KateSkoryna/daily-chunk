@@ -171,3 +171,14 @@ export const OtherPartOfSpeech: Story = {
     );
   },
 };
+
+export const SomeWordsTaken: Story = {
+  args: { words: [demoWords[1]!], takenWords: [gleis], pluralInput: undefined },
+  play: async ({ canvasElement, globals }) => {
+    const notice = await within(canvasElement).findByRole('status');
+
+    expect(notice.textContent).toBe(
+      textFor(globals)('home.wordsTaken', { words: 'das Gleis' }),
+    );
+  },
+};

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Lesson } from './lesson';
 import {
-  currentLessonNumber,
+  addWordsToLesson,
   maxWordsPerLesson,
   startLesson,
 } from './start-lesson';
@@ -10,15 +10,25 @@ import type { Word } from './word';
 
 const now = new Date('2026-11-20T10:00:00.000Z');
 const words = [{ id: 'word-a' }, { id: 'word-b' }, { id: 'word-c' }] as Word[];
+const manyWords = Array.from({ length: 7 }, (_, index) => ({
+  id: `word-${index}`,
+})) as Word[];
 
 const finishedLesson: Lesson = {
   id: 'lesson-4',
   number: 4,
   wordIds: ['word-x'],
   taskResults: {},
-  xpEarned: 100,
+  xpEarned: 240,
   startedAt: '2026-11-19T10:00:00.000Z',
+  lastOpenedAt: '2026-11-19T10:00:00.000Z',
   completedAt: '2026-11-19T10:20:00.000Z',
+};
+const unfinishedLesson: Lesson = {
+  ...finishedLesson,
+  id: 'lesson-5',
+  number: 5,
+  completedAt: null,
 };
 
 describe('startLesson', () => {
@@ -30,134 +40,53 @@ describe('startLesson', () => {
       taskResults: {},
       xpEarned: 0,
       startedAt: '2026-11-20T10:00:00.000Z',
+      lastOpenedAt: '2026-11-20T10:00:00.000Z',
       completedAt: null,
     });
   });
 
-  it('numbers the lesson after the highest finished one', () => {
-    expect(startLesson([finishedLesson], words, now)).toMatchObject({
-      id: 'lesson-5',
-      number: 5,
-    });
-  });
-
-  it('reuses the open lesson and adds the current words instead of starting another', () => {
-    const openLesson: Lesson = {
-      ...finishedLesson,
-      id: 'lesson-5',
-      number: 5,
-      wordIds: ['word-a'],
-      xpEarned: 0,
-      startedAt: '2026-11-20T09:00:00.000Z',
-      completedAt: null,
-    };
-
-    expect(startLesson([finishedLesson, openLesson], words, now)).toEqual({
-      ...openLesson,
+  it('numbers the lesson after the highest one, finished or not', () => {
+    expect(startLesson([finishedLesson], words, now).number).toBe(5);
+    expect(
+      startLesson([unfinishedLesson, finishedLesson], words, now),
+    ).toMatchObject({
+      id: 'lesson-6',
+      number: 6,
       wordIds: ['word-a', 'word-b', 'word-c'],
     });
   });
 
-  it('keeps the words of the open lesson that are no longer new', () => {
-    const openLesson: Lesson = {
-      ...finishedLesson,
-      id: 'lesson-5',
-      number: 5,
-      wordIds: ['word-old'],
-      completedAt: null,
-    };
-
-    expect(startLesson([openLesson], words, now).wordIds).toEqual([
-      'word-old',
-      'word-a',
-      'word-b',
-      'word-c',
-    ]);
-  });
-});
-
-describe('currentLessonNumber', () => {
-  const openLesson: Lesson = {
-    ...finishedLesson,
-    id: 'lesson-5',
-    number: 5,
-    completedAt: null,
-  };
-
-  it('is 1 when there are no lessons', () => {
-    expect(currentLessonNumber([])).toBe(1);
-  });
-
-  it('is the number of the open lesson', () => {
-    expect(currentLessonNumber([finishedLesson, openLesson])).toBe(5);
-  });
-
-  it('is the next number when every lesson is finished', () => {
-    expect(currentLessonNumber([finishedLesson])).toBe(5);
-  });
-});
-
-describe('startLesson with more words than a lesson takes', () => {
-  const manyWords = Array.from({ length: 7 }, (_, index) => ({
-    id: `word-${index}`,
-  })) as Word[];
-
-  it('takes the first 6 words and leaves the rest', () => {
+  it('takes the first 6 words, each of them once', () => {
     expect(maxWordsPerLesson).toBe(6);
-    expect(startLesson([], manyWords, now).wordIds).toEqual([
-      'word-0',
-      'word-1',
-      'word-2',
-      'word-3',
-      'word-4',
-      'word-5',
-    ]);
+    expect(startLesson([], [manyWords[0]!, ...manyWords], now).wordIds).toEqual(
+      ['word-0', 'word-1', 'word-2', 'word-3', 'word-4', 'word-5'],
+    );
   });
 
-  it('only fills the room left in an open lesson', () => {
-    const openLesson: Lesson = {
-      ...finishedLesson,
-      id: 'lesson-5',
-      number: 5,
-      wordIds: ['open-1', 'open-2', 'open-3', 'open-4', 'open-5'],
-      completedAt: null,
+  it('opens the new lesson after every other one when the clock went back', () => {
+    const openedLater = {
+      ...unfinishedLesson,
+      lastOpenedAt: '2026-11-25T10:00:00.000Z',
     };
+    expect(startLesson([openedLater], words, now)).toMatchObject({
+      startedAt: '2026-11-20T10:00:00.000Z',
+      lastOpenedAt: '2026-11-25T10:00:00.001Z',
+    });
+  });
+});
 
-    expect(startLesson([openLesson], manyWords, now).wordIds).toEqual([
-      'open-1',
-      'open-2',
-      'open-3',
-      'open-4',
-      'open-5',
-      'word-0',
-    ]);
+describe('addWordsToLesson', () => {
+  it('keeps the words of the lesson first and repeats none', () => {
+    expect(
+      addWordsToLesson({ ...unfinishedLesson, wordIds: ['word-b'] }, words)
+        .wordIds,
+    ).toEqual(['word-b', 'word-a', 'word-c']);
   });
 
-  it('adds nothing to a full open lesson', () => {
-    const fullLesson: Lesson = {
-      ...finishedLesson,
-      id: 'lesson-5',
-      number: 5,
-      wordIds: ['a', 'b', 'c', 'd', 'e', 'f'],
-      completedAt: null,
-    };
-
-    expect(startLesson([fullLesson], manyWords, now).wordIds).toHaveLength(6);
-  });
-
-  it('does not repeat a word that is already in the open lesson', () => {
-    const openLesson: Lesson = {
-      ...finishedLesson,
-      id: 'lesson-5',
-      number: 5,
-      wordIds: ['word-a'],
-      completedAt: null,
-    };
-
-    expect(startLesson([openLesson], words, now).wordIds).toEqual([
-      'word-a',
-      'word-b',
-      'word-c',
-    ]);
+  it('only fills the room that is left', () => {
+    const wordIds = ['1', '2', '3', '4', '5'];
+    expect(
+      addWordsToLesson({ ...unfinishedLesson, wordIds }, manyWords).wordIds,
+    ).toEqual([...wordIds, 'word-0']);
   });
 });

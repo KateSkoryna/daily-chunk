@@ -53,7 +53,6 @@ export function createInitialProfile(
     languages,
     appLanguage,
     level: defaultLevel,
-    xp: 0,
     currentStreak: 0,
     longestStreak: 0,
     lastStudyDate: null,

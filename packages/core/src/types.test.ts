@@ -97,6 +97,7 @@ describe('Lesson', () => {
       taskResults: { flashcards: { correct: 4, total: 4 } },
       xpEarned: 0,
       startedAt: null,
+      lastOpenedAt: null,
       completedAt: null,
     };
 
@@ -131,7 +132,6 @@ describe('Profile', () => {
       languages: { targetLanguage: 'de', nativeLanguage: 'ru' },
       appLanguage: 'en',
       level: 'B2',
-      xp: 1240,
       currentStreak: 12,
       longestStreak: 12,
       lastStudyDate: null,

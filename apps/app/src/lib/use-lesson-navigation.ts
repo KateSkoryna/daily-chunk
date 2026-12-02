@@ -1,4 +1,8 @@
-import { lessonTaskTypes, type LessonTaskType } from '@daily-chunk/core';
+import {
+  currentLesson,
+  lessonTaskTypes,
+  type LessonTaskType,
+} from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import type { NativeLanguage, TargetLanguage } from '@daily-chunk/languages';
 import { useRouter, type Href } from 'expo-router';
@@ -34,8 +38,7 @@ export function useLessonNavigation({
   const askToLeaveSection = useContext(LeaveSectionContext);
 
   const taskResults = useAppStore(
-    (state) =>
-      state.lessons.find((lesson) => lesson.completedAt === null)?.taskResults,
+    (state) => currentLesson(state.lessons)?.taskResults,
   );
   const doneSteps = lessonTaskTypes.flatMap((task, index) =>
     taskResults?.[task] ? [index + 1] : [],

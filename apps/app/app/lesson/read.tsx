@@ -1,4 +1,5 @@
 import {
+  currentLesson,
   answerQuizQuestion,
   createQuizSession,
   quizScore,
@@ -160,7 +161,7 @@ export default function ReadRoute() {
   const words = useAppStore((state) => state.words);
   const lessons = useAppStore((state) => state.lessons);
   const loadStory = useAppStore((state) => state.loadStory);
-  const lesson = lessons.find((candidate) => candidate.completedAt === null);
+  const lesson = currentLesson(lessons);
   const [hasFailed, setHasFailed] = useState(false);
   const hasNoLesson = status === 'ready' && !lesson;
   const lessonId = lesson?.id;

@@ -1,4 +1,5 @@
 import {
+  currentLesson,
   gapFillResult,
   type GapFillChoices,
   type GapSentence,
@@ -92,7 +93,7 @@ export default function GapFillRoute() {
   const lessons = useAppStore((state) => state.lessons);
   const sentencesByLesson = useAppStore((state) => state.gapSentences);
   const loadGapSentences = useAppStore((state) => state.loadGapSentences);
-  const lesson = lessons.find((candidate) => candidate.completedAt === null);
+  const lesson = currentLesson(lessons);
   const [hasFailed, setHasFailed] = useState(false);
   const hasNoLesson = status === 'ready' && !lesson;
   const lessonId = lesson?.id;

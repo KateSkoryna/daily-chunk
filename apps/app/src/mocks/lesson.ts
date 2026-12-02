@@ -9,6 +9,7 @@ export const lessonThirteen = {
   taskResults: {},
   xpEarned: 140,
   startedAt: '2026-11-17T08:10:00Z',
+  lastOpenedAt: '2026-11-17T08:20:00Z',
   completedAt: '2026-11-17T08:35:00Z',
 } satisfies Lesson;
 

@@ -178,10 +178,9 @@ try {
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
 
-  step('see the lesson cleared after quitting');
+  step('see the lesson kept after quitting');
   await page.goto(`${server.url}/dev/storage-check`);
-  await page.getByText('profile:', { exact: false }).first().waitFor();
-  assert.equal(await page.getByText(/^lesson:/).count(), 0);
+  await page.getByText('lesson: lesson-1 flashcards 3/3 listen 3/3').waitFor();
 
   assert.deepEqual(problems, []);
   console.log('listen e2e passed');

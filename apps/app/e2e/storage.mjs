@@ -23,10 +23,10 @@ try {
   );
 
   await page.getByRole('button', { name: 'Save demo profile' }).click();
-  await page.getByText('profile: profile-demo, xp 1240, ru to de').waitFor();
+  await page.getByText('profile: profile-demo, streak 12, ru to de').waitFor();
 
   await page.reload();
-  await page.getByText('profile: profile-demo, xp 1240, ru to de').waitFor();
+  await page.getByText('profile: profile-demo, streak 12, ru to de').waitFor();
 
   assert.deepEqual(problems, []);
   console.log('storage e2e passed');

@@ -1,4 +1,4 @@
-import { lessonTaskTypes, sectionXp } from '@daily-chunk/core';
+import { currentLesson, lessonTaskTypes, sectionXp } from '@daily-chunk/core';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
@@ -12,7 +12,7 @@ export default function LessonOverviewRoute() {
   const status = useAppStore((state) => state.status);
   const profile = useAppStore((state) => state.profile);
   const lessons = useAppStore((state) => state.lessons);
-  const lesson = lessons.find((candidate) => candidate.completedAt === null);
+  const lesson = currentLesson(lessons);
 
   const hasNoLesson = status === 'ready' && !lesson;
 

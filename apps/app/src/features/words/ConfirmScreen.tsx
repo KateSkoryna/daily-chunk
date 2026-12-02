@@ -16,6 +16,7 @@ import { displayedWord } from '../../lib/displayed-word';
 type ConfirmScreenProps = {
   words: Word[];
   nativeLanguage: NativeLanguage;
+  takenWords?: Word[];
   pluralInput?: { typed: string; savedWordId: string };
   onBack: () => void;
   onStartLesson: () => void;
@@ -25,6 +26,7 @@ type ConfirmScreenProps = {
 function ConfirmScreen({
   words,
   nativeLanguage,
+  takenWords = [],
   pluralInput,
   onBack,
   onStartLesson,
@@ -76,6 +78,13 @@ function ConfirmScreen({
           {t('confirm.pluralNotice', {
             written: pluralInput.typed,
             saved: displayedWord(savedWord),
+          })}
+        </Notice>
+      )}
+      {takenWords.length > 0 && (
+        <Notice>
+          {t('home.wordsTaken', {
+            words: takenWords.map(displayedWord).join(', '),
           })}
         </Notice>
       )}

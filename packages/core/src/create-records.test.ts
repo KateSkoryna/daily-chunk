@@ -107,7 +107,6 @@ describe('createInitialProfile', () => {
       languages: { targetLanguage: 'de', nativeLanguage: 'en' },
       appLanguage: 'en',
       level: 'B2',
-      xp: 0,
       currentStreak: 0,
       longestStreak: 0,
       lastStudyDate: null,

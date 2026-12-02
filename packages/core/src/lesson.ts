@@ -22,5 +22,6 @@ export type Lesson = {
   taskResults: Partial<Record<LessonTaskType, TaskResult>>;
   xpEarned: number;
   startedAt: string | null;
+  lastOpenedAt: string | null;
   completedAt: string | null;
 };

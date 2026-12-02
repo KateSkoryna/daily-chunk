@@ -1,4 +1,4 @@
-import { isNewWord } from '@daily-chunk/core';
+import { wordsForLesson } from '@daily-chunk/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
@@ -15,11 +15,9 @@ export default function ConfirmRoute() {
   const startLesson = useAppStore((state) => state.startLesson);
   const isStarting = useRef(false);
   const typedWordIds = useAppStore((state) => state.typedWordIds);
-  const newWords = words.filter(isNewWord);
-  const todayWords =
-    typedWordIds.length === 0
-      ? newWords
-      : newWords.filter((word) => typedWordIds.includes(word.id));
+  const lessons = useAppStore((state) => state.lessons);
+  const takenWordIds = useAppStore((state) => state.takenWordIds);
+  const todayWords = wordsForLesson(words, lessons, typedWordIds);
 
   const hasNoWords = status === 'ready' && todayWords.length === 0;
 
@@ -52,6 +50,7 @@ export default function ConfirmRoute() {
       words={todayWords}
       nativeLanguage={profile.languages.nativeLanguage}
       pluralInput={pluralInput}
+      takenWords={words.filter((word) => takenWordIds.includes(word.id))}
       onBack={goHome}
       onStartLesson={beginLesson}
       onAddMore={goHome}

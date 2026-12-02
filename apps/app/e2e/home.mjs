@@ -115,7 +115,17 @@ try {
   await page.getByText('Lesson 1', { exact: true }).waitFor();
 
   await page.goto(`${server.url}/confirm`);
-  await page.getByText('der Bahnhof', { exact: true }).waitFor();
+  await page.waitForURL((url) => url.pathname === '/');
+  await field(1).fill('Bahnhof');
+  await field(2).fill('Fahrkarte');
+  await field(3).fill('Gleis');
+  await checkButton.click();
+  await page
+    .getByText(
+      'Already in an unfinished lesson: der Bahnhof, die Fahrkarte, das Gleis.',
+    )
+    .waitFor();
+  assert.equal(pathname(), '/');
 
   assert.deepEqual(problems, []);
   console.log('home e2e passed');

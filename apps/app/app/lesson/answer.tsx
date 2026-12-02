@@ -1,4 +1,5 @@
 import {
+  currentLesson,
   answerResult,
   answerTiles,
   createAnswerSession,
@@ -156,7 +157,7 @@ export default function AnswerRoute() {
   const lessons = useAppStore((state) => state.lessons);
   const exercisesByLesson = useAppStore((state) => state.answerExercises);
   const loadAnswerExercises = useAppStore((state) => state.loadAnswerExercises);
-  const lesson = lessons.find((candidate) => candidate.completedAt === null);
+  const lesson = currentLesson(lessons);
   const [hasFailed, setHasFailed] = useState(false);
   const hasNoLesson = status === 'ready' && !lesson;
   const lessonId = lesson?.id;

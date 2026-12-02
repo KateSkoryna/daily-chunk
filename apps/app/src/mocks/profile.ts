@@ -5,7 +5,6 @@ export const demoProfile = {
   languages: { targetLanguage: 'de', nativeLanguage: 'ru' },
   appLanguage: 'ru',
   level: 'B2',
-  xp: 1240,
   currentStreak: 12,
   longestStreak: 12,
   lastStudyDate: '2026-11-16',

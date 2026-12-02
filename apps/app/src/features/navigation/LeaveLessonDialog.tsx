@@ -10,7 +10,6 @@ import {
   AlertDialogTitle,
 } from '../../components/ui/alert-dialog';
 import { Button } from '../../components/ui/button';
-import { Notice } from '../../components/Notice/Notice';
 import { Text } from '../../components/ui/text';
 
 const textKeys = {
@@ -21,7 +20,6 @@ const textKeys = {
 type LeaveLessonDialogProps = {
   scope?: 'lesson' | 'section';
   isOpen: boolean;
-  hasFailed?: boolean;
   onLeave: () => void;
   onClose: () => void;
 };
@@ -29,7 +27,6 @@ type LeaveLessonDialogProps = {
 function LeaveLessonDialog({
   scope = 'lesson',
   isOpen,
-  hasFailed = false,
   onLeave,
   onClose,
 }: LeaveLessonDialogProps) {
@@ -49,7 +46,6 @@ function LeaveLessonDialog({
         <AlertDialogDescription>
           {t(textKeys[scope].body)}
         </AlertDialogDescription>
-        {hasFailed ? <Notice>{t('lesson.somethingFailed')}</Notice> : null}
         <AlertDialogFooter>
           <AlertDialogAction asChild>
             <Button variant="destructive" onPress={onLeave}>

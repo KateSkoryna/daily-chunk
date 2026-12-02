@@ -1,4 +1,4 @@
-import { lessonTaskTypes } from '@daily-chunk/core';
+import { isUnfinished, lessonTaskTypes } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -18,7 +18,7 @@ export default function SectionDoneRoute() {
   const currentReward = useAppStore((state) => state.sectionReward);
   const status = useAppStore((state) => state.status);
   const hasOpenLesson = useAppStore((state) =>
-    state.lessons.some((lesson) => lesson.completedAt === null),
+    state.lessons.some(isUnfinished),
   );
   const [reward] = useState(currentReward);
   const hasNoReward = reward === undefined;
