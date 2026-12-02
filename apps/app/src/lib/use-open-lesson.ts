@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { useAppStore } from '../state/use-app-store';
 
@@ -23,5 +23,7 @@ export function useOpenLesson() {
     }
   }
 
-  return { open, hasFailed };
+  const reset = useCallback(() => setHasFailed(false), []);
+
+  return { open, hasFailed, reset };
 }

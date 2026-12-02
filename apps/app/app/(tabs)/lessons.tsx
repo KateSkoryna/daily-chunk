@@ -1,5 +1,7 @@
 import { totalXp } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import { LessonsScreen } from '../../src/features/lessons/LessonsScreen';
 import { useMenu } from '../../src/features/navigation/menu-context';
@@ -14,11 +16,21 @@ export default function LessonsTab() {
   const words = useAppStore((state) => state.words);
   const lessons = useAppStore((state) => state.lessons);
   const lesson = useOpenLesson();
+  const [visit, setVisit] = useState(0);
+  const { reset } = lesson;
+
+  useFocusEffect(
+    useCallback(() => {
+      reset();
+      setVisit((count) => count + 1);
+    }, [reset]),
+  );
 
   if (!profile) return null;
 
   return (
     <LessonsScreen
+      key={visit}
       xp={totalXp(lessons)}
       streak={profile.currentStreak}
       lessons={lessons}

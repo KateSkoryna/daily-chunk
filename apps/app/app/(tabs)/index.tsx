@@ -88,7 +88,10 @@ export default function HomeTab() {
       words={typedWords}
       minimumWords={minimumWords}
       maxWords={maxWordsPerLesson}
-      notice={lessonOpening.hasFailed ? t('lessons.openFailed') : notice}
+      notice={
+        notice ??
+        (lessonOpening.hasFailed ? t('lessons.openFailed') : undefined)
+      }
       lessonResume={
         lastOpened &&
         progress && (
@@ -119,6 +122,7 @@ export default function HomeTab() {
       }
       onWordsChange={(words) => {
         setNotice(undefined);
+        lessonOpening.reset();
         setTypedWords(words);
       }}
       onWordsLeftOut={(count) =>
