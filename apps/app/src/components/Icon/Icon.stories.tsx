@@ -39,7 +39,7 @@ const meta = {
     name: {
       control: 'select',
       options: iconNames,
-      description: 'Which icon to draw. The set is fixed (23 icons).',
+      description: 'Which icon to draw. The set is fixed (25 icons).',
     },
     label: {
       control: 'text',
