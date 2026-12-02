@@ -81,8 +81,8 @@ export {
   wordIdFor,
 } from './create-records';
 export {
-  currentLessonNumber,
   maxWordsPerLesson,
+  addWordsToLesson,
   startLesson,
 } from './start-lesson';
 export {
@@ -163,3 +163,12 @@ export { areAllGapsPicked, gapFillResult } from './gap-fill';
 export type { GapFillChoices } from './gap-fill';
 export { firstTranslationDifference, translateResult } from './translate';
 export type { TranslationDifference } from './translate';
+export {
+  currentLesson,
+  isUnfinished,
+  nextOpenedAt,
+  totalXp,
+  unfinishedLessons,
+  wordIdsInUnfinishedLessons,
+  wordsForLesson,
+} from './lessons';

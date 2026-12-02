@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Lesson } from './lesson';
+import {
+  currentLesson,
+  nextOpenedAt,
+  totalXp,
+  unfinishedLessons,
+  wordsForLesson,
+} from './lessons';
+import type { Word } from './word';
+
+function lesson(number: number, changes: Partial<Lesson> = {}): Lesson {
+  return {
+    id: `lesson-${number}`,
+    number,
+    wordIds: [],
+    taskResults: {},
+    xpEarned: 40,
+    startedAt: `2026-11-0${number}T10:00:00.000Z`,
+    lastOpenedAt: null,
+    completedAt: null,
+    ...changes,
+  };
+}
+const finished = { completedAt: '2026-11-20T10:00:00.000Z' };
+
+describe('totalXp', () => {
+  it('counts finished lessons only', () => {
+    expect(totalXp([])).toBe(0);
+    expect(
+      totalXp([
+        lesson(1, { ...finished, xpEarned: 240 }),
+        lesson(2),
+        lesson(3, { ...finished, xpEarned: 300 }),
+      ]),
+    ).toBe(540);
+  });
+});
+
+describe('the unfinished lessons', () => {
+  it('come with the last opened one first', () => {
+    const lessons = [
+      lesson(1, { lastOpenedAt: '2026-11-09T10:00:00.000Z' }),
+      lesson(2),
+      lesson(3),
+      lesson(4, finished),
+    ];
+
+    expect(unfinishedLessons(lessons).map(({ number }) => number)).toEqual([
+      1, 3, 2,
+    ]);
+    expect(currentLesson(lessons)?.number).toBe(1);
+  });
+
+  it('have no current lesson when every lesson is finished', () => {
+    expect(currentLesson([lesson(1, finished)])).toBeUndefined();
+  });
+});
+
+describe('wordsForLesson', () => {
+  const words = ['a', 'b', 'c'].map((id) => ({
+    id,
+    reviewStage: id === 'c' ? 1 : 0,
+    learnedAt: null,
+  })) as Word[];
+  const ids = (typed: string[]) =>
+    wordsForLesson(words, [lesson(1, { wordIds: ['a'] })], typed).map(
+      (word) => word.id,
+    );
+
+  it('takes the typed words that are still new', () => {
+    expect(ids(['a', 'c'])).toEqual(['a']);
+  });
+
+  it('leaves out words of unfinished lessons when nothing was typed', () => {
+    expect(ids([])).toEqual(['b']);
+  });
+});
+
+describe('nextOpenedAt', () => {
+  const now = new Date('2026-11-20T10:00:00.000Z');
+
+  it('is now when every lesson was opened earlier', () => {
+    expect(nextOpenedAt([lesson(1), lesson(2)], now)).toBe(
+      '2026-11-20T10:00:00.000Z',
+    );
+  });
+
+  it('comes after the newest lesson when the clock went back', () => {
+    const later = lesson(1, { lastOpenedAt: '2026-11-25T10:00:00.000Z' });
+    expect(nextOpenedAt([later], now)).toBe('2026-11-25T10:00:00.001Z');
+    expect(
+      currentLesson([
+        later,
+        lesson(2, { lastOpenedAt: nextOpenedAt([later], now) }),
+      ])?.id,
+    ).toBe('lesson-2');
+  });
+});

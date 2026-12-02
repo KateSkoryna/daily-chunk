@@ -8,7 +8,6 @@ export type Profile = {
   languages: LanguagePair;
   appLanguage: AppLanguage;
   level: Level;
-  xp: number;
   currentStreak: number;
   longestStreak: number;
   lastStudyDate: string | null;

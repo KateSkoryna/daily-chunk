@@ -14,7 +14,6 @@ const profile: Profile = {
   languages: { targetLanguage: 'de', nativeLanguage: 'ru' },
   appLanguage: 'ru',
   level: 'B2',
-  xp: 1000,
   currentStreak: 5,
   longestStreak: 9,
   lastStudyDate: '2026-11-19',
@@ -25,7 +24,6 @@ const profile: Profile = {
 describe('progressAfterLesson', () => {
   it('extends the streak when the last lesson was yesterday', () => {
     expect(progressAfterLesson(profile, 140, '2026-11-20')).toEqual({
-      xp: 1000 + 140 + lessonXp,
       xpEarned: 140 + lessonXp,
       lessonBonus: lessonXp,
       streakBonus: 0,

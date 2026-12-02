@@ -1,15 +1,10 @@
 import type { Lesson } from './lesson';
+import { nextOpenedAt } from './lessons';
 import type { Word } from './word';
 
 export const maxWordsPerLesson = 6;
 
-function isOpen(lesson: Lesson): boolean {
-  return lesson.completedAt === null;
-}
-
-export function currentLessonNumber(lessons: Lesson[]): number {
-  const openLesson = lessons.find(isOpen);
-  if (openLesson) return openLesson.number;
+function nextLessonNumber(lessons: Lesson[]): number {
   return (
     lessons.reduce((highest, lesson) => Math.max(highest, lesson.number), 0) + 1
   );
@@ -20,27 +15,24 @@ export function startLesson(
   words: Word[],
   now: Date,
 ): Lesson {
-  const openLesson = lessons.find(isOpen);
-  const takenIds = new Set(openLesson?.wordIds);
-  const waitingIds = [
-    ...new Set(
-      words.map((word) => word.id).filter((wordId) => !takenIds.has(wordId)),
-    ),
-  ];
-  const room = maxWordsPerLesson - (openLesson?.wordIds.length ?? 0);
-  const wordIds = waitingIds.slice(0, Math.max(0, room));
-  if (openLesson) {
-    return { ...openLesson, wordIds: [...openLesson.wordIds, ...wordIds] };
-  }
-
-  const number = currentLessonNumber(lessons);
+  const number = nextLessonNumber(lessons);
+  const timestamp = now.toISOString();
   return {
     id: `lesson-${number}`,
     number,
-    wordIds,
+    wordIds: [...new Set(words.map((word) => word.id))].slice(
+      0,
+      maxWordsPerLesson,
+    ),
     taskResults: {},
     xpEarned: 0,
-    startedAt: now.toISOString(),
+    startedAt: timestamp,
+    lastOpenedAt: nextOpenedAt(lessons, now),
     completedAt: null,
   };
+}
+
+export function addWordsToLesson(lesson: Lesson, words: Word[]): Lesson {
+  const wordIds = new Set([...lesson.wordIds, ...words.map((word) => word.id)]);
+  return { ...lesson, wordIds: [...wordIds].slice(0, maxWordsPerLesson) };
 }

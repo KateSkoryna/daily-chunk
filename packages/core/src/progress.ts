@@ -15,7 +15,7 @@ export const streakBonusXp: Readonly<Record<number, number>> = {
 
 export type ProgressAfterLesson = Pick<
   Profile,
-  'xp' | 'currentStreak' | 'longestStreak' | 'lastStudyDate'
+  'currentStreak' | 'longestStreak' | 'lastStudyDate'
 > & { xpEarned: number; lessonBonus: number; streakBonus: number };
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
@@ -44,7 +44,6 @@ export function progressAfterLesson(
   const streakBonus = isNewStudyDay ? (streakBonusXp[currentStreak] ?? 0) : 0;
   const xpEarned = sectionsXp + lessonXp + streakBonus;
   return {
-    xp: profile.xp + xpEarned,
     currentStreak,
     longestStreak: Math.max(profile.longestStreak, currentStreak),
     lastStudyDate: isNewStudyDay ? today : profile.lastStudyDate,
