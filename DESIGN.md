@@ -362,7 +362,7 @@ When adding a component from React Native Reusables (a hand-written one follows 
 
 Disabled applies to every variant the same way: `bg-popover` fill, `text-muted-foreground` label, no shadow. On `secondary` the border also becomes `bg-popover`'s colour (`border-popover`), so a disabled button never keeps its cyan outline.
 
-`size="compact"` (any variant, owner 2026-12-02): `h-touch` and the `display-btn-sm` label, so the button is as tall as a `touch` square button beside it.
+`size="compact"` (`default`, `secondary` and `again`; owner 2026-12-02): `h-touch` and the `display-btn-sm` label, so the button is as tall as a `touch` square button beside it.
 
 Rule: one `default` button per screen.
 
