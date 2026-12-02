@@ -34,6 +34,7 @@ export type { Translations } from './translations';
 export { partsOfSpeech } from './word';
 export type { PartOfSpeech, ReviewStage, Word } from './word';
 export {
+  daysBetween,
   lessonXp,
   progressAfterLesson,
   sectionXp,
@@ -156,8 +157,11 @@ export type {
 export {
   areAllSectionsFinished,
   finishedSections,
+  lessonAccuracy,
+  lessonProgress,
   nextOpenSection,
 } from './sections';
+export type { LessonProgress } from './sections';
 export { gapKinds } from './ai';
 export { areAllGapsPicked, gapFillResult } from './gap-fill';
 export type { GapFillChoices } from './gap-fill';
@@ -165,6 +169,7 @@ export { firstTranslationDifference, translateResult } from './translate';
 export type { TranslationDifference } from './translate';
 export {
   currentLesson,
+  finishedLessons,
   isUnfinished,
   nextOpenedAt,
   totalXp,

@@ -20,7 +20,7 @@ export type ProgressAfterLesson = Pick<
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
-function daysBetween(earlierDate: string, laterDate: string): number {
+export function daysBetween(earlierDate: string, laterDate: string): number {
   return Math.round(
     (Date.parse(laterDate) - Date.parse(earlierDate)) / millisecondsPerDay,
   );
