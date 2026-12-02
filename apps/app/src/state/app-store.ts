@@ -1,9 +1,13 @@
 import {
+  addWordsToLesson,
   areAllSectionsFinished,
   createInitialProfile,
   createWordFromNormalised,
+  currentLesson,
   finishedSections,
   isNewWord,
+  isUnfinished,
+  nextOpenedAt,
   nextOpenSection,
   progressAfterLesson,
   quizLanguage,
@@ -11,6 +15,8 @@ import {
   sectionXp,
   startLesson as buildLesson,
   wordIdFor,
+  wordIdsInUnfinishedLessons,
+  wordsForLesson,
   type AiService,
   type AnswerExercise,
   type CrosswordPuzzle,
@@ -31,6 +37,7 @@ import { createStore } from 'zustand/vanilla';
 export type PluralInput = { typed: string; savedWordId: string };
 
 export type SectionReward = {
+  lessonId: string;
   lessonNumber: number;
   task: LessonTaskType;
   finishedCount: number;
@@ -62,10 +69,12 @@ export type AppState = {
   translationPrompts: Record<string, TranslationPrompt[]>;
   pluralInput: PluralInput | undefined;
   typedWordIds: string[];
+  takenWordIds: string[];
   sectionReward: SectionReward | undefined;
   load: (appLanguage: AppLanguage) => Promise<void>;
   addTypedWords: (typedText: string) => Promise<number>;
-  abandonLesson: () => Promise<void>;
+  pauseLesson: () => Promise<void>;
+  openLesson: (lessonId: string) => Promise<void>;
   startLesson: () => Promise<Lesson>;
   finishSection: (
     task: LessonTaskType,
@@ -97,13 +106,18 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
   const pendingTranslationPrompts = new Map<string, Promise<void>>();
 
   let finishedLesson: FinishedLesson | undefined;
-  let isAbandoning = false;
   let pendingFinish: Promise<unknown> = Promise.resolve();
 
   return createStore<AppState>((set, get) => {
-    const saveSection: AppState['finishSection'] = async (task, result) => {
+    const saveSection = async (
+      lessonId: string | undefined,
+      task: LessonTaskType,
+      result: TaskResult,
+    ) => {
       const { lessons, profile, words } = get();
-      const openLesson = lessons.find((lesson) => lesson.completedAt === null);
+      const openLesson = lessons.find(
+        (lesson) => lesson.id === lessonId && isUnfinished(lesson),
+      );
       if (!openLesson || !profile) throw new Error('There is no open lesson');
       const gainedXp = openLesson.taskResults[task] ? 0 : sectionXp;
       const lesson: Lesson = {
@@ -113,6 +127,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       };
       const storage = await getStorage();
       const reward: SectionReward = {
+        lessonId: lesson.id,
         lessonNumber: lesson.number,
         task,
         finishedCount: finishedSections(lesson).length,
@@ -162,51 +177,22 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       return isRepeat && reward.nextTask ? reward.nextTask : reward;
     };
 
-    const closeOpenLesson = async () => {
-      const openLesson = get().lessons.find(
-        (lesson) => lesson.completedAt === null,
-      );
-      const storage = await getStorage();
-      const { profile } = get();
-      if (openLesson && profile && openLesson.xpEarned > 0) {
-        const rewarded: Profile = {
-          ...profile,
-          xp: profile.xp + openLesson.xpEarned,
-          updatedAt: now().toISOString(),
-        };
-        await storage.profile.save(rewarded);
-        set((state) => ({
-          profile: rewarded,
-          lessons: state.lessons.map((lesson) =>
-            lesson.id === openLesson.id ? { ...lesson, xpEarned: 0 } : lesson,
-          ),
-        }));
-      }
-      if (openLesson) await storage.lessons.remove(openLesson.id);
-      set((state) => ({
-        lessons: state.lessons.filter((lesson) => lesson.id !== openLesson?.id),
-        stories: {},
-        answerExercises: {},
-        crosswords: {},
-        gapSentences: {},
-        translationPrompts: {},
-        sectionReward: undefined,
-      }));
+    const settleFinishedSections = async () => {
+      let settled: Promise<unknown>;
+      do {
+        settled = pendingFinish;
+        await settled.catch(() => undefined);
+      } while (settled !== pendingFinish);
+      if (finishedLesson) get().leaveSectionReward();
     };
 
-    const closeLeftoverLesson = async () => {
-      await pendingFinish.catch(() => undefined);
-      if (finishedLesson) get().leaveSectionReward();
-      const openLesson = get().lessons.find(
-        (lesson) => lesson.completedAt === null,
-      );
-      if (!openLesson) return;
-      const isFromThisSession = openLesson.wordIds.every((wordId) =>
-        get().typedWordIds.includes(wordId),
-      );
-      if (!isFromThisSession || finishedSections(openLesson).length > 0) {
-        await closeOpenLesson();
-      }
+    const growingLesson = () => {
+      const lesson = currentLesson(get().lessons);
+      const isUntouched =
+        lesson !== undefined &&
+        finishedSections(lesson).length === 0 &&
+        lesson.wordIds.every((wordId) => get().typedWordIds.includes(wordId));
+      return isUntouched ? lesson : undefined;
     };
 
     return {
@@ -221,6 +207,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       translationPrompts: {},
       pluralInput: undefined,
       typedWordIds: [],
+      takenWordIds: [],
       sectionReward: undefined,
 
       load: async (appLanguage) => {
@@ -256,11 +243,23 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
           languages,
           typedText,
         });
-        if (normalisedWords.length > 0) await closeLeftoverLesson();
-        const typedWordIds = new Set(
+        if (normalisedWords.length === 0) {
+          set({ takenWordIds: [], pluralInput: undefined });
+          return 0;
+        }
+        await settleFinishedSections();
+        const recognisedIds = new Set(
           normalisedWords.map((normalisedWord) =>
             wordIdFor(languages.targetLanguage, normalisedWord.lemma),
           ),
+        );
+        const growing = growingLesson();
+        const lessonWordIds = wordIdsInUnfinishedLessons(get().lessons);
+        const takenWordIds = wordIdsInUnfinishedLessons(
+          get().lessons.filter((lesson) => lesson.id !== growing?.id),
+        );
+        const typedWordIds = new Set(
+          [...recognisedIds].filter((wordId) => !takenWordIds.has(wordId)),
         );
         const knownIds = new Set(get().words.map((word) => word.id));
         const createdWords = new Map(
@@ -279,6 +278,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         const staleWords = get().words.filter(
           (word) =>
             isNewWord(word) &&
+            !lessonWordIds.has(word.id) &&
             !typedWordIds.has(word.id) &&
             !get().typedWordIds.includes(word.id),
         );
@@ -298,8 +298,16 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
               ...newWords.filter((word) => !savedIds.has(word.id)),
             ],
             typedWordIds: [
-              ...new Set([...state.typedWordIds, ...typedWordIds]),
+              ...new Set([
+                ...state.typedWordIds.filter(
+                  (wordId) => !takenWordIds.has(wordId),
+                ),
+                ...typedWordIds,
+              ]),
             ],
+            takenWordIds: [...recognisedIds].filter((wordId) =>
+              takenWordIds.has(wordId),
+            ),
             pluralInput: pluralWord && {
               typed: pluralWord.typedText,
               savedWordId: wordIdFor(
@@ -314,40 +322,50 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         ).length;
       },
 
-      abandonLesson: async () => {
-        if (isAbandoning) return;
-        isAbandoning = true;
-        try {
-          await pendingFinish.catch(() => undefined);
-          if (finishedLesson) {
-            get().leaveSectionReward();
-            return;
-          }
-          const newWords = get().words.filter(isNewWord);
-          await closeOpenLesson();
-          set((state) => ({
-            words: state.words.filter((word) => !isNewWord(word)),
-            typedWordIds: [],
-            pluralInput: undefined,
-          }));
-          const storage = await getStorage();
-          await Promise.allSettled(
-            newWords.map((word) => storage.words.remove(word.id)),
-          );
-        } finally {
-          isAbandoning = false;
-        }
+      pauseLesson: async () => {
+        await settleFinishedSections();
+        set({
+          sectionReward: undefined,
+          typedWordIds: [],
+          takenWordIds: [],
+          pluralInput: undefined,
+        });
+      },
+
+      openLesson: async (lessonId) => {
+        await get().pauseLesson();
+        const request = pendingFinish
+          .catch(() => undefined)
+          .then(async () => {
+            if (finishedLesson) get().leaveSectionReward();
+            const { lessons } = get();
+            const lesson = lessons.find(({ id }) => id === lessonId);
+            if (!lesson || !isUnfinished(lesson)) {
+              throw new Error('There is no such unfinished lesson');
+            }
+            const opened: Lesson = {
+              ...lesson,
+              lastOpenedAt: nextOpenedAt(lessons, now()),
+            };
+            const storage = await getStorage();
+            await storage.lessons.save(opened);
+            set((state) => ({
+              lessons: state.lessons.map((saved) =>
+                saved.id === lessonId ? opened : saved,
+              ),
+            }));
+          });
+        pendingFinish = request;
+        return request;
       },
 
       startLesson: async () => {
-        const { words, lessons } = get();
-        const { typedWordIds } = get();
-        const lessonWords = words.filter(
-          (word) =>
-            isNewWord(word) &&
-            (typedWordIds.length === 0 || typedWordIds.includes(word.id)),
-        );
-        const lesson = buildLesson(lessons, lessonWords, now());
+        const { words, lessons, typedWordIds } = get();
+        const lessonWords = wordsForLesson(words, lessons, typedWordIds);
+        const growing = growingLesson();
+        const lesson = growing
+          ? addWordsToLesson(growing, lessonWords)
+          : buildLesson(lessons, lessonWords, now());
         if (lesson.wordIds.length === 0) {
           throw new Error('A lesson needs at least one word');
         }
@@ -358,21 +376,24 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
             ...state.lessons.filter((saved) => saved.id !== lesson.id),
             lesson,
           ],
+          typedWordIds: [
+            ...new Set([...state.typedWordIds, ...lesson.wordIds]),
+          ],
         }));
         return lesson;
       },
 
       finishSection: (task, result) => {
-        if (isAbandoning) {
-          return Promise.reject(new Error('The lesson is being left'));
-        }
+        const lessonId = currentLesson(get().lessons)?.id;
         const request = pendingFinish
           .catch(() => undefined)
           .then(() => {
             const shown = get().sectionReward;
-            return shown && (shown.task === task || finishedLesson)
+            return shown &&
+              shown.lessonId === lessonId &&
+              (shown.task === task || finishedLesson)
               ? shown
-              : saveSection(task, result);
+              : saveSection(lessonId, task, result);
           });
         pendingFinish = request;
         return request;
@@ -397,6 +418,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
               finished.words.find((learned) => learned.id === word.id) ?? word,
           ),
           typedWordIds: [],
+          takenWordIds: [],
           pluralInput: undefined,
         }));
       },
