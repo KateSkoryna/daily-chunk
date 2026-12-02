@@ -8,6 +8,7 @@ import { TabBar } from '../../src/components/TabBar/TabBar';
 import { drawerItems } from '../../src/features/navigation/drawer-items';
 import { mainTabs } from '../../src/features/navigation/main-tabs';
 import { MenuContext } from '../../src/features/navigation/menu-context';
+import { appStore } from '../../src/state/use-app-store';
 
 const tabScreenEdges = { top: true, bottom: false };
 
@@ -60,6 +61,19 @@ export default function TabsLayout() {
             }}
           />
         ))}
+        {__DEV__ ? (
+          <Drawer.Item
+            label={t('menu.resetSections')}
+            icon="retry"
+            onPress={() => {
+              setIsMenuOpen(false);
+              void appStore
+                .getState()
+                .resetLessonProgress()
+                .then(() => router.replace('/'));
+            }}
+          />
+        ) : null}
       </Drawer>
     </MenuContext.Provider>
   );

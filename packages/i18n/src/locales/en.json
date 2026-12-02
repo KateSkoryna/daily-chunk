@@ -262,7 +262,8 @@
     "wordBank": "Word bank",
     "boss": "Boss round",
     "settings": "Settings",
-    "help": "Help & feedback"
+    "help": "Help & feedback",
+    "resetSections": "Undo all sections (dev)"
   },
   "leaveSection": {
     "title": "Leave this section?",
