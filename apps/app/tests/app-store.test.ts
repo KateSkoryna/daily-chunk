@@ -713,6 +713,18 @@ describe('app store', () => {
     expect(totalXp(store.getState().lessons)).toBe(0);
   });
 
+  it('undoes the sections only after a section that is still being saved', async () => {
+    const { store, storage } = await twoLessons();
+    const finishing = store.getState().finishSection('crossword', right);
+    const resetting = store.getState().resetLessonProgress();
+    await Promise.all([finishing, resetting]);
+
+    for (const lesson of await storage.lessons.list()) {
+      expect(lesson.taskResults).toEqual({});
+    }
+    expect(totalXp(store.getState().lessons)).toBe(0);
+  });
+
   it('counts only the lesson that is finished', async () => {
     const { store, storage } = await twoLessons();
     await store.getState().openLesson('lesson-1');
