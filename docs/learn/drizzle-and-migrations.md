@@ -10,7 +10,7 @@
 
 - `apps/app/src/storage/schema.ts`: the tables (TypeScript).
 - `apps/app/drizzle/*.sql`: the generated migrations, one per change. Do not edit them by hand.
-- `apps/app/src/storage/sqlite-storage.ts`: opens the database with the async call (this avoids the first-call timeout on web), runs the migrations, and returns a `Storage`.
+- `apps/app/src/storage/sqlite-storage.ts`: opens the database, runs the migrations, and returns a `Storage`. Every call is async (see `storage-on-web.md`).
 - `apps/app/src/storage/profile-row.ts`: turns a `Profile` into a table row and back (tested in `tests/profile-row.test.ts`).
 - `apps/app/app/dev/storage-check.tsx`: a developer page that saves and loads the profile; `e2e/storage.mjs` reloads it in a browser.
 
