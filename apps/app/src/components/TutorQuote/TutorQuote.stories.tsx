@@ -140,3 +140,30 @@ export const AllVariants: Story = {
     expect(heights.size).toBe(1);
   },
 };
+
+export const Compact: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <View className="p-gutter">
+      <WithText>
+        {(t) => (
+          <TutorQuote size="compact" tabLabel={t('tutor.says')}>
+            {t('home.chunkLine')}
+          </TutorQuote>
+        )}
+      </WithText>
+    </View>
+  ),
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const { box } = await inspectQuote(canvasElement, t('tutor.says'), 'start');
+    const style = getComputedStyle(box);
+    const line = await within(canvasElement).findByText(t('home.chunkLine'));
+
+    expect(toRem(style.paddingTop)).toBe(1);
+    expect(toRem(style.paddingLeft)).toBe(0.75);
+    expect(toRem(style.paddingBottom)).toBe(0.5);
+    expect(toRem(getComputedStyle(line).fontSize)).toBe(1.25);
+    expect(toRem(getComputedStyle(line).lineHeight)).toBe(1.375);
+  },
+};

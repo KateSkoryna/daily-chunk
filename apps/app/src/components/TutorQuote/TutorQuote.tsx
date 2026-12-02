@@ -19,8 +19,21 @@ const tabClasses = {
   fail: 'bg-destructive',
 } satisfies Record<TutorQuoteVariant, string>;
 
+type TutorQuoteSize = 'default' | 'compact';
+
+const sizeClasses = {
+  default: { box: 'px-3.5 pb-3.5 pt-6', line: 'leading-[1.625rem]' },
+  compact: { box: 'px-3 pb-2 pt-4', line: 'leading-[1.375rem]' },
+} satisfies Record<TutorQuoteSize, { box: string; line: string }>;
+
+const lineVariants = {
+  default: 'label',
+  compact: 'label-sm',
+} as const satisfies Record<TutorQuoteSize, 'label' | 'label-sm'>;
+
 type TutorQuoteProps = {
   variant?: TutorQuoteVariant;
+  size?: TutorQuoteSize;
   tabLabel: string;
   children: ReactNode;
   className?: string;
@@ -28,6 +41,7 @@ type TutorQuoteProps = {
 
 function TutorQuote({
   variant = 'start',
+  size = 'default',
   tabLabel,
   children,
   className,
@@ -35,7 +49,8 @@ function TutorQuote({
   return (
     <View
       className={cn(
-        'border-2 px-3.5 pb-3.5 pt-6',
+        'border-2',
+        sizeClasses[size].box,
         boxClasses[variant],
         className,
       )}
@@ -57,8 +72,8 @@ function TutorQuote({
         </View>
       </TextClassContext.Provider>
       <Text
-        variant="label"
-        className="normal-case leading-[1.625rem] text-foreground"
+        variant={lineVariants[size]}
+        className={cn('normal-case text-foreground', sizeClasses[size].line)}
       >
         {children}
       </Text>
@@ -67,4 +82,4 @@ function TutorQuote({
 }
 
 export { TutorQuote };
-export type { TutorQuoteProps, TutorQuoteVariant };
+export type { TutorQuoteProps, TutorQuoteSize, TutorQuoteVariant };
