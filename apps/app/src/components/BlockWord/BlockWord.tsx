@@ -20,6 +20,7 @@ const fallGap = 50;
 const squashShare = 0.82;
 const gravity = Easing.bezier(0.5, 0, 1, 1);
 const leaveGap = 6;
+const leaveDistance = 260;
 
 type BlockWordProps = {
   isLanded: boolean;
@@ -65,71 +66,77 @@ const Block = memo(function Block({
   const [hop] = useState(() => new Animated.Value(0));
   const [stretch] = useState(() => new Animated.Value(1));
   const [lastOpacity] = useState(() => new Animated.Value(isLanded ? 1 : 0));
+  const [away] = useState(() => new Animated.Value(0));
+  const fallSize = isLast ? 0 : size;
   const style = useMemo(
     () => ({
-      opacity: isLast
-        ? lastOpacity
-        : offset.interpolate({
-            inputRange: [0, 0.99, 1],
-            outputRange: [1, 1, 0],
-            extrapolate: 'clamp',
-          }),
+      opacity: Animated.multiply(
+        isLast
+          ? lastOpacity
+          : offset.interpolate({
+              inputRange: [0, 0.99, 1],
+              outputRange: [1, 1, 0],
+              extrapolate: 'clamp',
+            }),
+        away.interpolate({
+          inputRange: [0, 0.6, 1],
+          outputRange: [1, 1, 0],
+        }),
+      ),
       transform: [
         {
           translateY: Animated.add(
-            hop,
-            isLast
-              ? offset.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, -hoverDistance],
-                })
-              : offset.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, -(row + 2) * size],
-                }),
+            Animated.add(
+              hop,
+              away.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, -leaveDistance],
+              }),
+            ),
+            offset.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, isLast ? -hoverDistance : -(row + 2) * fallSize],
+            }),
           ),
         },
         { scaleY: stretch },
       ],
     }),
-    [hop, isLast, lastOpacity, offset, row, size, stretch],
+    [away, fallSize, hop, isLast, lastOpacity, offset, row, stretch],
   );
 
   useEffect(() => {
     if (isMotionReduced) {
-      offset.setValue(isLeaving ? 1 : 0);
-      lastOpacity.setValue(isLeaving ? 0 : 1);
+      offset.setValue(0);
+      lastOpacity.setValue(1);
+      away.setValue(isLeaving ? 1 : 0);
       hop.setValue(0);
       stretch.setValue(1);
       return;
     }
-    if (isLast && !isLeaving) return;
-    if (size === 0) return;
+    if (isLeaving) {
+      const leave = Animated.sequence([
+        Animated.delay(order * leaveGap),
+        tween(away, 1, rewardDurations.fall, Easing.in(Easing.quad)),
+      ]);
+      leave.start();
+      return () => leave.stop();
+    }
+    if (isLast || fallSize === 0) return;
     const fall = rewardDurations.fall * squashShare;
-    const move = isLeaving
-      ? Animated.sequence([
-          Animated.delay(order * leaveGap),
-          Animated.parallel([
-            tween(offset, 1, rewardDurations.fall, Easing.in(Easing.quad)),
-            ...(isLast ? [tween(lastOpacity, 0, rewardDurations.fall)] : []),
-          ]),
-        ])
-      : Animated.sequence([
-          Animated.delay(step * fallGap),
-          Animated.parallel([
-            tween(offset, 0, fall, gravity),
-            tween(stretch, 0.8, fall, gravity),
-          ]),
-          tween(
-            stretch,
-            1,
-            rewardDurations.fall - fall,
-            Easing.out(Easing.quad),
-          ),
-        ]);
-    move.start();
-    return () => move.stop();
+    const drop = Animated.sequence([
+      Animated.delay(step * fallGap),
+      Animated.parallel([
+        tween(offset, 0, fall, gravity),
+        tween(stretch, 0.8, fall, gravity),
+      ]),
+      tween(stretch, 1, rewardDurations.fall - fall, Easing.out(Easing.quad)),
+    ]);
+    drop.start();
+    return () => drop.stop();
   }, [
+    away,
+    fallSize,
     hop,
     isLast,
     isLeaving,
@@ -137,7 +144,6 @@ const Block = memo(function Block({
     lastOpacity,
     offset,
     order,
-    size,
     step,
     stretch,
   ]);
@@ -259,7 +265,10 @@ function BlockWord({
                 className="aspect-square flex-1"
                 onLayout={
                   rowIndex === 0 && column === 0
-                    ? (event) => setBlockSize(event.nativeEvent.layout.height)
+                    ? (event) => {
+                        const { height } = event.nativeEvent.layout;
+                        setBlockSize((measured) => measured || height);
+                      }
                     : undefined
                 }
               >

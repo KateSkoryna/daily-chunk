@@ -699,7 +699,7 @@ After section 7, by itself (a tap on the word skips the wait):
 
 The phone keyboard: the screen moves up with the keyboard as it slides in and out, following it frame by frame, never in one jump after it (`Screen`, owner 2026-11-27). This follows the system keyboard, so reduced motion does not change it.
 
-Reduced motion (`useReducedMotion` / `prefers-reduced-motion`): no flip (swap faces instantly), no count-up (show the final value), press translate stays (it isn't animated). Section complete shows the finished word, level and XP at once, without waves, sway or stream; after section 7 the lesson end replaces it after 2000ms.
+Reduced motion (`useReducedMotion` / `prefers-reduced-motion`): no flip (swap faces instantly), no count-up (show the final value), press translate stays (it isn't animated). Section complete shows the finished word, level and XP at once, without waves or sway; after section 7 the lesson end replaces it after 2000ms.
 
 ---
 
