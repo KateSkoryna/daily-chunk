@@ -71,6 +71,7 @@ export type AppState = {
   addTypedWords: (typedText: string) => Promise<number>;
   pauseLesson: () => Promise<void>;
   openLesson: (lessonId: string) => Promise<void>;
+  resetLessonProgress: () => Promise<void>;
   startLesson: () => Promise<Lesson>;
   finishSection: (
     task: LessonTaskType,
@@ -326,6 +327,19 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
           takenWordIds: [],
           pluralInput: undefined,
         });
+      },
+
+      resetLessonProgress: async () => {
+        await get().pauseLesson();
+        const storage = await getStorage();
+        const lessons = get().lessons.map((lesson) => ({
+          ...lesson,
+          taskResults: {},
+          xpEarned: 0,
+          completedAt: null,
+        }));
+        for (const lesson of lessons) await storage.lessons.save(lesson);
+        set({ lessons });
       },
 
       openLesson: async (lessonId) => {

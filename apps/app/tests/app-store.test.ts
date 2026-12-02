@@ -691,6 +691,28 @@ describe('app store', () => {
     expect(later.store.getState().lessons[1]?.taskResults).toEqual({});
   });
 
+  it('undoes every section of every lesson but keeps the lessons and words', async () => {
+    const { store, storage } = await twoLessons();
+    const words = store.getState().words;
+
+    await store.getState().resetLessonProgress();
+
+    const saved = await storage.lessons.list();
+    expect(saved.map((lesson) => lesson.wordIds)).toEqual(
+      store.getState().lessons.map((lesson) => lesson.wordIds),
+    );
+    expect(saved).toHaveLength(2);
+    for (const lesson of [...saved, ...store.getState().lessons]) {
+      expect(lesson).toMatchObject({
+        taskResults: {},
+        xpEarned: 0,
+        completedAt: null,
+      });
+    }
+    expect(await storage.words.list()).toEqual(words);
+    expect(totalXp(store.getState().lessons)).toBe(0);
+  });
+
   it('counts only the lesson that is finished', async () => {
     const { store, storage } = await twoLessons();
     await store.getState().openLesson('lesson-1');
