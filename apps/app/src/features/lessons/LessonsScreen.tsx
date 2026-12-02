@@ -56,6 +56,8 @@ function LessonsScreen({
   const unfinished = unfinishedLessons(lessons);
   const finished = finishedLessons(lessons);
   const total = lessonTaskTypes.length;
+  const lastUnfinishedOnScreen =
+    finished.length === 0 ? unfinished.at(-1)?.id : undefined;
 
   function toggleLesson(lessonId: string) {
     setIsWordListOpen(false);
@@ -146,7 +148,12 @@ function LessonsScreen({
         }
       >
         {stats(lesson)}
-        <LessonWords {...wordList(lesson, 'below')}>
+        <LessonWords
+          {...wordList(
+            lesson,
+            lesson.id === lastUnfinishedOnScreen ? 'above' : 'below',
+          )}
+        >
           <View className="flex-1">
             <Button size="compact" onPress={() => onContinueLesson(lesson.id)}>
               <Text>
@@ -178,7 +185,7 @@ function LessonsScreen({
               {t('lessons.finishedLine', {
                 when: whenFinished(lesson),
                 words: t('lessons.wordCount', {
-                  count: lesson.wordIds.length,
+                  count: lessonWords(lesson).length,
                 }),
               })}
             </Text>

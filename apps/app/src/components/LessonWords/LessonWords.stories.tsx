@@ -82,6 +82,7 @@ const meta = {
   },
   render: (args) => (
     <LessonWordsDemo
+      key={String(args.isOpen)}
       isOpen={args.isOpen}
       onToggle={args.onToggle}
       placement={args.placement}

@@ -34,7 +34,7 @@ function LessonCard({
         onPress={onToggle}
         className="min-h-touch flex-row items-center gap-3 px-3 py-4"
       >
-        <Text variant="display-btn" className="w-8 text-center text-ring">
+        <Text variant="display-btn" className="min-w-8 text-center text-ring">
           {number}
         </Text>
         <View className="min-w-0 flex-1">{head}</View>

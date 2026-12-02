@@ -75,7 +75,11 @@ const meta = {
     head: { control: false, description: 'The head slot.' },
   },
   render: (args) => (
-    <LessonCardDemo isOpen={args.isOpen} onToggle={args.onToggle} />
+    <LessonCardDemo
+      key={String(args.isOpen)}
+      isOpen={args.isOpen}
+      onToggle={args.onToggle}
+    />
   ),
 } satisfies Meta<typeof LessonCard>;
 

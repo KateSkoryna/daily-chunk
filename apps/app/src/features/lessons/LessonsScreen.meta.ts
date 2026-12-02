@@ -4,7 +4,7 @@ export const lessonsScreenMeta = {
   name: 'LessonsScreen',
   category: 'organism',
   description:
-    'The Lessons tab: the stats, the title and every lesson as a LessonCard, unfinished lessons first (the last opened on top), then finished ones (the newest on top), each group under its section label. One card is open at a time; an open unfinished lesson ends with Continue lesson, the one primary button. The words of the open lesson open from the book button. With no lessons a short line says how to start one. The tab bar belongs to the navigation layout.',
+    'The Lessons tab: the stats, the title and every lesson as a LessonCard, unfinished lessons first (the last opened on top), then finished ones (the newest on top), each group under its section label. One card is open at a time; an open unfinished lesson ends with Continue lesson, the one primary button. The words of the open lesson open from the book button, below it, or above it for a finished lesson and for the last lesson on the screen. Leaving the tab and coming back closes every card. With no lessons a short line says how to start one. The tab bar belongs to the navigation layout.',
   spec: 'DESIGN.md §9.3, design/screens LessonsClosed, LessonsUnfinishedOpen, LessonsUnfinishedWords, LessonsFinishedOpen, LessonsFinishedWords',
   props: {
     xp: 'Total XP of the finished lessons',

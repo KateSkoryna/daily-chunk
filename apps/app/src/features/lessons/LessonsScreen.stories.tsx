@@ -10,6 +10,7 @@ import {
   demoLessons,
   finishedDemoLesson,
   lessonsTabNow,
+  unfinishedDemoLesson,
 } from '../../mocks/lessons-tab';
 import { demoProfile } from '../../mocks/profile';
 import { demoWords } from '../../mocks/words';
@@ -224,6 +225,30 @@ export const FinishedLessonOpen: Story = {
       book.getBoundingClientRect().top,
     );
     expect(toRem(getComputedStyle(group).borderTopWidth)).toBe(0.125);
+  },
+};
+
+export const LastLessonWords: Story = {
+  args: { lessons: [unfinishedDemoLesson], xp: 0 },
+  parameters: { controls: { disable: true } },
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+    await userEvent.click(await lessonHead(canvasElement, t, 1));
+    const book = canvas.getByRole('button', {
+      name: t('lessons.wordsButton', { number: 1 }),
+    });
+
+    await userEvent.click(book);
+    const group = canvas.getByRole('group', {
+      name: t('lessons.wordsTitle', {
+        number: 1,
+        words: t('lessons.wordCount', { count: 4 }),
+      }),
+    });
+    expect(group.getBoundingClientRect().bottom).toBeLessThan(
+      book.getBoundingClientRect().top,
+    );
   },
 };
 
