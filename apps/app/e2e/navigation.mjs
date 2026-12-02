@@ -26,7 +26,8 @@ const drawerItems = [
 
 const server = await serveDist(distFolder);
 const browser = await chromium.launch();
-const page = await browser.newPage({ locale: 'en-US' });
+let page = await browser.newPage({ locale: 'en-US' });
+let dialog = page.getByRole('alertdialog');
 const pathname = () => new URL(page.url()).pathname;
 const openApp = async (path) => {
   await page.goto(server.url + path);
@@ -35,6 +36,13 @@ const openApp = async (path) => {
     .or(page.getByRole('button', { name: /Back|Quit/ }))
     .first()
     .waitFor();
+};
+
+const startInNewBrowser = async () => {
+  await page.close();
+  page = await browser.newPage({ locale: 'en-US' });
+  dialog = page.getByRole('alertdialog');
+  await startDemoLesson(page, server.url);
 };
 
 try {
@@ -81,7 +89,6 @@ try {
   await startDemoLesson(page, server.url);
   await openApp('/lesson/translate');
   await page.getByRole('button', { name: 'Quit' }).click();
-  const dialog = page.getByRole('alertdialog');
   await dialog.getByText('Leave the lesson?').waitFor();
   await dialog.getByRole('button', { name: 'Keep going' }).click();
   await dialog.waitFor({ state: 'hidden' });
@@ -91,7 +98,7 @@ try {
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
 
-  await startDemoLesson(page, server.url);
+  await startInNewBrowser();
   await openApp('/');
   await page.evaluate(() => {
     window.history.pushState({}, '', '/lesson/translate');
@@ -107,7 +114,7 @@ try {
   await page.waitForURL('**/lesson/overview');
   assert.equal(await page.getByRole('alertdialog').count(), 0);
 
-  await startDemoLesson(page, server.url);
+  await startInNewBrowser();
   await finishFlashcardsUpToDone(page);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.waitForURL('**/lesson/overview');
@@ -139,19 +146,32 @@ try {
     .click();
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
-  await page.getByText('20', { exact: true }).first().waitFor();
+  await page.getByText('0', { exact: true }).first().waitFor();
 
-  await startDemoLesson(page, server.url);
+  await startInNewBrowser();
   await finishFlashcardsUpToDone(page);
   await page.getByRole('button', { name: 'Quit' }).click();
-  await dialog.getByText('You keep your XP.', { exact: false }).waitFor();
+  await dialog.getByText('Your lesson is saved.', { exact: false }).waitFor();
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
-  await page.getByText('40', { exact: true }).first().waitFor();
-  await page.goto(server.url);
-  await page.getByText('40', { exact: true }).first().waitFor();
+  await page.getByText('0', { exact: true }).first().waitFor();
+  await page.goto(`${server.url}/lesson/overview`);
+  await page.getByText('+20 XP').first().waitFor();
 
-  await startDemoLesson(page, server.url);
+  await page.goto(server.url);
+  for (const [index, word] of ['verspätet', 'Haus', 'Baum'].entries()) {
+    await page.getByRole('textbox', { name: `Word ${index + 1}` }).fill(word);
+  }
+  await page.getByRole('button', { name: 'Check my words' }).click();
+  await page.waitForURL('**/confirm');
+  await page.getByRole('button', { name: 'Start lesson' }).click();
+  await page.waitForURL('**/lesson/overview');
+  assert.equal(await page.getByText('+20 XP').count(), 0);
+  await page.goto(`${server.url}/dev/storage-check`);
+  await page.getByText('lesson: lesson-1 flashcards 3/3').waitFor();
+  await page.getByText('lesson: lesson-2', { exact: true }).waitFor();
+
+  await startInNewBrowser();
   await page.getByRole('button', { name: 'Next card' }).click();
   await page.getByText('Card 2 of 3').waitFor();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -190,7 +210,7 @@ try {
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.getByRole('textbox', { name: 'Word 1' }).waitFor();
 
-  await startDemoLesson(page, server.url);
+  await startInNewBrowser();
   await page.getByRole('button', { name: 'Quit' }).click();
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
@@ -198,6 +218,9 @@ try {
   await page.waitForTimeout(1500);
   assert.notEqual((await page.locator('body').innerText()).trim(), '');
 
+  await page.close();
+  page = await browser.newPage({ locale: 'en-US' });
+  dialog = page.getByRole('alertdialog');
   await page.goto(`${server.url}/lesson/flashcards`);
   await page.waitForURL((url) => url.pathname === '/');
   assert.equal(await dialog.count(), 0);
