@@ -1041,6 +1041,15 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Evidence: in the browser Continue lesson › → list of sections ≈ 50 ms; app unit tests 205 passed; lint, typecheck, check-meta exit 0; navigation and home e2e passed. Owner checked on the A54: fine.
 - Review (2026-12-02): nothing blocking. Fixed: on the fast path a second tap is no longer ignored while the save runs, and a failed save no longer shows the open-failed notice on Home later (the lesson did open). Not done: a unit test of the hook (the browser tests cover both paths).
 
+### Section complete motion: the rising water and the DONE fall (branch `fix/done-screen-motion`, owner request 2026-12-02)
+
+- Owner: "done changes its size when the square falls, the XP makes it jump"; measured in the browser: the word never changed size, what moved was a ±4px shake, uneven block hops and the scale pop of the XP. Removed the shake and the XP pop; all blocks hop together by 0.1875rem (`landingHop`); the XP keeps a constant height.
+- Owner: "fill the star like a glass of water": the level rises by one section, overshoots and settles (`star-motion.ts`, tests, `SheriffStar` meta and stories). A stream falling from the top of the star was tried and removed on the owner's word ("remove this water at all, just fill it from bottom", 2026-12-02).
+- Owner (2026-12-02, picked option D of four in a browser prototype, also put on the SectionDone and LessonEnd boards of the design canvas): the DONE blocks fall one by one; the four letters build at the same time, each from its bottom row up, one block every 50ms, dropping from just above the word with gravity and a small squash (`block-letters.ts` `blockFallStep`, 3 tests; `BlockWord`).
+- On the A54 the blocks did not fall but showed up in place: the fall distance came from an animated size set in `onLayout`. Now `BlockWord` measures one cell and the fall starts only after that, with plain numbers.
+- Owner (2026-12-02, option D of a browser prototype): the waiting last block jumps about one and a half times faster (about 450ms a jump).
+- `DESIGN.md` §11.1 updated.
+
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 
 - "Again does not work": on the web and in a touch-emulated browser Again does move the card to the end of the queue, but the counter ("Card 1 of 3") does not change, so it looks like nothing happened, most of all when the same card comes back. Now a counter of the Again presses appears next to it (`flashcards.againCount`: "Again: 2" / «Ещё раз: 2»; **the Russian is mine**), `againCount` in the flashcard session (`core`, test) and a prop on `FlashcardsScreen` (meta, story `CardSentBack`, e2e checks "Again: 1"). If the button itself does nothing on the phone, this is not the cause and I need what you see.
