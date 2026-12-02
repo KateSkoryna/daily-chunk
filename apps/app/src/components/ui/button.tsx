@@ -27,16 +27,23 @@ const labelClasses = {
   again: 'font-display text-display-btn uppercase text-highlight',
 } satisfies Record<ButtonVariant, string>;
 
+type ButtonSize = 'default' | 'compact';
+
+const compactButtonClasses = 'h-touch';
+const compactLabelClasses = 'text-display-btn-sm';
+
 const disabledButtonClasses = 'bg-popover border-popover';
 const disabledLabelClasses = 'text-muted-foreground';
 
 type ButtonProps = Omit<PressableFocusProps, 'accessibilityRole'> & {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   disabled?: boolean;
 };
 
 function Button({
   variant = 'default',
+  size = 'default',
   disabled = false,
   className,
   onPressIn,
@@ -56,6 +63,7 @@ function Button({
       className={cn(
         'flex-row items-center justify-center gap-2',
         buttonClasses[variant],
+        size === 'compact' && compactButtonClasses,
         disabled && disabledButtonClasses,
         className,
       )}
@@ -75,7 +83,11 @@ function Button({
 
   return (
     <TextClassContext.Provider
-      value={cn(labelClasses[variant], disabled && disabledLabelClasses)}
+      value={cn(
+        labelClasses[variant],
+        size === 'compact' && compactLabelClasses,
+        disabled && disabledLabelClasses,
+      )}
     >
       {isPrimary ? (
         <HardShadow
@@ -97,4 +109,4 @@ function Button({
 }
 
 export { Button };
-export type { ButtonProps, ButtonVariant };
+export type { ButtonProps, ButtonSize, ButtonVariant };
