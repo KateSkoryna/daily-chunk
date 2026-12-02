@@ -51,6 +51,8 @@ export const iconShapes = {
   lamp: {
     paths: ['M9 16 V14 a6 6 0 1 1 6 0 V16 Z', 'M9 19 H15 M10 22 H14'],
   },
+  chevronDown: { paths: ['M6 9 L12 15 L18 9'] },
+  chevronUp: { paths: ['M6 15 L12 9 L18 15'] },
   help: {
     paths: [
       'M12 21 a9 9 0 1 0 0 -18 a9 9 0 0 0 0 18',

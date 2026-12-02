@@ -34,6 +34,8 @@ import {
 import type { AppLanguage } from '@daily-chunk/i18n';
 import { createStore } from 'zustand/vanilla';
 
+import { localDate } from '../lib/local-date';
+
 export type PluralInput = { typed: string; savedWordId: string };
 
 export type SectionReward = {
@@ -50,12 +52,6 @@ export type SectionReward = {
 };
 
 type FinishedLesson = { lesson: Lesson; profile: Profile; words: Word[] };
-
-function localDate(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 export type AppState = {
   status: 'idle' | 'loading' | 'ready' | 'error';

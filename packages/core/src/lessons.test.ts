@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Lesson } from './lesson';
 import {
   currentLesson,
+  finishedLessons,
   nextOpenedAt,
   totalXp,
   unfinishedLessons,
@@ -96,5 +97,18 @@ describe('nextOpenedAt', () => {
         lesson(2, { lastOpenedAt: nextOpenedAt([later], now) }),
       ])?.id,
     ).toBe('lesson-2');
+  });
+});
+
+describe('finishedLessons', () => {
+  it('lists only finished lessons, the newest first', () => {
+    const lessons = [
+      lesson(1, { completedAt: '2026-11-02T10:00:00.000Z' }),
+      lesson(2),
+      lesson(3, { completedAt: '2026-11-05T10:00:00.000Z' }),
+    ];
+    expect(finishedLessons(lessons).map(({ number }) => number)).toEqual([
+      3, 1,
+    ]);
   });
 });

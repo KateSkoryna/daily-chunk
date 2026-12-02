@@ -14,7 +14,8 @@ export const lessonOverviewScreenMeta = {
     nativeLanguage: 'Used in the name of the last task, for example RU → DE',
     targetLanguage: 'Used in the name of the last task, for example RU → DE',
     onOpenTask: 'Called with the task whose row was tapped',
-    onStart: 'Called by the primary button',
+    onStart:
+      'Called by the primary button: Start while no task is done, Continue lesson after that',
     onClose: 'Called by the quit button',
   },
   states: ['nothing done', 'some tasks done'],

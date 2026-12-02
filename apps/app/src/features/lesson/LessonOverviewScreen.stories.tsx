@@ -87,6 +87,12 @@ export const SomeDone: Story = {
       canvas.getAllByText(t('lesson.xpEarned', { count: 20 })),
     ).toHaveLength(2);
     expect(canvas.getByText(t('lesson.taskDescriptions.read'))).toBeTruthy();
+    expect(
+      canvas.getByRole('button', { name: t('lessons.continueLesson') }),
+    ).toBeTruthy();
+    expect(
+      canvas.queryByRole('button', { name: t('lesson.overviewStart') }),
+    ).toBeNull();
 
     const doneRow = (
       await canvas.findAllByText(t('lesson.taskDone'))

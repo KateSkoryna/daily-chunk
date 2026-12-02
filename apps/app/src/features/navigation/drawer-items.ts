@@ -9,12 +9,6 @@ export const drawerItems = [
     labelKey: 'menu.account',
     href: '/account',
   },
-  {
-    key: 'lessons',
-    icon: 'lessons',
-    labelKey: 'menu.lessons',
-    href: '/lessons',
-  },
   { key: 'review', icon: 'retry', labelKey: 'menu.review', href: '/review' },
   {
     key: 'word-bank',

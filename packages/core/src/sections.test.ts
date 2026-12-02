@@ -4,6 +4,8 @@ import { lessonTaskTypes } from './lesson';
 import {
   areAllSectionsFinished,
   finishedSections,
+  lessonAccuracy,
+  lessonProgress,
   nextOpenSection,
 } from './sections';
 
@@ -35,5 +37,29 @@ describe('sections', () => {
       ),
     ).toBe('listen');
     expect(nextOpenSection({ taskResults: all }, 'translate')).toBeUndefined();
+  });
+});
+
+describe('lesson progress', () => {
+  it('counts the finished sections and rounds the percent', () => {
+    expect(
+      lessonProgress({
+        taskResults: { flashcards: result, crossword: result, listen: result },
+      }),
+    ).toEqual({ done: 3, total: 7, percent: 43 });
+    expect(lessonProgress({ taskResults: {} }).percent).toBe(0);
+    expect(lessonProgress({ taskResults: all }).percent).toBe(100);
+  });
+
+  it('gives the accuracy over every answer, none without answers', () => {
+    expect(
+      lessonAccuracy({
+        taskResults: {
+          flashcards: { correct: 3, total: 3 },
+          answer: { correct: 1, total: 4 },
+        },
+      }),
+    ).toBe(57);
+    expect(lessonAccuracy({ taskResults: {} })).toBeUndefined();
   });
 });

@@ -1,4 +1,5 @@
 import { useTranslation } from '@daily-chunk/i18n';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
@@ -25,6 +26,7 @@ type HomeScreenProps = {
   minimumWords: number;
   maxWords: number;
   notice?: string;
+  lessonResume?: ReactNode;
   onWordsChange: (words: WordField[]) => void;
   onWordsLeftOut: (count: number) => void;
   onOpenMenu: () => void;
@@ -42,6 +44,7 @@ function HomeScreen({
   minimumWords,
   maxWords,
   notice,
+  lessonResume,
   onWordsChange,
   onWordsLeftOut,
   onOpenMenu,
@@ -79,6 +82,7 @@ function HomeScreen({
       <TutorQuote size="compact" tabLabel={t('tutor.says')}>
         {t('home.chunkLine')}
       </TutorQuote>
+      {lessonResume}
       <PressableFocus accessibilityRole="button" onPress={onOpenBossRound}>
         <LessonStepper
           variant="progress"

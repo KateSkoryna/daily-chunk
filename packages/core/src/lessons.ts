@@ -32,6 +32,16 @@ export function nextOpenedAt(lessons: Lesson[], now: Date): string {
   return new Date(newest + 1).toISOString();
 }
 
+export function finishedLessons(lessons: Lesson[]): Lesson[] {
+  return lessons
+    .filter((lesson) => !isUnfinished(lesson))
+    .sort(
+      (first, second) =>
+        (second.completedAt ?? '').localeCompare(first.completedAt ?? '') ||
+        second.number - first.number,
+    );
+}
+
 export function totalXp(lessons: Lesson[]): number {
   return lessons
     .filter((lesson) => !isUnfinished(lesson))

@@ -4,7 +4,7 @@ export const homeScreenMeta = {
   name: 'HomeScreen',
   category: 'organism',
   description:
-    'The first tab: add the words you met today. Shows the stats, Chunk’s line (compact), the progress to the Boss round, a list of word fields (typed, pasted or by voice) and the button that checks them. The tab bar belongs to the navigation layout, not to the screen.',
+    'The first tab: add the words you met today. Shows the stats, Chunk’s line (compact), the unfinished lesson when there is one, the progress to the Boss round, a list of word fields (typed, pasted or by voice) and the button that checks them. The tab bar belongs to the navigation layout, not to the screen.',
   spec: 'design/screens/Main.dc.html (S1), plan.md §4',
   props: {
     xp: 'Total XP',
@@ -18,6 +18,8 @@ export const homeScreenMeta = {
       'How many words a lesson needs; below it the button is disabled',
     notice:
       'Optional message shown in a Notice under the field, for example that dictation is not available yet or that no words were recognised',
+    lessonResume:
+      'Optional slot under Chunk’s line: the LessonResume of the last opened unfinished lesson',
     onWordsChange: 'Called with the new list of field texts',
     onWordsLeftOut: 'Called with how many words did not fit under the limit',
     onOpenMenu: 'Called by the menu action (icon and the word Menu)',
@@ -25,7 +27,7 @@ export const homeScreenMeta = {
     onOpenBossRound: 'Called by the Boss round progress',
     onCheckWords: 'Called by the primary button',
   },
-  states: ['default', 'too few words', 'notice'],
+  states: ['default', 'too few words', 'notice', 'unfinished lesson'],
   relationships: {
     composedOf: [
       'Screen',
@@ -34,6 +36,7 @@ export const homeScreenMeta = {
       'HeaderStats',
       'GlitchTitle',
       'TutorQuote',
+      'LessonResume',
       'LessonStepper',
       'SectionLabel',
       'WordFields',
