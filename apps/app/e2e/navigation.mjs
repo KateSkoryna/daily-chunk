@@ -16,7 +16,6 @@ const tabs = [
 ];
 const drawerItems = [
   { name: 'My account', path: '/account' },
-  { name: 'My lessons', path: '/lessons' },
   { name: 'Review', path: '/review' },
   { name: 'Word bank', path: '/word-bank' },
   { name: 'Boss round', path: '/boss' },
@@ -170,6 +169,24 @@ try {
   await page.goto(`${server.url}/dev/storage-check`);
   await page.getByText('lesson: lesson-1 flashcards 3/3').waitFor();
   await page.getByText('lesson: lesson-2', { exact: true }).waitFor();
+
+  await page.goto(server.url);
+  await page.getByText('Lesson 2 · 0/7').waitFor();
+  await page.getByRole('button', { name: 'Start lesson ›' }).waitFor();
+  await page.getByRole('link', { name: '+1 unfinished ›' }).click();
+  await page.waitForURL('**/lessons');
+  await page.getByText('Not finished').waitFor();
+  await page
+    .getByRole('button', { expanded: false })
+    .filter({ hasText: 'Lesson 1' })
+    .click();
+  await page.getByText('Accuracy').waitFor();
+  await page.getByRole('button', { name: 'Words of lesson 1' }).click();
+  await page.getByText('Lesson 1 · 3 words').waitFor();
+  await page.getByRole('button', { name: 'Continue lesson' }).click();
+  await page.waitForURL('**/lesson/overview');
+  await page.getByText('+20 XP').first().waitFor();
+  await page.getByRole('button', { name: 'Continue lesson' }).waitFor();
 
   await startInNewBrowser();
   await page.getByRole('button', { name: 'Next card' }).click();
