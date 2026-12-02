@@ -1,11 +1,11 @@
 import type { Storage } from '@daily-chunk/core';
 import { asc, eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/expo-sqlite';
-import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import migrations from '../../drizzle/migrations';
+import { createAsyncDatabase } from './async-database';
 import { toProfile, toProfileRow } from './profile-row';
+import { runMigrations } from './run-migrations';
 import { toLesson, toLessonRow } from './lesson-row';
 import { lessonTable, profileTable, wordTable } from './schema';
 import { toWord, toWordRow } from './word-row';
@@ -14,8 +14,8 @@ export async function createSqliteStorage(
   databaseName = 'daily-chunk.db',
 ): Promise<Storage> {
   const sqlite = await openDatabaseAsync(databaseName);
-  const database = drizzle(sqlite);
-  await migrate(database, migrations);
+  await runMigrations(sqlite, migrations);
+  const database = createAsyncDatabase(sqlite);
 
   return {
     profile: {
