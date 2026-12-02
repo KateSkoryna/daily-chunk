@@ -231,6 +231,48 @@
       "title": "S6 Task 3 · Listen & shadow, step 2 repeat, scored",
       "x": 3760,
       "y": 0
+    },
+    "HomeUnfinishedLesson.dc.html": {
+      "h": 920,
+      "w": 390,
+      "title": "Home · unfinished lesson row",
+      "x": 0,
+      "y": 3850
+    },
+    "LessonsClosed.dc.html": {
+      "h": 844,
+      "w": 390,
+      "title": "Tab · Lessons, all closed",
+      "x": 470,
+      "y": 3850
+    },
+    "LessonsUnfinishedOpen.dc.html": {
+      "h": 844,
+      "w": 390,
+      "title": "Tab · Lessons, unfinished lesson opened",
+      "x": 940,
+      "y": 3850
+    },
+    "LessonsUnfinishedWords.dc.html": {
+      "h": 844,
+      "w": 390,
+      "title": "Tab · Lessons, unfinished lesson words",
+      "x": 1410,
+      "y": 3850
+    },
+    "LessonsFinishedOpen.dc.html": {
+      "h": 844,
+      "w": 390,
+      "title": "Tab · Lessons, finished lesson opened",
+      "x": 1880,
+      "y": 3850
+    },
+    "LessonsFinishedWords.dc.html": {
+      "h": 844,
+      "w": 390,
+      "title": "Tab · Lessons, finished lesson words",
+      "x": 2350,
+      "y": 3850
     }
   },
   "createdOnFiles": {
@@ -273,6 +315,14 @@
       "w": 240,
       "x": 0,
       "y": 2228
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Unfinished lessons: Home and Lessons tab (approved 2026-12-02)",
+      "w": 240,
+      "x": 0,
+      "y": 3550
     }
   },
   "order": [
@@ -304,7 +354,13 @@
     "Lessons.dc.html",
     "Score.dc.html",
     "Stats.dc.html",
-    "Record.dc.html"
+    "Record.dc.html",
+    "HomeUnfinishedLesson.dc.html",
+    "LessonsClosed.dc.html",
+    "LessonsUnfinishedOpen.dc.html",
+    "LessonsUnfinishedWords.dc.html",
+    "LessonsFinishedOpen.dc.html",
+    "LessonsFinishedWords.dc.html"
   ],
   "pages": [],
   "title": "Daily Chunk Mobile"
