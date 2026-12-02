@@ -1019,6 +1019,15 @@ Branches are one per step (phase 3 is back to the normal rule).
 - `Button` `size="compact"`: the touch height with the small label, for a button next to a square touch button (used by the Lessons tab next).
 - `DESIGN.md` §9.1, §9.2, §9.3 (TutorQuote, WordFields) updated; metas and stories (`TutorQuote` Compact, `Button` Compact, `WordFields` hints).
 
+### Unfinished lessons and XP from lessons (branch `feat/unfinished-lessons`, owner request 2026-12-01)
+
+- Owner decisions: the XP on Home is the sum of finished lessons, never of sections; Quit pauses a lesson (its sections and XP stay in it); new words start another lesson and the old one stays unfinished; the old 140 XP goes away. Replaces "pay and close on leaving" of the section above.
+- Core: `lessons.ts` (`unfinishedLessons`, `currentLesson` = the last opened one, `totalXp`, `wordsForLesson`), `addWordsToLesson`; `Lesson.lastOpenedAt` is new, `Profile.xp` is gone.
+- Store: `pauseLesson` and `openLesson` replace `abandonLesson`; a section is saved into the lesson it was done in; a word of an unfinished lesson is not put into another one (`takenWordIds`, notice on Home and Check words).
+- Migration `0005_lesson_xp_only` drops `profile.xp`: an older build cannot use the database after it, and XP of lessons quit before this build (kept only in `profile.xp`) is gone, as decided.
+- Review (2026-12-02): nothing blocking. Fixed: opening a lesson while the last section of another is saved left that one unfinished and payable twice (store test that fails without the fix); a clock set back no longer picks an older lesson as current (`nextOpenedAt`); a test runs the real migrations on an older database; `wordIdsInUnfinishedLessons`. For the next branch: lesson routes still continue the last opened lesson without `openLesson`; the leave text mentions a section also on the list of sections; the taken-words notice on Home can hide words that are waiting.
+- The way back to a paused lesson (Lessons tab, Home) is the next branch; the two are merged one after the other.
+
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 
 - "Again does not work": on the web and in a touch-emulated browser Again does move the card to the end of the queue, but the counter ("Card 1 of 3") does not change, so it looks like nothing happened, most of all when the same card comes back. Now a counter of the Again presses appears next to it (`flashcards.againCount`: "Again: 2" / «Ещё раз: 2»; **the Russian is mine**), `againCount` in the flashcard session (`core`, test) and a prop on `FlashcardsScreen` (meta, story `CardSentBack`, e2e checks "Again: 1"). If the button itself does nothing on the phone, this is not the cause and I need what you see.
