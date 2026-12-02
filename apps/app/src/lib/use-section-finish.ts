@@ -1,4 +1,8 @@
-import type { LessonTaskType, TaskResult } from '@daily-chunk/core';
+import {
+  currentLesson,
+  type LessonTaskType,
+  type TaskResult,
+} from '@daily-chunk/core';
 import { useRouter } from 'expo-router';
 import { useContext, useEffect, useRef, useState } from 'react';
 
@@ -16,10 +20,7 @@ export function useSectionFinish({
   result: newResult,
 }: SectionFinishInput) {
   const savedResult = useAppStore(
-    (state) =>
-      state.lessons.find((lesson) => lesson.completedAt === null)?.taskResults[
-        task
-      ],
+    (state) => currentLesson(state.lessons)?.taskResults[task],
   );
   const result = newResult ?? savedResult ?? null;
   const router = useRouter();

@@ -51,7 +51,7 @@ const meta = {
     controls: { include: ['xp', 'streak', 'dueForReviewCount'] },
   },
   args: {
-    xp: demoProfile.xp,
+    xp: 1240,
     streak: demoProfile.currentStreak,
     dueForReviewCount: homeDemo.dueForReviewCount,
     bossRound: homeDemo.bossRound,

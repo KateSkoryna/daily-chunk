@@ -1,4 +1,5 @@
 import {
+  currentLesson,
   areAllFlashcardsSeen,
   createFlashcardSession,
   goToFlashcard,
@@ -109,7 +110,7 @@ export default function FlashcardsRoute() {
   const profile = useAppStore((state) => state.profile);
   const words = useAppStore((state) => state.words);
   const lessons = useAppStore((state) => state.lessons);
-  const lesson = lessons.find((candidate) => candidate.completedAt === null);
+  const lesson = currentLesson(lessons);
 
   const hasNoLesson = status === 'ready' && !lesson;
 

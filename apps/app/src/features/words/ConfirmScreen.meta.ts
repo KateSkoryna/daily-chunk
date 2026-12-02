@@ -9,13 +9,15 @@ export const confirmScreenMeta = {
   props: {
     words: 'The normalised words',
     nativeLanguage: 'Which translation to show',
+    takenWords:
+      'Typed words that are already in an unfinished lesson: a notice names them',
     pluralInput:
       'The plural the person typed and the word it was saved as; omitted when nothing was normalised',
     onBack: 'Called by the back button',
     onStartLesson: 'Called by the primary button',
     onAddMore: 'Called by the add more words button',
   },
-  states: ['default', 'single word'],
+  states: ['default', 'single word', 'some words taken'],
   relationships: {
     composedOf: [
       'Screen',

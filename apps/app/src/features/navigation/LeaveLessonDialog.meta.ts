@@ -10,20 +10,19 @@ export const leaveLessonDialogMeta = {
     scope:
       'lesson asks before the lesson is left, section before a half-done section is left',
     isOpen: 'Whether the dialog is shown',
-    hasFailed:
-      'Whether leaving failed: shows a notice, so the person can try again',
     onLeave: 'Called when "Leave" is pressed',
     onClose:
       'Called whenever the dialog closes, also right after "Leave"; it only hides the dialog',
   },
   variants: {
-    lesson: 'Quit: the XP is kept, the lesson is lost',
+    lesson:
+      'Quit: the lesson is paused with its finished sections and XP; the answers of the section are lost',
     section:
       'Back or a step in the header: the answers of the section are lost',
   },
-  states: ['closed', 'open', 'leaving failed'],
+  states: ['closed', 'open'],
   relationships: {
-    composedOf: ['AlertDialog', 'Notice', 'Button', 'Text'],
+    composedOf: ['AlertDialog', 'Button', 'Text'],
     usedIn: ['Lesson layout'],
     alternatives: {
       Drawer: 'A list of places to go, not a question',

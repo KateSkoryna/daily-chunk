@@ -1,12 +1,17 @@
-import { isDueForReview, maxWordsPerLesson } from '@daily-chunk/core';
+import { isDueForReview, maxWordsPerLesson, totalXp } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { useMenu } from '../../src/features/navigation/menu-context';
+import { displayedWord } from '../../src/lib/displayed-word';
 import { createWordFields, filledWords } from '../../src/lib/word-fields';
 import { HomeScreen } from '../../src/features/words/HomeScreen';
-import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
+import {
+  appStore,
+  useAppStore,
+  useStartAppStore,
+} from '../../src/state/use-app-store';
 
 const minimumWords = 3;
 const emptyTexts = Array.from({ length: minimumWords }, () => '');
@@ -19,6 +24,7 @@ export default function HomeTab() {
   const { openMenu } = useMenu();
   const profile = useAppStore((state) => state.profile);
   const words = useAppStore((state) => state.words);
+  const lessons = useAppStore((state) => state.lessons);
   const addTypedWords = useAppStore((state) => state.addTypedWords);
   const [typedWords, setTypedWords] = useState(() =>
     createWordFields(emptyTexts),
@@ -39,7 +45,17 @@ export default function HomeTab() {
         filledWords(typedWords).join('\n'),
       );
       if (newWordCount === 0) {
-        setNotice(t('home.noWordsRecognised'));
+        const { words: savedWords, takenWordIds } = appStore.getState();
+        const takenWords = savedWords.filter((word) =>
+          takenWordIds.includes(word.id),
+        );
+        setNotice(
+          takenWords.length > 0
+            ? t('home.wordsTaken', {
+                words: takenWords.map(displayedWord).join(', '),
+              })
+            : t('home.noWordsRecognised'),
+        );
         return;
       }
       router.replace('/confirm');
@@ -52,7 +68,7 @@ export default function HomeTab() {
 
   return (
     <HomeScreen
-      xp={profile.xp}
+      xp={totalXp(lessons)}
       streak={profile.currentStreak}
       dueForReviewCount={
         words.filter((word) => isDueForReview(word, now)).length

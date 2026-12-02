@@ -13,7 +13,6 @@ import { leaveLessonDialogMeta } from './LeaveLessonDialog.meta';
 function LeaveLessonDialogDemo({
   scope,
   isOpen,
-  hasFailed,
   onLeave,
   onClose,
 }: LeaveLessonDialogProps) {
@@ -23,7 +22,6 @@ function LeaveLessonDialogDemo({
     <LeaveLessonDialog
       scope={scope}
       isOpen={isDialogOpen}
-      hasFailed={hasFailed}
       onLeave={onLeave}
       onClose={() => {
         setIsDialogOpen(false);
@@ -90,17 +88,6 @@ export const Section: Story = {
 
     expect(within(dialog).getByText(t('leaveSection.title'))).toBeTruthy();
     expect(within(dialog).getByText(t('leaveSection.body'))).toBeTruthy();
-  },
-};
-
-export const LeavingFailed: Story = {
-  args: { hasFailed: true },
-  play: async ({ globals }) => {
-    const dialog = await within(document.body).findByRole('alertdialog');
-
-    expect(
-      within(dialog).getByText(textFor(globals)('lesson.somethingFailed')),
-    ).toBeTruthy();
   },
 };
 

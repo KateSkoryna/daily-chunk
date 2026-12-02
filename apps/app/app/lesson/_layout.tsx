@@ -1,3 +1,4 @@
+import { isUnfinished } from '@daily-chunk/core';
 import {
   Stack,
   useNavigation,
@@ -14,7 +15,7 @@ import { useAppStore } from '../../src/state/use-app-store';
 
 export default function LessonLayout() {
   const navigation = useNavigation();
-  const abandonLesson = useAppStore((state) => state.abandonLesson);
+  const pauseLesson = useAppStore((state) => state.pauseLesson);
   const isSectionReward = useAppStore(
     (state) =>
       state.sectionReward !== undefined && !state.sectionReward.lessonEnd,
@@ -26,10 +27,9 @@ export default function LessonLayout() {
   );
 
   const hasOpenLesson = useAppStore((state) =>
-    state.lessons.some((lesson) => lesson.completedAt === null),
+    state.lessons.some(isUnfinished),
   );
   const [isLeaving, setIsLeaving] = useState(false);
-  const [hasLeaveFailed, setHasLeaveFailed] = useState(false);
   const [leaveSection, setLeaveSection] = useState<(() => void) | null>(null);
   const askToLeaveSection = useCallback(
     (leave: () => void) => setLeaveSection(() => leave),
@@ -41,7 +41,6 @@ export default function LessonLayout() {
     ({ data }) => {
       if (isLeaving) return;
       setLeaveSection(null);
-      setHasLeaveFailed(false);
       setAskedAction(data.action);
     },
   );
@@ -49,13 +48,9 @@ export default function LessonLayout() {
   async function leaveLesson() {
     const action = askedAction;
     setIsLeaving(true);
-    setHasLeaveFailed(false);
     try {
-      await abandonLesson();
+      await pauseLesson();
       setLeavingAction(action);
-    } catch {
-      setHasLeaveFailed(true);
-      setAskedAction(action);
     } finally {
       setIsLeaving(false);
     }
@@ -91,7 +86,6 @@ export default function LessonLayout() {
       />
       <LeaveLessonDialog
         isOpen={askedAction !== null}
-        hasFailed={hasLeaveFailed}
         onLeave={leaveLesson}
         onClose={() => setAskedAction(null)}
       />

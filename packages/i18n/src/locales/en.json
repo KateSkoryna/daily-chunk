@@ -6,6 +6,7 @@
     "wordsLabel": "Words you heard or saw today",
     "wordsPlaceholder": "Any form: Bahnhöfe, ging…",
     "noWordsRecognised": "No words recognised. Chunk only knows a few for now: Bahnhof, Fahrkarte, verspätet, Gleis.",
+    "wordsTaken": "Already in an unfinished lesson: {{words}}.",
     "checkFailed": "Chunk tripped over something. Try again.",
     "chunkLine": "Chunk doesn't look up articles. Articles look up to Chunk. Bring me today's words.",
     "bossRound_one": "Boss round in {{count}} lesson",
@@ -270,7 +271,7 @@
   },
   "leaveLesson": {
     "title": "Leave the lesson?",
-    "body": "You keep your XP. The rest of this lesson will be lost.",
+    "body": "Your lesson is saved. Answers in this section will be lost.",
     "stay": "Keep going",
     "leave": "Leave"
   },

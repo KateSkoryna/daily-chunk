@@ -1,4 +1,5 @@
 import {
+  currentLesson,
   translateResult,
   type LanguagePair,
   type Lesson,
@@ -190,7 +191,7 @@ export default function TranslateRoute() {
   const loadTranslationPrompts = useAppStore(
     (state) => state.loadTranslationPrompts,
   );
-  const lesson = lessons.find((candidate) => candidate.completedAt === null);
+  const lesson = currentLesson(lessons);
   const [hasFailed, setHasFailed] = useState(false);
   const hasNoLesson = status === 'ready' && !lesson;
   const lessonId = lesson?.id;
