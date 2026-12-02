@@ -107,7 +107,11 @@ function LessonOverviewScreen({
       </ListGroup>
       <View className="mt-auto">
         <Button onPress={onStart}>
-          <Text>{t('lesson.overviewStart')}</Text>
+          <Text>
+            {completedTasks.length > 0
+              ? t('lessons.continueLesson')
+              : t('lesson.overviewStart')}
+          </Text>
         </Button>
       </View>
     </Screen>

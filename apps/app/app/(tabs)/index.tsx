@@ -1,10 +1,18 @@
-import { isDueForReview, maxWordsPerLesson, totalXp } from '@daily-chunk/core';
+import {
+  isDueForReview,
+  lessonProgress,
+  maxWordsPerLesson,
+  totalXp,
+  unfinishedLessons,
+} from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { LessonResume } from '../../src/components/LessonResume/LessonResume';
 import { useMenu } from '../../src/features/navigation/menu-context';
 import { displayedWord } from '../../src/lib/displayed-word';
+import { useOpenLesson } from '../../src/lib/use-open-lesson';
 import { createWordFields, filledWords } from '../../src/lib/word-fields';
 import { HomeScreen } from '../../src/features/words/HomeScreen';
 import {
@@ -31,10 +39,13 @@ export default function HomeTab() {
   );
   const [notice, setNotice] = useState<string>();
   const [isChecking, setIsChecking] = useState(false);
+  const lessonOpening = useOpenLesson();
 
   if (!profile) return null;
 
   const now = new Date();
+  const [lastOpened, ...otherUnfinished] = unfinishedLessons(lessons);
+  const progress = lastOpened && lessonProgress(lastOpened);
 
   async function checkWords() {
     if (isChecking) return;
@@ -77,7 +88,35 @@ export default function HomeTab() {
       words={typedWords}
       minimumWords={minimumWords}
       maxWords={maxWordsPerLesson}
-      notice={notice}
+      notice={lessonOpening.hasFailed ? t('lessons.openFailed') : notice}
+      lessonResume={
+        lastOpened &&
+        progress && (
+          <LessonResume
+            label={t('lessons.progress', {
+              number: lastOpened.number,
+              done: progress.done,
+              total: progress.total,
+            })}
+            percentLabel={t('lessons.percent', { percent: progress.percent })}
+            doneSections={progress.done}
+            continueLabel={
+              progress.done > 0
+                ? t('lessons.continueLessonLink')
+                : t('lessons.startLessonLink')
+            }
+            onContinue={() => lessonOpening.open(lastOpened.id)}
+            moreLabel={
+              otherUnfinished.length > 0
+                ? t('lessons.moreUnfinished', {
+                    count: otherUnfinished.length,
+                  })
+                : undefined
+            }
+            onOpenLessons={() => router.push('/lessons')}
+          />
+        )
+      }
       onWordsChange={(words) => {
         setNotice(undefined);
         setTypedWords(words);

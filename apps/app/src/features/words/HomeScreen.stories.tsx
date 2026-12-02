@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { LessonResume } from '../../components/LessonResume/LessonResume';
 import { TabBar } from '../../components/TabBar/TabBar';
 import { toRem } from '../../lib/browser-rem';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
@@ -212,5 +213,55 @@ export const NoWordsRecognised: Story = {
     expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
       canvasElement.clientWidth,
     );
+  },
+};
+
+export const UnfinishedLesson: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <WithText>
+      {(t) => (
+        <HomeDemo
+          {...args}
+          lessonResume={
+            <LessonResume
+              label={t('lessons.progress', { number: 1, done: 3, total: 7 })}
+              percentLabel={t('lessons.percent', { percent: 43 })}
+              doneSections={3}
+              continueLabel={t('lessons.continueLessonLink')}
+              onContinue={fn()}
+              moreLabel={t('lessons.moreUnfinished', { count: 2 })}
+              onOpenLessons={fn()}
+            />
+          }
+        />
+      )}
+    </WithText>
+  ),
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+    const quote = await canvas.findByText(t('home.chunkLine'));
+    const finish = canvas.getByRole('button', {
+      name: t('lessons.continueLessonLink'),
+    });
+    const bossRound = canvas.getByText(
+      t('home.bossRound', {
+        count: homeDemo.bossRound.lessonsTotal - homeDemo.bossRound.lessonsDone,
+      }),
+    );
+
+    expect(toRem(getComputedStyle(quote).fontSize)).toBe(1.25);
+    expect(finish.getBoundingClientRect().top).toBeGreaterThan(
+      quote.getBoundingClientRect().bottom,
+    );
+    expect(bossRound.getBoundingClientRect().top).toBeGreaterThan(
+      finish.getBoundingClientRect().bottom,
+    );
+    expect(
+      canvas.getByRole('link', {
+        name: t('lessons.moreUnfinished', { count: 2 }),
+      }),
+    ).toBeTruthy();
   },
 };
