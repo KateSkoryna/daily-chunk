@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 
+import journal from '../drizzle/meta/_journal.json';
 import {
   runMigrations,
   type MigrationDatabase,
@@ -26,6 +28,19 @@ const both = {
       'ALTER TABLE word ADD tip text;--> statement-breakpoint\nCREATE TABLE lesson (id text);',
   } as Record<string, string>,
 };
+
+function appMigrations(count: number) {
+  const entries = journal.entries.slice(0, count);
+  return {
+    journal: { entries },
+    migrations: Object.fromEntries(
+      entries.map(({ idx, tag }) => [
+        `m${String(idx).padStart(4, '0')}`,
+        readFileSync(new URL(`../drizzle/${tag}.sql`, import.meta.url), 'utf8'),
+      ]),
+    ),
+  };
+}
 
 function createDatabase() {
   const sqlite = new DatabaseSync(':memory:');
@@ -123,5 +138,29 @@ describe('runMigrations', () => {
     await expect(
       runMigrations(database, { ...both, migrations: first.migrations }),
     ).rejects.toThrow('Missing migration: 0001_second');
+  });
+
+  it('keeps the profile and an open lesson of an older database when the XP moves to the lessons', async () => {
+    const { sqlite, database, columns } = createDatabase();
+    await runMigrations(database, appMigrations(5));
+    sqlite.exec(`
+      INSERT INTO profile (id, target_language, native_language, app_language, xp, current_streak, longest_streak, created_at, updated_at)
+        VALUES ('profile', 'de', 'ru', 'ru', 140, 1, 1, '2026-11-20', '2026-11-20');
+      INSERT INTO lesson (id, number, word_ids, task_results, xp_earned, started_at, completed_at)
+        VALUES ('lesson-1', 1, '[]', '{}', 20, '2026-11-20', NULL);
+    `);
+
+    await runMigrations(database, appMigrations(6));
+
+    expect(columns('profile')).not.toContain('xp');
+    expect(
+      sqlite.prepare('SELECT id, current_streak FROM profile').get(),
+    ).toMatchObject({
+      id: 'profile',
+      current_streak: 1,
+    });
+    expect(
+      sqlite.prepare('SELECT xp_earned, last_opened_at FROM lesson').get(),
+    ).toMatchObject({ xp_earned: 20, last_opened_at: null });
   });
 });

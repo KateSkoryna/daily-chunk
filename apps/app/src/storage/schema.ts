@@ -21,7 +21,6 @@ export const profileTable = sqliteTable('profile', {
     .notNull(),
   appLanguage: text('app_language').$type<AppLanguage>().notNull(),
   level: text('level').$type<Level>().notNull().default('B2'),
-  xp: integer('xp').notNull(),
   currentStreak: integer('current_streak').notNull(),
   longestStreak: integer('longest_streak').notNull(),
   lastStudyDate: text('last_study_date'),
@@ -63,5 +62,6 @@ export const lessonTable = sqliteTable('lesson', {
     .notNull(),
   xpEarned: integer('xp_earned').notNull(),
   startedAt: text('started_at'),
+  lastOpenedAt: text('last_opened_at'),
   completedAt: text('completed_at'),
 });
