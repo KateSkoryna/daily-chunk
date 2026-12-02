@@ -1,7 +1,8 @@
+import { currentLesson } from '@daily-chunk/core';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
-import { useAppStore } from '../state/use-app-store';
+import { appStore, useAppStore } from '../state/use-app-store';
 
 export function useOpenLesson() {
   const router = useRouter();
@@ -9,18 +10,24 @@ export function useOpenLesson() {
   const [hasFailed, setHasFailed] = useState(false);
   const isOpening = useRef(false);
 
-  async function open(lessonId: string) {
+  function open(lessonId: string) {
     if (isOpening.current) return;
-    isOpening.current = true;
     setHasFailed(false);
-    try {
-      await openLesson(lessonId);
+    const isCurrent =
+      currentLesson(appStore.getState().lessons)?.id === lessonId;
+    const opening = openLesson(lessonId);
+    if (isCurrent) {
       router.push('/lesson/overview');
-    } catch {
-      setHasFailed(true);
-    } finally {
-      isOpening.current = false;
+      opening.catch(() => undefined);
+      return;
     }
+    isOpening.current = true;
+    opening
+      .then(() => router.push('/lesson/overview'))
+      .catch(() => setHasFailed(true))
+      .finally(() => {
+        isOpening.current = false;
+      });
   }
 
   const reset = useCallback(() => setHasFailed(false), []);
