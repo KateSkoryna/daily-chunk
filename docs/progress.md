@@ -1041,6 +1041,10 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Evidence: in the browser Continue lesson › → list of sections ≈ 50 ms; app unit tests 205 passed; lint, typecheck, check-meta exit 0; navigation and home e2e passed. Owner checked on the A54: fine.
 - Review (2026-12-02): nothing blocking. Fixed: on the fast path a second tap is no longer ignored while the save runs, and a failed save no longer shows the open-failed notice on Home later (the lesson did open). Not done: a unit test of the hook (the browser tests cover both paths).
 
+### Undo all sections for testing (branch `feat/dev-reset`, owner request 2026-12-02)
+
+- Owner: to see the section done screen again they had to pass the next section each time. In dev mode only (`__DEV__`), the burger menu has "Undo all sections (dev)": every lesson keeps its words, its sections are undone, XP 0, finished lessons become unfinished; words stay as added (owner: "keep words as added, only sections as undone"). Store action `resetLessonProgress` (1 store test); strings `menu.resetSections` in EN and RU (**the Russian is mine**). A release build has no such item, so no browser test presses it.
+
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 
 - "Again does not work": on the web and in a touch-emulated browser Again does move the card to the end of the queue, but the counter ("Card 1 of 3") does not change, so it looks like nothing happened, most of all when the same card comes back. Now a counter of the Again presses appears next to it (`flashcards.againCount`: "Again: 2" / «Ещё раз: 2»; **the Russian is mine**), `againCount` in the flashcard session (`core`, test) and a prop on `FlashcardsScreen` (meta, story `CardSentBack`, e2e checks "Again: 1"). If the button itself does nothing on the phone, this is not the cause and I need what you see.
