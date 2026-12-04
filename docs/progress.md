@@ -1050,6 +1050,10 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Owner (2026-12-02, option D of a browser prototype): the waiting last block jumps about one and a half times faster (about 450ms a jump).
 - `DESIGN.md` §11.1 updated.
 
+### Undo all sections for testing (branch `feat/dev-reset`, owner request 2026-12-02)
+
+- Owner: to see the section done screen again they had to pass the next section each time. In dev mode only (`__DEV__`), the burger menu has "Undo all sections (dev)": every lesson keeps its words, its sections are undone, XP 0, finished lessons become unfinished; words stay as added (owner: "keep words as added, only sections as undone"). Store action `resetLessonProgress` (1 store test); strings `menu.resetSections` in EN and RU (**the Russian is mine**). A release build has no such item, so no browser test presses it.
+
 ### Flashcards fixes found on the A54 (made on the Listen branch, own commit)
 
 - "Again does not work": on the web and in a touch-emulated browser Again does move the card to the end of the queue, but the counter ("Card 1 of 3") does not change, so it looks like nothing happened, most of all when the same card comes back. Now a counter of the Again presses appears next to it (`flashcards.againCount`: "Again: 2" / «Ещё раз: 2»; **the Russian is mine**), `againCount` in the flashcard session (`core`, test) and a prop on `FlashcardsScreen` (meta, story `CardSentBack`, e2e checks "Again: 1"). If the button itself does nothing on the phone, this is not the cause and I need what you see.
