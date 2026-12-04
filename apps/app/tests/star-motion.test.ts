@@ -27,12 +27,16 @@ describe('star motion', () => {
     const end = starFrame({ ...input, from: 2, filled: 3, elapsed: 5000 });
 
     expect(start.level).toBeCloseTo(levelOf(2, 7));
-    expect(start.dropOpacity).toBe(0);
-    const falling = starFrame({ ...input, from: 2, filled: 3, elapsed: 560 });
-    expect(falling.dropOpacity).toBe(1);
-    expect(falling.drop).toBeGreaterThan(start.drop);
     expect(end.level).toBeCloseTo(levelOf(3, 7));
-    expect(end.dropOpacity).toBe(0);
+  });
+
+  it('waits for the last block, then rises from the old level', () => {
+    const frame = (elapsed: number) =>
+      starFrame({ ...input, from: 2, filled: 3, elapsed });
+
+    expect(frame(300).level).toBeCloseTo(levelOf(2, 7));
+    expect(frame(900).level).toBeLessThan(levelOf(2, 7));
+    expect(frame(900).level).toBeGreaterThan(levelOf(3, 7) - 8);
   });
 
   it('gives only a full star a shadow', () => {

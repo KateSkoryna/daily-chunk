@@ -1,18 +1,26 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 
 import { rewardDurations, slamMilliseconds } from '../../lib/reward-durations';
 import { cn } from '../../lib/utils';
 import { PressableFocus } from '../PressableFocus/PressableFocus';
 import { Text } from '../ui/text';
-import { blockCount, blockOrder, blockRows } from './block-letters';
+import {
+  blockCount,
+  blockFallStep,
+  blockOrder,
+  blockRows,
+} from './block-letters';
 
 const useNativeDriver = Platform.OS !== 'web';
-const fallDistance = 260;
 const hoverDistance = 30;
 const jumpHeight = 18;
-const fallGap = 16;
+const landingHop = 3;
+const fallGap = 50;
+const squashShare = 0.82;
+const gravity = Easing.bezier(0.5, 0, 1, 1);
 const leaveGap = 6;
+const leaveDistance = 260;
 
 type BlockWordProps = {
   isLanded: boolean;
@@ -27,7 +35,7 @@ type BlockWordProps = {
 type BlockProps = Pick<
   BlockWordProps,
   'isLanded' | 'isLeaving' | 'isMotionReduced'
-> & { order: number };
+> & { order: number; row: number; step: number; size: number };
 
 function tween(
   value: Animated.Value,
@@ -45,6 +53,9 @@ function tween(
 
 const Block = memo(function Block({
   order,
+  row,
+  step,
+  size,
   isLanded,
   isLeaving,
   isMotionReduced,
@@ -55,52 +66,77 @@ const Block = memo(function Block({
   const [hop] = useState(() => new Animated.Value(0));
   const [stretch] = useState(() => new Animated.Value(1));
   const [lastOpacity] = useState(() => new Animated.Value(isLanded ? 1 : 0));
-  const [style] = useState(() => ({
-    opacity: isLast
-      ? lastOpacity
-      : offset.interpolate({
+  const [away] = useState(() => new Animated.Value(0));
+  const fallSize = isLast ? 0 : size;
+  const style = useMemo(
+    () => ({
+      opacity: Animated.multiply(
+        isLast
+          ? lastOpacity
+          : offset.interpolate({
+              inputRange: [0, 0.99, 1],
+              outputRange: [1, 1, 0],
+              extrapolate: 'clamp',
+            }),
+        away.interpolate({
           inputRange: [0, 0.6, 1],
           outputRange: [1, 1, 0],
-          extrapolate: 'clamp',
         }),
-    transform: [
-      {
-        translateY: Animated.add(
-          hop,
-          offset.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, isLast ? -hoverDistance : -fallDistance],
-          }),
-        ),
-      },
-      { scaleY: stretch },
-    ],
-  }));
+      ),
+      transform: [
+        {
+          translateY: Animated.add(
+            Animated.add(
+              hop,
+              away.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, -leaveDistance],
+              }),
+            ),
+            offset.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, isLast ? -hoverDistance : -(row + 2) * fallSize],
+            }),
+          ),
+        },
+        { scaleY: stretch },
+      ],
+    }),
+    [away, fallSize, hop, isLast, lastOpacity, offset, row, stretch],
+  );
 
   useEffect(() => {
     if (isMotionReduced) {
-      offset.setValue(isLeaving ? 1 : 0);
-      lastOpacity.setValue(isLeaving ? 0 : 1);
+      offset.setValue(0);
+      lastOpacity.setValue(1);
+      away.setValue(isLeaving ? 1 : 0);
       hop.setValue(0);
       stretch.setValue(1);
       return;
     }
-    if (isLast && !isLeaving) return;
-    const move = Animated.sequence([
-      Animated.delay(isLeaving ? order * leaveGap : order * fallGap),
+    if (isLeaving) {
+      const leave = Animated.sequence([
+        Animated.delay(order * leaveGap),
+        tween(away, 1, rewardDurations.fall, Easing.in(Easing.quad)),
+      ]);
+      leave.start();
+      return () => leave.stop();
+    }
+    if (isLast || fallSize === 0) return;
+    const fall = rewardDurations.fall * squashShare;
+    const drop = Animated.sequence([
+      Animated.delay(step * fallGap),
       Animated.parallel([
-        tween(
-          offset,
-          isLeaving ? 1 : 0,
-          rewardDurations.fall,
-          isLeaving ? Easing.in(Easing.quad) : Easing.out(Easing.back(0.7)),
-        ),
-        ...(isLast ? [tween(lastOpacity, 0, rewardDurations.fall)] : []),
+        tween(offset, 0, fall, gravity),
+        tween(stretch, 0.8, fall, gravity),
       ]),
+      tween(stretch, 1, rewardDurations.fall - fall, Easing.out(Easing.quad)),
     ]);
-    move.start();
-    return () => move.stop();
+    drop.start();
+    return () => drop.stop();
   }, [
+    away,
+    fallSize,
     hop,
     isLast,
     isLeaving,
@@ -108,6 +144,7 @@ const Block = memo(function Block({
     lastOpacity,
     offset,
     order,
+    step,
     stretch,
   ]);
 
@@ -116,18 +153,18 @@ const Block = memo(function Block({
     const appear = tween(lastOpacity, 1, rewardDurations.fast);
     const jumps = Animated.loop(
       Animated.sequence([
-        tween(stretch, 0.8, 120),
+        tween(stretch, 0.8, 75),
         Animated.parallel([
-          tween(stretch, 1.1, 160, Easing.out(Easing.quad)),
-          tween(hop, -jumpHeight, 180, Easing.out(Easing.quad)),
+          tween(stretch, 1.1, 100, Easing.out(Easing.quad)),
+          tween(hop, -jumpHeight, 115, Easing.out(Easing.quad)),
         ]),
         Animated.parallel([
-          tween(stretch, 1, 170),
-          tween(hop, 0, 170, Easing.in(Easing.quad)),
+          tween(stretch, 1, 110),
+          tween(hop, 0, 110, Easing.in(Easing.quad)),
         ]),
-        tween(stretch, 0.9, 70),
-        tween(stretch, 1, 110),
-        Animated.delay(60),
+        tween(stretch, 0.9, 45),
+        tween(stretch, 1, 70),
+        Animated.delay(40),
       ]),
     );
     appear.start();
@@ -160,7 +197,7 @@ const Block = memo(function Block({
         ])
       : Animated.sequence([
           Animated.delay(slamMilliseconds),
-          tween(hop, -3 - ((order * 5) % 8), 160, Easing.out(Easing.quad)),
+          tween(hop, -landingHop, 160, Easing.out(Easing.quad)),
           tween(hop, 0, 220, Easing.in(Easing.quad)),
         ]);
     jump.start();
@@ -204,6 +241,8 @@ function BlockWord({
   hint,
   onPress,
 }: BlockWordProps) {
+  const [blockSize, setBlockSize] = useState(0);
+
   return (
     <PressableFocus
       accessibilityRole="button"
@@ -221,10 +260,24 @@ function BlockWord({
         {blockRows.map((row, rowIndex) => (
           <View key={rowIndex} className="flex-row gap-0.5">
             {row.map((isBlock, column) => (
-              <View key={column} className="aspect-square flex-1">
+              <View
+                key={column}
+                className="aspect-square flex-1"
+                onLayout={
+                  rowIndex === 0 && column === 0
+                    ? (event) => {
+                        const { height } = event.nativeEvent.layout;
+                        setBlockSize((measured) => measured || height);
+                      }
+                    : undefined
+                }
+              >
                 {isBlock ? (
                   <Block
                     order={blockOrder(rowIndex, column)}
+                    row={rowIndex}
+                    step={blockFallStep(rowIndex, column)}
+                    size={blockSize}
                     isLanded={isLanded}
                     isLeaving={isLeaving}
                     isMotionReduced={isMotionReduced}

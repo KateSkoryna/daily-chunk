@@ -1041,6 +1041,15 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Evidence: in the browser Continue lesson › → list of sections ≈ 50 ms; app unit tests 205 passed; lint, typecheck, check-meta exit 0; navigation and home e2e passed. Owner checked on the A54: fine.
 - Review (2026-12-02): nothing blocking. Fixed: on the fast path a second tap is no longer ignored while the save runs, and a failed save no longer shows the open-failed notice on Home later (the lesson did open). Not done: a unit test of the hook (the browser tests cover both paths).
 
+### Section complete motion: the rising water and the DONE fall (branch `fix/done-screen-motion`, owner request 2026-12-02)
+
+- Owner: "done changes its size when the square falls, the XP makes it jump"; measured in the browser: the word never changed size, what moved was a ±4px shake, uneven block hops and the scale pop of the XP. Removed the shake and the XP pop; all blocks hop together by 0.1875rem (`landingHop`); the XP keeps a constant height.
+- Owner: "fill the star like a glass of water": the level rises by one section, overshoots and settles (`star-motion.ts`, tests, `SheriffStar` meta and stories). A stream falling from the top of the star was tried and removed on the owner's word ("remove this water at all, just fill it from bottom", 2026-12-02).
+- Owner (2026-12-02, picked option D of four in a browser prototype, also put on the SectionDone and LessonEnd boards of the design canvas): the DONE blocks fall one by one; the four letters build at the same time, each from its bottom row up, one block every 50ms, dropping from just above the word with gravity and a small squash (`block-letters.ts` `blockFallStep`, 3 tests; `BlockWord`).
+- On the A54 the blocks did not fall but showed up in place: the fall distance came from an animated size set in `onLayout`. Now `BlockWord` measures one cell and the fall starts only after that, with plain numbers.
+- Owner (2026-12-02, option D of a browser prototype): the waiting last block jumps about one and a half times faster (about 450ms a jump).
+- `DESIGN.md` §11.1 updated.
+
 ### Undo all sections for testing (branch `feat/dev-reset`, owner request 2026-12-02)
 
 - Owner: to see the section done screen again they had to pass the next section each time. In dev mode only (`__DEV__`), the burger menu has "Undo all sections (dev)": every lesson keeps its words, its sections are undone, XP 0, finished lessons become unfinished; words stay as added (owner: "keep words as added, only sections as undone"). Store action `resetLessonProgress` (1 store test); strings `menu.resetSections` in EN and RU (**the Russian is mine**). A release build has no such item, so no browser test presses it.
