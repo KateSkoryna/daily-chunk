@@ -51,6 +51,6 @@ export const Full: Story = {
       name: '7 / 7',
     });
 
-    expect(star.querySelectorAll('svg')).toHaveLength(7);
+    expect(star.querySelectorAll('svg')).toHaveLength(6);
   },
 };

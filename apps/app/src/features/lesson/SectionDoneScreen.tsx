@@ -132,26 +132,6 @@ function Reward({
 }) {
   const { t } = useTranslation();
   const shownXp = useCountUp(xp, isMotionReduced, countDelay);
-  const [scale] = useState(() => new Animated.Value(1));
-  const [popStyle] = useState(() => ({ transform: [{ scale }] }));
-  const [startXp] = useState(xp);
-
-  useEffect(() => {
-    if (isMotionReduced || xp === startXp) return;
-    const pop = Animated.sequence([
-      Animated.timing(scale, {
-        toValue: 1.14,
-        duration: rewardDurations.reward / 2,
-        delay: countDelay,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver,
-      }),
-      Animated.spring(scale, { toValue: 1, friction: 6, useNativeDriver }),
-    ]);
-    pop.start();
-    return () => pop.stop();
-  }, [countDelay, isMotionReduced, scale, startXp, xp]);
-
   return (
     <View className="items-center gap-1">
       <Text
@@ -161,11 +141,9 @@ function Reward({
       >
         {title}
       </Text>
-      <Animated.View style={popStyle}>
-        <Text variant="display-xl" className="text-primary">
-          {t('lesson.xpEarned', { count: shownXp })}
-        </Text>
-      </Animated.View>
+      <Text variant="display-xl" className="text-primary">
+        {t('lesson.xpEarned', { count: shownXp })}
+      </Text>
     </View>
   );
 }
@@ -193,20 +171,6 @@ function SectionDoneScreen({
   const [endHeight, setEndHeight] = useState(0);
   const [canSkip, setCanSkip] = useState(false);
   const [glide] = useState(() => new Animated.Value(0));
-  const [shake] = useState(() => new Animated.Value(0));
-  const shakeStyle = useMemo(
-    () => ({
-      transform: [
-        {
-          translateX: shake.interpolate({
-            inputRange: [-1, 1],
-            outputRange: [-4, 4],
-          }),
-        },
-      ],
-    }),
-    [shake],
-  );
   const glideStyle = useMemo(
     () => ({
       transform: [
@@ -274,24 +238,11 @@ function SectionDoneScreen({
           isMotionReduced ? reducedLessonEndDelay : lessonEndDelay,
         )
       : undefined;
-    if (!isMotionReduced) {
-      Animated.sequence(
-        [1, -1, 0].map((toValue) =>
-          Animated.timing(shake, {
-            toValue,
-            duration: 53,
-            delay: toValue === 1 ? slamMilliseconds : 0,
-            easing: Easing.step0,
-            useNativeDriver,
-          }),
-        ),
-      ).start();
-    }
     return () => {
       clearTimeout(timer);
       clearTimeout(skipTimer);
     };
-  }, [hasLessonEnd, isMotionReduced, phase, shake]);
+  }, [hasLessonEnd, isMotionReduced, phase]);
 
   useEffect(() => {
     if (phase !== 'leaving') return;
@@ -366,9 +317,7 @@ function SectionDoneScreen({
           </Text>
         </View>
       </FadeIn>
-      <Animated.View
-        style={[{ minHeight: starHeight + endHeight }, shakeStyle]}
-      >
+      <View style={{ minHeight: starHeight + endHeight }}>
         <View
           aria-hidden={isLessonEnd}
           accessibilityElementsHidden={isLessonEnd}
@@ -449,7 +398,7 @@ function SectionDoneScreen({
             </View>
           </View>
         ) : null}
-      </Animated.View>
+      </View>
       <View className="mt-auto">
         <Button
           onPress={() => {

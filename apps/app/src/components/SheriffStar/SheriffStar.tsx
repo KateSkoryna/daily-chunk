@@ -14,7 +14,7 @@ import {
   starViewBox,
 } from '../LogoBadge/star-shape';
 import { Text } from '../ui/text';
-import { dropPath, emptyLevel, liquidPath } from './star-motion';
+import { emptyLevel, liquidPath } from './star-motion';
 import { useStarMotion } from './use-star-motion';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -81,8 +81,8 @@ function SheriffStar({
     return { d: liquidPath(level - 3, backWave, 10) };
   });
   const frontProps = useAnimatedProps(() => {
-    const { level, wave } = frame.get();
-    return { d: liquidPath(level, wave, 8) };
+    const { level, wave, waveHeight } = frame.get();
+    return { d: liquidPath(level, wave, waveHeight) };
   });
   const shadowStyle = useAnimatedStyle(() => ({
     transform: [
@@ -90,11 +90,6 @@ function SheriffStar({
       { translateY: frame.get().shadowY },
     ],
   }));
-  const dropStyle = useAnimatedStyle(() => ({
-    opacity: frame.get().dropOpacity,
-    transform: [{ translateY: frame.get().drop }],
-  }));
-
   return (
     <View className="items-center gap-1">
       <View
@@ -130,11 +125,6 @@ function SheriffStar({
             strokeLinejoin="round"
           />
         </Layer>
-        <Animated.View style={[fillParent, dropStyle]}>
-          <Layer colourClass="text-primary">
-            <Path d={dropPath(0)} fill="currentColor" />
-          </Layer>
-        </Animated.View>
         <Layer colourClass="text-background">
           <Path d={discPath} fill="currentColor" />
         </Layer>

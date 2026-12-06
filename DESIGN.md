@@ -685,9 +685,9 @@ Back leads one level up: from a section and from the section complete screen to 
 
 After each section:
 
-1. The blocks of `BlockWord` fall in from the bottom row up, each `duration-fall`, 16ms apart, and settle softly. From the first moment the last block jumps above its place in `ring` colour (about 700ms a jump), ready to finish the word.
-2. A tap on the word drops the last block in: it jumps up once and lands (330ms), with a squash. Without a tap it drops after 2500ms. It turns `primary`, the screen shakes once by at most 0.25rem (160ms, `steps(3)`) and the blocks hop by at most 0.625rem (380ms).
-3. After the landing the XP counts up (`duration-reward`, ease out) and grows a little, a drop fades in and falls into the star (460ms), and the level rises by one section (`duration-pour`) (the water starts to wave only now), overshoots a little and settles.
+1. The blocks of `BlockWord` fall in one by one (owner, 2026-12-02): the four letters build at the same time, each from its bottom row up, left to right, one block every 50ms; a block drops from just above the word with gravity (`duration-fall`, ease in), squashes a little as it lands and settles. From the first moment the last block jumps above its place in `ring` colour (about 450ms a jump, owner 2026-12-02), ready to finish the word.
+2. A tap on the word drops the last block in: it jumps up once and lands (330ms), with a squash. Without a tap it drops after 2500ms. It turns `primary` and all blocks hop together by 0.1875rem (380ms). Nothing else moves: the word keeps its size and place.
+3. After the landing the XP counts up (`duration-reward`, ease out) at a constant size, and the water in the star rises from the bottom by one section only (`duration-pour`), with no stream from above (owner, 2026-12-02); the water starts to wave only now, higher while it rises, and overshoots a little and settles.
 4. The primary button works at any time: Next section, or Back to base in section 7.
 
 After section 7, by itself (a tap on the word skips the wait):
@@ -699,7 +699,7 @@ After section 7, by itself (a tap on the word skips the wait):
 
 The phone keyboard: the screen moves up with the keyboard as it slides in and out, following it frame by frame, never in one jump after it (`Screen`, owner 2026-11-27). This follows the system keyboard, so reduced motion does not change it.
 
-Reduced motion (`useReducedMotion` / `prefers-reduced-motion`): no flip (swap faces instantly), no count-up (show the final value), press translate stays (it isn't animated). Section complete shows the finished word, level and XP at once, without waves, sway or shake; after section 7 the lesson end replaces it after 2000ms.
+Reduced motion (`useReducedMotion` / `prefers-reduced-motion`): no flip (swap faces instantly), no count-up (show the final value), press translate stays (it isn't animated). Section complete shows the finished word, level and XP at once, without waves or sway; after section 7 the lesson end replaces it after 2000ms.
 
 ---
 
