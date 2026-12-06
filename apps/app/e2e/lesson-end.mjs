@@ -139,6 +139,7 @@ try {
   await page.waitForURL((url) => url.pathname === '/');
   assert.equal(await page.getByRole('alertdialog').count(), 0);
   await page.getByText('240', { exact: false }).first().waitFor();
+  await page.getByText('1/5', { exact: true }).waitFor();
 
   step('keep it after a reload');
   await page.goto(`${server.url}/dev/storage-check`);
