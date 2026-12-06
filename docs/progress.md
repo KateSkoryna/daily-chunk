@@ -1017,6 +1017,10 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Review before the merge (2026-12-01): 1 blocking, 5 medium, 12 low. Fixed: a lesson left open by a restart is paid and closed before a new one starts (new words were merged into it); saves run one after another and leaving waits for all of them; a failed leave keeps the lesson and shows a notice; Confirm is never blank on Back; no leave question without a lesson; a recording counts for its own phrase; one leave dialog at a time; names of the word button (EN and RU, **the Russian is mine**); the target language comes from the profile; no streak bonus twice when the date goes back. Open for the owner: resume an open lesson from Home; Continue in a finished Gap fill and Read before Check or the quiz.
 - For step 3.13: the old `DoneScreen` (accuracy, Chunk's line, review list) is not routed; it has to be merged into the lesson end.
 
+### Boss progress on Home (branch `fix/boss-progress`, owner report 2026-12-06)
+
+- After a finished lesson the Boss progress on Home stayed 0/5: it was a fixed placeholder in the Home route. Now `bossRoundProgress` (`core`, 2 tests) counts the finished lessons, up to 5. Step 4.4 has to decide what happens at 5 (the line then reads "Boss round in 0 lessons"). `e2e/lesson-end.mjs` checks `1/5` on Home.
+
 ### Web storage timeout (branch `fix/web-storage-timeout`, owner request 2026-12-02)
 
 - Cause: on the web Drizzle's expo-sqlite driver calls the database synchronously; expo-sqlite waits a fixed number of steps for its worker and then throws `Sync operation timeout`, so Home stayed empty or a save failed ("Chunk tripped over something") when the browser was busy.

@@ -168,6 +168,7 @@ export type { GapFillChoices } from './gap-fill';
 export { firstTranslationDifference, translateResult } from './translate';
 export type { TranslationDifference } from './translate';
 export {
+  bossRoundProgress,
   currentLesson,
   finishedLessons,
   isUnfinished,
