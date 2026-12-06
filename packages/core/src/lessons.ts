@@ -42,6 +42,18 @@ export function finishedLessons(lessons: Lesson[]): Lesson[] {
     );
 }
 
+export const lessonsPerBossRound = 5;
+
+export function bossRoundProgress(lessons: Lesson[]): {
+  lessonsDone: number;
+  lessonsTotal: number;
+} {
+  return {
+    lessonsDone: Math.min(finishedLessons(lessons).length, lessonsPerBossRound),
+    lessonsTotal: lessonsPerBossRound,
+  };
+}
+
 export function totalXp(lessons: Lesson[]): number {
   return lessons
     .filter((lesson) => !isUnfinished(lesson))
