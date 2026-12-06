@@ -4,7 +4,7 @@ export const sectionDoneScreenMeta = {
   name: 'SectionDoneScreen',
   category: 'organism',
   description:
-    'Follows Continue when a lesson section is finished: the word DONE is built from blocks, the XP counts up and the star fills by one section. After the last section the same star glides to the top and the bonuses of the lesson fall in.',
+    'Follows Continue when a lesson section is finished: the word DONE is built from blocks, the XP counts up and the star fills by one section. After the last section the same star glides to the top, the bonuses of the lesson fall in and the lesson summary follows (streak, accuracy, Chunk’s comment, the words added to review).',
   spec: 'DESIGN.md §9 SectionDoneScreen, §11.1',
   props: {
     lessonNumber: 'The number of the lesson, for the header at the lesson end',
@@ -14,7 +14,7 @@ export const sectionDoneScreenMeta = {
     finishedCount: 'How many sections are finished, this one included',
     sectionCount: 'How many sections the lesson has',
     lessonEnd:
-      'The lesson and streak bonuses, when this section finished the lesson',
+      'The lesson and streak bonuses, the accuracy and the words added to review, when this section finished the lesson',
     onBack:
       'Called by the back button: the list of sections; hidden at the lesson end',
     onQuit:
@@ -29,6 +29,7 @@ export const sectionDoneScreenMeta = {
       'BlockWord',
       'SheriffStar',
       'BonusRow',
+      'LessonSummary',
       'Button',
       'Text',
     ],
