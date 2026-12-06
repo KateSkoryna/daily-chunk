@@ -1,4 +1,5 @@
 import {
+  bossRoundProgress,
   isDueForReview,
   lessonProgress,
   maxWordsPerLesson,
@@ -23,7 +24,6 @@ import {
 
 const minimumWords = 3;
 const emptyTexts = Array.from({ length: minimumWords }, () => '');
-const bossRound = { lessonsDone: 0, lessonsTotal: 5 };
 
 export default function HomeTab() {
   useStartAppStore();
@@ -84,7 +84,7 @@ export default function HomeTab() {
       dueForReviewCount={
         words.filter((word) => isDueForReview(word, now)).length
       }
-      bossRound={bossRound}
+      bossRound={bossRoundProgress(lessons)}
       words={typedWords}
       minimumWords={minimumWords}
       maxWords={maxWordsPerLesson}
