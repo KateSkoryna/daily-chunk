@@ -13,13 +13,6 @@ export const lessonThirteen = {
   completedAt: '2026-11-17T08:35:00Z',
 } satisfies Lesson;
 
-export const doneDemo = {
-  streakDays: 13,
-  accuracyPercent: 88,
-  weakWordIds: ['word-fahrkarte'],
-  bossRound: { lessonsDone: 4, lessonsTotal: 5 },
-};
-
 export const stepXpDemo = {
   flashcards: 0,
   crossword: 20,

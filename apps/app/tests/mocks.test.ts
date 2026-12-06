@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { gapFills } from '../src/mocks/gap-fill';
-import { doneDemo, lessonThirteen } from '../src/mocks/lesson';
+import { lessonThirteen } from '../src/mocks/lesson';
 import {
   derLetzteZug,
   readAloudResult,
@@ -56,12 +56,6 @@ describe('demo words', () => {
 describe('lesson 13', () => {
   it('lists only demo words', () => {
     expect(lessonThirteen.wordIds).toEqual(wordIds);
-  });
-
-  it('points the Done screen at demo words', () => {
-    for (const wordId of doneDemo.weakWordIds) {
-      expect(wordIds).toContain(wordId);
-    }
   });
 });
 
