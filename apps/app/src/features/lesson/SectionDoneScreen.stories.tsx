@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor, WithText } from '../../lib/story-text';
+import { demoWords } from '../../mocks/words';
 import { SectionDoneScreen } from './SectionDoneScreen';
 import { sectionDoneScreenMeta } from './SectionDoneScreen.meta';
 
@@ -92,7 +93,13 @@ export const LessonEnd: Story = {
   args: {
     sectionsXp: 140,
     finishedCount: 7,
-    lessonEnd: { lessonBonus: 100, streakBonus: 60, streakDays: 7 },
+    lessonEnd: {
+      lessonBonus: 100,
+      streakBonus: 60,
+      streakDays: 7,
+      accuracyPercent: 88,
+      reviewWords: demoWords,
+    },
   },
   play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
@@ -108,6 +115,10 @@ export const LessonEnd: Story = {
     );
     expect(canvas.queryByRole('button', { name: t('lesson.quit') })).toBeNull();
     expect(canvas.getByText(t('sectionDone.streak', { days: 7 }))).toBeTruthy();
+    expect(await canvas.findByText('88%')).toBeTruthy();
+    expect(canvas.getByText(t('stats.dayStreak'))).toBeTruthy();
+    expect(canvas.getByText(t('done.addedToReview'))).toBeTruthy();
+    expect(canvas.getAllByRole('listitem')).toHaveLength(demoWords.length);
     expect(
       canvas.getByRole('img', { name: t('sectionDone.badgeEarned') }),
     ).toBeTruthy();

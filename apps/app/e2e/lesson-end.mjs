@@ -123,6 +123,10 @@ try {
   await page.getByText('Lesson complete').waitFor({ timeout: 10000 });
   await page.getByText('Lesson finished').waitFor();
   await page.getByText('+240 XP', { exact: true }).first().waitFor();
+  await page.getByText('Day streak').waitFor();
+  await page.getByText('Accuracy').waitFor();
+  await page.getByText('Added to review').waitFor();
+  assert.equal(await page.getByText('Tomorrow', { exact: true }).count(), 3);
   assert.equal(await page.getByText(/-day streak/).count(), 0);
   if (process.env.SHOTS) {
     await page.waitForTimeout(1200);

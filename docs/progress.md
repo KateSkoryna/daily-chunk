@@ -778,7 +778,7 @@ Branches are one per step (phase 3 is back to the normal rule).
 | 3.10b | DONE   | `feat/crossword-screen`  |
 | 3.11  | DONE   | `feat/gap-fill-screen`   |
 | 3.12  | DONE   | `feat/translate-screen`  |
-| 3.13  | TODO   | `feat/done-screen`       |
+| 3.13  | DONE   | `feat/done-screen`       |
 | 3.14  | TODO   | `chore/phase-3-review`   |
 
 ### 3.1 Navigation shell
@@ -982,6 +982,16 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Learning note: `docs/learn/translate-task.md`.
 - Review: 0 blocking, 2 medium, 5 low. Fixed: a check result no longer lands on text changed while it ran (`Textarea` got `readOnly`, the text box is read-only during a check, and a ref guards against a double tap on Check); a wrong answer without a fix shows the failed notice instead of counting as correct; the meta names task 7; the mock check fails on a sentence it does not know instead of accepting it; `firstTranslationDifference` names an extra word (empty right word) and a missing word inside the sentence (empty wrong word), and the box then shows the right sentence; the story args pass the real fix; the route takes both languages from the profile. Left, named: a failed load of the sentences needs a new visit to retry (same as the other task routes).
 - Evidence: `npx nx run-many -t lint typecheck check-meta` → exit 0; `npx prettier --check .` → exit 0; `npm run e2e` → 10 e2e passed (navigation, storage, home, flashcards, crossword, listen, read, answer, gap fill, translate); `npm run test:ci` (Ubuntu image, after the review fixes) → 9 languages, 16 i18n, 142 core, 516 app passed; again after the owner's button changes → 10 languages, 16 i18n, 142 core, 518 app passed, 10 e2e passed.
+
+### 3.13 Done screen (branch `feat/done-screen`)
+
+- Owner decision (chat, 2026-12-06): one screen with animation, not two: first the DONE animation of the last section, then the star glides up and the summary of the lesson appears under the bonuses; the button stays "Back to base".
+- Result: the unrouted `DoneScreen` became `LessonSummary` (no title, no button): two stat tiles (day streak, accuracy), Chunk's line, "Added to review" with every word marked Tomorrow. `SectionDoneScreen` shows it in a fall-in after the bonuses. Store: `SectionReward.lessonEnd` now has `accuracyPercent` (`lessonAccuracy`) and `reviewWords` (the words learned in this lesson); the accuracy tile is hidden without results, Chunk's line and the list without new words.
+- Left out, each on purpose: the XP tile (the XP is already above, and yellow is the one primary button), weak marking (no per-word results are kept), the Boss round line (no Boss yet), "Replay my recording" (recordings are not stored), the "Stage clear" title. Strings removed in EN and RU: `done.stageClear`, `lessonCleared`, `tomorrowWeak`, `bossUnlocks`, `replayRecording`; mock `doneDemo` removed.
+- Owner action: `DESIGN.md` line for `HomeScreen … DoneScreen` still names `DoneScreen`; it needs `LessonSummary` (not touched, loop rule).
+- Tests: store test for `accuracyPercent` and `reviewWords`; stories `LessonSummary` (`Default`, `WithoutAccuracy`, `WithoutNewWords`) and `SectionDone/LessonEnd` checks the summary; `e2e/lesson-end.mjs` checks the tiles and three review rows.
+- Review: 0 blocking, 3 medium, 3 low. Fixed: `SectionDoneScreen` meta, this entry, the e2e check counts "Tomorrow".
+- Evidence: `npx nx run-many -t lint typecheck check-meta` → exit 0; `npx prettier --check .` → exit 0; `npm test` → 171 files, 622 tests passed; `npx nx run @daily-chunk/app:e2e` → 11 e2e passed; `npm run test:ci` → passed. Screenshot at 390 wide checked.
 
 ### Repeat buttons in Listen (owner request 2026-12-01)
 
