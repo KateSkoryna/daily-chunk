@@ -686,7 +686,7 @@ Back leads one level up: from a section and from the section complete screen to 
 After each section:
 
 1. The blocks of `BlockWord` fall in one by one (owner, 2026-12-02): the four letters build at the same time, each from its bottom row up, left to right, one block every 50ms; a block drops from just above the word with gravity (`duration-fall`, ease in), squashes a little as it lands and settles. From the first moment the last block jumps above its place in `ring` colour (about 450ms a jump, owner 2026-12-02), ready to finish the word.
-2. A tap on the word drops the last block in: it jumps up once and lands (330ms), with a squash. Without a tap it drops after 2500ms. It turns `primary` and all blocks hop together by 0.1875rem (380ms). Nothing else moves: the word keeps its size and place.
+2. A tap on the word drops the last block in: it jumps up once and lands (330ms), with a squash. Without a tap it drops after 1600ms, on the third jump (owner, 2026-12-06). It turns `primary` and all blocks hop together by 0.1875rem (380ms). Nothing else moves: the word keeps its size and place.
 3. After the landing the XP counts up (`duration-reward`, ease out) at a constant size, and the water in the star rises from the bottom by one section only (`duration-pour`), with no stream from above (owner, 2026-12-02); the water starts to wave only now, higher while it rises, and overshoots a little and settles.
 4. The primary button works at any time: Next section, or Back to base in section 7.
 
