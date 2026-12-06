@@ -1,3 +1,4 @@
+import type { Word } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
@@ -12,6 +13,7 @@ import { Text } from '../../components/ui/text';
 import { rewardDurations, slamMilliseconds } from '../../lib/reward-durations';
 import { useCountUp } from '../../lib/use-count-up';
 import { useReducedMotion } from '../../lib/use-reduced-motion';
+import { LessonSummary } from './LessonSummary';
 
 const useNativeDriver = Platform.OS !== 'web';
 const autoDropDelay = 1600;
@@ -28,6 +30,8 @@ type LessonEnd = {
   lessonBonus: number;
   streakBonus: number;
   streakDays: number;
+  accuracyPercent?: number;
+  reviewWords: Word[];
 };
 
 type SectionDoneScreenProps = {
@@ -365,7 +369,7 @@ function SectionDoneScreen({
             />
           </FadeIn>
         </Animated.View>
-        {isLessonEnd ? (
+        {isLessonEnd && lessonEnd ? (
           <View
             className="absolute inset-x-0 gap-4 pt-4"
             style={{ top: starHeight }}
@@ -396,6 +400,16 @@ function SectionDoneScreen({
                 </FallIn>
               ))}
             </View>
+            <FallIn
+              delay={firstBonusDelay + bonusCount * bonusGap}
+              isMotionReduced={isMotionReduced}
+            >
+              <LessonSummary
+                streakDays={lessonEnd.streakDays}
+                accuracyPercent={lessonEnd.accuracyPercent}
+                reviewWords={lessonEnd.reviewWords}
+              />
+            </FallIn>
           </View>
         ) : null}
       </View>

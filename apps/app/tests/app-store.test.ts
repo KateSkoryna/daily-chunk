@@ -494,8 +494,18 @@ describe('app store', () => {
     expect(store.getState().sectionReward).toMatchObject({
       sectionsXp: 140,
       nextTask: undefined,
-      lessonEnd: { lessonBonus: 100, streakBonus: 0, streakDays: 1 },
+      lessonEnd: {
+        lessonBonus: 100,
+        streakBonus: 0,
+        streakDays: 1,
+        accuracyPercent: 100,
+      },
     });
+    expect(
+      store
+        .getState()
+        .sectionReward?.lessonEnd?.reviewWords.map((word) => word.id),
+    ).toEqual(['word-de-gleis']);
     expect(totalXp(await storage.lessons.list())).toBe(240);
     expect(savedLessons.get('lesson-1')?.completedAt).not.toBeNull();
     expect(savedWords.get('word-de-gleis')?.reviewStage).toBe(1);
@@ -525,7 +535,7 @@ describe('app store', () => {
       profile: { ...profile, currentStreak: 6, lastStudyDate: '2026-11-19' },
     });
 
-    expect(store.getState().sectionReward?.lessonEnd).toEqual({
+    expect(store.getState().sectionReward?.lessonEnd).toMatchObject({
       lessonBonus: 100,
       streakBonus: 60,
       streakDays: 7,
