@@ -7,6 +7,7 @@ import {
   finishedSections,
   isNewWord,
   isUnfinished,
+  lessonAccuracy,
   nextOpenedAt,
   nextOpenSection,
   progressAfterLesson,
@@ -47,7 +48,13 @@ export type SectionReward = {
   sectionsXp: number;
   nextTask: LessonTaskType | undefined;
   lessonEnd:
-    | { lessonBonus: number; streakBonus: number; streakDays: number }
+    | {
+        lessonBonus: number;
+        streakBonus: number;
+        streakDays: number;
+        accuracyPercent: number | undefined;
+        reviewWords: Word[];
+      }
     | undefined;
 };
 
@@ -159,6 +166,8 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
           lessonBonus,
           streakBonus,
           streakDays: progress.currentStreak,
+          accuracyPercent: lessonAccuracy(lesson),
+          reviewWords: learnedWords,
         };
       } else {
         await storage.lessons.save(lesson);
