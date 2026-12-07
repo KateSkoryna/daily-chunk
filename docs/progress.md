@@ -1064,6 +1064,10 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Owner (2026-12-02, option D of a browser prototype): the waiting last block jumps about one and a half times faster (about 450ms a jump).
 - `DESIGN.md` §11.1 updated.
 
+### Done block drops on the third jump (branch `fix/done-block-drop-timing`, owner request 2026-12-06)
+
+- The waiting block took its place on the fifth jump; now on the third (a jump is about 455ms): the automatic drop is 1600ms instead of 2500ms (`autoDropDelay`, `DESIGN.md` §11.1 updated on the owner's word). A tap still drops it at once.
+
 ### Undo all sections for testing (branch `feat/dev-reset`, owner request 2026-12-02)
 
 - Owner: to see the section done screen again they had to pass the next section each time. In dev mode only (`__DEV__`), the burger menu has "Undo all sections (dev)": every lesson keeps its words, its sections are undone, XP 0, finished lessons become unfinished; words stay as added (owner: "keep words as added, only sections as undone"). Store action `resetLessonProgress` (1 store test); strings `menu.resetSections` in EN and RU (**the Russian is mine**). A release build has no such item, so no browser test presses it.

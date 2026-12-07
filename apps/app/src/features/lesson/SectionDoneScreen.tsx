@@ -16,7 +16,7 @@ import { useReducedMotion } from '../../lib/use-reduced-motion';
 import { LessonSummary } from './LessonSummary';
 
 const useNativeDriver = Platform.OS !== 'web';
-const autoDropDelay = 2500;
+const autoDropDelay = 1600;
 const lessonEndDelay = 3100;
 const reducedLessonEndDelay = 2000;
 const leaveDuration = 300;
