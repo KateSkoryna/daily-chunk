@@ -218,7 +218,7 @@ Expo Router file routes. Tab screens live in `app/(tabs)/`; the lesson flow is a
 | `Review.dc.html`        | S10 Review                               | `/review`            | der/die/das picker, feedback line, NEXT CARD                                                                                   |
 | `WordBank.dc.html`      | S11 Word bank                            | `/word-bank`         | 4 counters, search, NEW/LEARNING/LEARNED tabs, article filter, 5-pip SRS stage                                                 |
 | `Test.dc.html`          | S12 Boss round                           | `/boss`              | lives (3 hearts), score, 3-part stepper, sentence builder tiles (add/remove)                                                   |
-| `Settings.dc.html`      | S13 Settings                             | `/settings`          | Chunk mode radio (Full/Mild/Quiet), digest time, word-of-the-moment switch, language & voice rows                              |
+| `Settings.dc.html`      | S13 Settings                             | `/settings`          | Chunk mode radio (Full/Mild/Quiet; removed, P4-9), digest time, word-of-the-moment switch, language & voice rows               |
 | `Notifications.dc.html` | Push & home widgets                      | (native)             | 2 push templates, small widgets (word, streak), medium widget (today)                                                          |
 | `Menu.dc.html`          | Burger menu (open)                       | drawer               | 312px drawer, dim overlay, profile row, 7 items with badges, log out, version                                                  |
 | `Account.dc.html`       | My account                               | `/account`           | profile card, native language, level, daily goal radio (3/5/10/15), plan, export, recordings, delete account                   |
@@ -257,7 +257,7 @@ Each component ships with a meta and a story. Names match the design system wher
 - `ListGroup` + `ListRow` (2px `line` border, 52px rows, cyan value + ›)
 - `StatTile` (filled yellow / cyan outline / pink outline)
 - `SegmentedTabs` (WEEK/MONTH, NEW/LEARNING/LEARNED)
-- `Switch` (square, 64×36), `RadioCard` (Chunk mode), `OptionGrid` (daily goal)
+- `Switch` (square, 64×36), `OptionGrid` (daily goal); `RadioCard` dropped with Chunk mode (P4-9)
 - `ProgressPips` (5 SRS pips), `BarChart`, `RankLadder`, `Drawer` (burger menu), `WordPopover` (Read screen)
 
 ## 6. Phases and steps
@@ -469,9 +469,285 @@ Phase goal: on the A54 and on web, the owner can add 3+ words, confirm them, fin
 
 ### Phase 4: the other screens
 
-Phase goal: every screen in section 4 is reachable and works with local data.
+Phase goal: every screen in section 4 is reachable from the tab bar or the menu, works with local data, and keeps its data after a reload. No placeholder page is left (`app/[page].tsx` is deleted in 4.16).
 
-One step per screen, each with its new components story-first (same Done as phases 1–3): 4.1 Review · 4.2 Word bank · 4.3 Lessons · 4.4 Boss round (every 5th lesson, over the last 5) · 4.5 Score (one rank per 10 lessons, 8 ranks) · 4.6 Stats · 4.7 Settings · onboarding (level, goal, weak skills: D20) · Easier/Harder nudge on the lesson overview · 4.8 Account · 4.9 Menu · 4.10 phase report.
+Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay `WAITING-OWNER`), and the phase report (4.17) is in `docs/progress.md`.
+
+**Rules for every Phase 4 step** (on top of the Standard Done in section 2d):
+
+- Read `CLAUDE.md`, `DESIGN.md`, the step's `.dc.html` and the metas of existing components before writing code. Reuse a component whose `useWhen` fits. Load the Expo skill the step names (`CLAUDE.md` Workflow).
+- Rules and calculations go in `packages/core` as pure functions with Vitest tests. Screens only show data and call store actions.
+- Every new screen is a controlled component in `src/features/<feature>/<Name>Screen.tsx` with a meta and stories (Default first, one story per state the step lists, each with a `play` test that holds in EN and RU). The route file in `app/` only connects the store to the screen.
+- Every user-visible string goes through `packages/i18n` (EN and RU). Copy comes from the `.dc.html`; where the design has none, the step gives the text or says "owner writes the copy" and the agent uses the placeholder `[COPY: <what>]` in both languages and lists it under the step's owner actions.
+- A value, token or component style not in `DESIGN.md` → set the step to `BLOCKED` with the question (section 2d stop rules). Never invent it.
+- Web e2e scripts live in `apps/app/e2e/<name>.mjs`, run against `dist` like the Phase 3 ones, and are added to the `e2e` script in `apps/app/package.json`. To move time forward they use Playwright's `page.clock` (`await page.clock.setFixedTime(...)` before `page.goto`), never a code change. A shared helper `e2e/finish-demo-lesson.mjs` (made in 4.2 from `lesson-end.mjs`) finishes the demo lesson.
+- Storage changes are new Drizzle migrations (never edit an applied one). A reload test in e2e proves the data stays.
+- Each step's evidence in `docs/progress.md` lists: the new core tests (names), the stories, the e2e script and its last line of output, `npm run test:ci` result, the reviewer result.
+
+**Owner decisions** (answered by the owner on 2026-12-09). Steps follow them; anything not covered here is a question for the owner (section 2d stop rules).
+
+| #     | Question                                      | Decision                                                                                                                                                                                                                                                                                                            |
+| ----- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4-1  | Review card for words without an article      | The translation is shown with two buttons from Flashcards: `Again` / `Knew it`. Nouns get the der/die/das picker from the design.                                                                                                                                                                                   |
+| P4-2  | Review when nothing is due                    | An empty state with a Chunk line (owner writes the copy) and a button back to Home. Home hides the "due for review" link at 0.                                                                                                                                                                                      |
+| P4-3  | Boss round parts A and B (only C is designed) | A "Type it": the native translation is shown, the user types the German word (nouns with article), ae/oe/ue/ss accepted. B "Pick 1 of 3": the German word is shown, pick the native translation. C "Build": the designed sentence builder with one trap tile.                                                       |
+| P4-4  | Boss round size, lives, result                | Words of the last 5 finished lessons. A: 10 items, B: 10, C: 5 (fewer if there are fewer words). 3 hearts; a wrong answer costs one; 0 hearts ends the round as failed (retry any time). Passed = all parts done with at least 1 heart. 10 XP per correct item. Answers go into SRS like Review (`source: 'boss'`). |
+| P4-5  | Home after 5 finished lessons                 | The boss row reads "Boss round ready" with a button to `/boss`; after a passed round the counter starts again at 0/5. A new lesson can still start before the boss.                                                                                                                                                 |
+| P4-6  | Score badges                                  | 7-DAY STREAK: `longestStreak >= 7`. ARTICLE ACE: 50 article answers in Review or Boss with at least 90% correct. BOSS 2 DOWN: 2 passed boss rounds. Earned badges never go away.                                                                                                                                    |
+| P4-7  | Stats tiles SPEECH and PRACTICE               | Built later (Phase 6, with recording and practice time). Phase 4 shows only the LEARNED tile.                                                                                                                                                                                                                       |
+| P4-8  | Settings rows without a feature yet           | Daily digest time and word of the moment: work and are saved; the notifications themselves come in Phase 6 (the row shows a short "[COPY: comes later]" hint). Audio voice row: hidden until Phase 6.                                                                                                               |
+| P4-9  | Chunk mode                                    | Removed. One tutor mode only; no Chunk mode section in Settings and no setting in the profile.                                                                                                                                                                                                                      |
+| P4-10 | Account "DATA" section                        | No delete account, no recordings, no plan row. One row: "Export words". The user picks CSV or PDF; CSV can be shared or saved, PDF can be shared, saved or printed (step 4.13b).                                                                                                                                    |
+| P4-11 | Onboarding content                            | Three short pages: level (A1–C2, default B2), daily goal (3/5/10/15 new words, default 5), weak skills (multi-select speaking, writing, listening, reading; none allowed). Shown once on first launch, skippable (defaults kept). Copy: owner writes it.                                                            |
+
+#### 4.1 Review history in storage
+
+- **Branch:** `feat/review-history`
+- **Goal:** every SRS answer is saved as a `ReviewLog` row, so Review, Boss, Score and Stats can count from history.
+- **Depends on:** phase 3
+- **Scope:**
+  - Drizzle table `review_logs` (fields of `ReviewLog` in `packages/core/src/review-log.ts`) and a migration.
+  - `Storage` gets `reviewLogs: { list(): Promise<ReviewLog[]>; saveMany(logs: ReviewLog[]): Promise<void> }` (core type, Drizzle implementation, the in-memory test storage).
+  - Core: `createReviewLog(word, wasCorrect, source, now)` returns the log with `stageBefore`/`stageAfter` from `scheduleAfterAnswer`.
+  - Store: where a finished lesson already moves words in SRS, also save one log per word with `source: 'lesson'`. Store state gets `reviewLogs`, loaded in `load`.
+- **Not in scope:** any screen, Review/Boss answers (4.2, 4.6).
+- **Done when:**
+  - core test `createReviewLog` covers a correct and a wrong answer (stages from `scheduleAfterAnswer`)
+  - an app store test (`tests/app-store.test.ts`) finishes a lesson with 3 words and finds 3 logs with `source: 'lesson'` in storage
+  - `npx nx run @daily-chunk/app:e2e` passes; `e2e/storage.mjs` checks that `review_logs` exists after migrate
+  - a fresh database (`/dev/storage-check`) and an existing one from Phase 3 both migrate without errors (record both runs)
+
+#### 4.2 Review screen
+
+- **Branch:** `feat/review-screen`
+- **Goal:** `/review` shows the words due today one by one, in the design of `Review.dc.html`, and each answer moves the word in SRS and is logged.
+- **Depends on:** 4.1
+- **Expo skill:** `expo-router`
+- **Scope:**
+  - Core `review.ts`: `dueWords(words, now)` (due by `isDueForReview`, oldest `nextReviewAt` first), `createReviewSession(words)`, `answerReview(session, wasCorrect)`, `isReviewFinished(session)`.
+  - `ReviewScreen` (`src/features/review/`): header "DAILY REVIEW" + `n / total`, stage line ("LEARNING · INTERVAL 7 DAYS", "FROM LESSON 9"), native word, gap sentence, `ArticlePicker` for nouns, feedback line, NEXT CARD. Non-nouns and the empty state per P4-1 and P4-2. Last card → a short finish line and a button to Home.
+  - Store action `answerReview(wordId, wasCorrect)`: `scheduleAfterAnswer`, save the word, save a log with `source: 'review'`.
+  - Route `app/review.tsx` (remove `review` from `page-titles.ts`); the Home link "N DUE FOR REVIEW" and the menu item open it.
+  - `e2e/finish-demo-lesson.mjs` helper taken out of `lesson-end.mjs` (that script then uses it).
+- **Not in scope:** Boss round, notifications, review of words not yet due.
+- **Done when:**
+  - core tests: due order, a correct answer moves the stage up, a wrong one back to 1 day, finished after the last card
+  - stories `Screens/Review`: Default (noun, not answered), Correct, Wrong, WithoutArticle, LastCard, Empty; each `play` checks the role and the visible state (✓/✗ text, not colour)
+  - `e2e/review.mjs`: finish the demo lesson, set the clock 1 day later, reload → Home shows "3 due for review" → open Review → answer one right and one wrong → reload → Review shows 1 card left and the two answered words have new `nextReviewAt` (read in the page through the store, or via the counts on screen)
+
+#### 4.3 SegmentedTabs and ProgressPips
+
+- **Branch:** `feat/segmented-tabs`
+- **Goal:** the two components the Word bank needs exist, story-first.
+- **Depends on:** 4.2
+- **Scope:**
+  - `SegmentedTabs` + `SegmentedTabs.Tab` from React Native Reusables `tabs`, restyled once per DESIGN.md §9 (selected = `bg-200` + yellow label, as in `WordBank.dc.html`); controlled (`value`, `onValueChange`).
+  - `ProgressPips`: 5 pips, `value` 0–5, `accessibilityLabel` from the caller ("Review stage 3 of 5").
+  - Metas, stories, `tokens.ts` unchanged unless DESIGN.md already names the token.
+- **Not in scope:** the Word bank screen.
+- **Done when:**
+  - stories `Components/SegmentedTabs` (Default, ThreeTabs, LongLabels) and `Components/ProgressPips` (Default, Empty, Full) with `play` tests: tab role + `aria-selected`, keyboard arrows move selection on web, pip label
+  - `npm run check-meta` passes with the two new metas
+
+#### 4.4 Word bank screen
+
+- **Branch:** `feat/word-bank-screen`
+- **Goal:** `/word-bank` lists all saved words like `WordBank.dc.html`: 4 counters, search, NEW/LEARNING/LEARNED tabs, article filter, 5 pips per row.
+- **Depends on:** 4.3
+- **Scope:**
+  - Core `word-bank.ts`: `wordBankCounts(words)` (total, learned, learning, new), `wordBankStatus(word)` (new = stage 0, learned = `learnedAt` set, else learning), `filterWordBank(words, { status, gender, search })` (search matches lemma and native translation, case and umlaut tolerant through the target pack).
+  - `WordBankScreen` with `StatTile`s, a search field (existing input styling from DESIGN.md §9), `SegmentedTabs`, a gender filter (der/die/das/other from the target pack's gender roles), rows with `Noun`/article colour, native translation, `ProgressPips`. Empty result → one line "[COPY: no words match]".
+  - Route `app/word-bank.tsx`; menu item opens it.
+- **Not in scope:** editing or deleting words, word detail page.
+- **Done when:**
+  - core tests for counts, status, each filter and search ("kuhlschrank" finds "Kühlschrank")
+  - stories `Screens/WordBank`: Default (demo words from the design), LearnedTab, FilteredByGender, Searching, NoMatch, Empty
+  - `e2e/word-bank.mjs`: after the demo lesson, Word bank shows total 3, the NEW tab lists the 3 words, typing "bahn" leaves 1 row, the filter "die" leaves "Fahrkarte"; after a reload the counts are the same
+
+#### 4.5 Boss round rules in core
+
+- **Branch:** `feat/boss-core`
+- **Goal:** `packages/core` can build, run and score a boss round over the last 5 finished lessons (P4-3, P4-4), with no UI.
+- **Depends on:** 4.4
+- **Scope:**
+  - `boss.ts`: `isBossRoundReady(lessons, bossRounds)`, `bossRoundWords(lessons, words)`, `createBossSession(words, sentences)`, `answerBossItem(session, answer)` (Type it uses the target pack's typing alternatives; Pick 1 of 3; Build reuses `answer-task` tile rules), `bossResult(session)` (passed, hearts left, XP, per-word correctness).
+  - Type `BossRound` (id, lessonIds, passed, xpEarned, finishedAt) + storage table + migration; `bossRoundProgress` counts finished lessons since the last passed round.
+  - AI: `BossSentencesRequest/Response` in `ai.ts` + a mock in the mock AI service (native sentence + tiles + one trap), taking `{ targetLanguage, nativeLanguage }`.
+- **Not in scope:** the screen, Home and Lessons changes.
+- **Done when:**
+  - core tests: ready at exactly 5 finished lessons since the last pass; words come only from those 5 lessons; a wrong answer costs one heart; 0 hearts ends the round failed; umlaut alternatives accepted; XP 10 per correct item; `bossRoundProgress` resets after a pass
+  - coverage for `packages/core` stays ≥ 80%
+
+#### 4.6 Boss round screen
+
+- **Branch:** `feat/boss-screen`
+- **Goal:** `/boss` plays a full round like `Test.dc.html` (score, 3 hearts, 3-part stepper, the three parts) and saves the result, answers in SRS and XP.
+- **Depends on:** 4.5
+- **Expo skill:** `expo-router`
+- **Scope:**
+  - `BossScreen` reusing `LessonStepper` (3 parts), `SentenceBuilder`, `OptionGrid`, `Textarea`/answer input, `HeaderStats`; hearts with the `heart` icon (add it to `Icon` if missing).
+  - Result view: passed or failed line (owner writes the copy), XP, button Home; failed → Retry.
+  - Store: `startBossRound`, `answerBossItem`, `finishBossRound` (save `BossRound`, SRS + logs with `source: 'boss'`). Not ready → the screen shows how many lessons are left.
+  - Route `app/boss.tsx`; menu item opens it.
+- **Not in scope:** Home and Lessons tab entry points (4.7).
+- **Done when:**
+  - stories `Screens/Boss`: TypeIt, PickOne, Build (the design state), WrongAnswer (a heart lost), Passed, Failed, NotReady
+  - `e2e/boss.mjs`: finish the demo lesson 5 times (helper), open `/boss`, answer every item right → Passed, XP on Home grows by the shown amount; a second run answering wrong 3 times → Failed; reload keeps the passed round (boss counter on Home back to 0/5)
+
+#### 4.7 Boss round on Home and Lessons
+
+- **Branch:** `feat/boss-unlock`
+- **Goal:** the user finds the boss round when it is ready (P4-5).
+- **Depends on:** 4.6
+- **Scope:** Home's boss row: "Boss round ready" + button to `/boss` at 5/5; the locked boss card on the Lessons tab (`Lessons.dc.html`) unlocks at 5/5 and opens `/boss`; counts from `bossRoundProgress`.
+- **Not in scope:** new boss rules.
+- **Done when:**
+  - stories: `Screens/Home` BossReady, `Screens/Lessons` BossReady and BossLocked
+  - `e2e/boss.mjs` (extended): before 5 lessons the Lessons boss card is locked; at 5 both entry points open `/boss`; after a pass Home shows 0/5
+
+#### 4.8 Score tab
+
+- **Branch:** `feat/score-screen`
+- **Goal:** the Score tab shows rank, progress to the next rank, the 8-rank ladder and 3 badges like `Score.dc.html`.
+- **Depends on:** 4.7
+- **Scope:**
+  - Core `ranks.ts`: 8 ranks, one per 10 finished lessons (0, 10 … 70); `rankFor(lessonCount)` returns index, lessons to next; badge rules per P4-6 in `badges.ts`.
+  - Rank names and badge labels in i18n (EN from the design; RU: agent writes, marked "the Russian is mine" in progress).
+  - `RankLadder` component (current row yellow with "◀ YOU", earned rows ✓, future rows "N TO GO") with meta and stories; `ScoreScreen` with rank card, `HeaderStats`, badges.
+  - Route `app/(tabs)/score.tsx` replaces `TabPlaceholder`.
+- **Not in scope:** sharing, new rank art.
+- **Done when:**
+  - core tests: 0 → rank 1, 9 → rank 1 with 1 to go, 10 → rank 2, 75 → rank 8 with no next; each badge earned and not earned
+  - stories `Components/RankLadder` (Start, Middle, Top) and `Screens/Score` (Default from the design: 13 lessons, Rookie, AllBadges)
+  - `e2e/score.mjs`: after one demo lesson, Score shows rank 1 and "9 TO GO" for rank 2; the text survives a reload
+
+#### 4.9 Stats tab
+
+- **Branch:** `feat/stats-screen`
+- **Goal:** the Stats tab shows words learned per day (WEEK) or per week (MONTH), article accuracy and the summary tiles like `Stats.dc.html` (P4-7).
+- **Depends on:** 4.8
+- **Scope:**
+  - Core `stats.ts`: `learnedPerDay(logs, now)` (last 7 days, Monday first, local dates), `learnedPerWeek(logs, now)` (last 7 weeks), `articleAccuracy(logs, words)` per gender role, `weakestGender`.
+  - `BarChart` component (bars in `cyan`, today in `yellow`, empty days in `bg-200`; values as text; `accessibilityLabel` with the total) with meta and stories.
+  - `StatsScreen`: `SegmentedTabs` WEEK/MONTH, chart, article accuracy bars with the article word next to its colour, the weak-spot line (copy from the design with the numbers filled in), the LEARNED tile only (P4-7).
+  - Route `app/(tabs)/stats.tsx` replaces `TabPlaceholder`.
+- **Not in scope:** speech score, practice time.
+- **Done when:**
+  - core tests: days without logs are 0, a log after midnight counts for the new day, month groups by week, accuracy per gender, weakest gender with ties
+  - stories `Components/BarChart` (Week, Month, AllZero) and `Screens/Stats` (Week, Month, NoData)
+  - `e2e/stats.mjs`: after the demo lesson and one Review answer on the next day (clock), WEEK shows a non-empty bar for today; switching to MONTH changes the total label; reload keeps it
+
+#### 4.10 Profile settings in storage and Switch
+
+- **Branch:** `feat/profile-settings`
+- **Goal:** the profile holds every setting Phase 4 needs, and the `Switch` control exists.
+- **Depends on:** 4.9
+- **Scope:**
+  - `Profile` gets `dailyGoal` (3/5/10/15, default 5), `weakSkills` (default `[]`), `digestTime` (default `08:30`), `wordOfTheMoment` (default `true`), `onboardedAt` (`null`). Migration fills the defaults for existing profiles; `createInitialProfile` sets them.
+  - Store action `updateProfile(changes)`: saves and updates state.
+  - `Switch` from React Native Reusables `switch`, styled per DESIGN.md §9 (square; if a size or colour is not in DESIGN.md, set the step to `BLOCKED`). Meta and stories.
+- **Not in scope:** the Settings, Onboarding and Account screens.
+- **Done when:**
+  - store test: `updateProfile({ dailyGoal: 10 })` is in storage after a new store loads
+  - migration run on an existing Phase 3 database keeps its words and lessons (record it)
+  - stories `Components/Switch` (Off, On, Disabled) with `play` tests for role and checked state
+
+#### 4.11 Settings screen
+
+- **Branch:** `feat/settings-screen`
+- **Goal:** `/settings` works like `Settings.dc.html` within P4-8, without the Chunk mode section (P4-9).
+- **Depends on:** 4.10
+- **Scope:** `SettingsScreen` with two sections, numbered 01 and 02: notifications (digest time row, word-of-the-moment `Switch`, both saved only) and language (app language row switches EN/RU at once and saves `appLanguage`; the voice row is hidden). Route `app/settings.tsx`; the menu's Settings item opens it; the Help item stays on Settings.
+- **Not in scope:** real notifications, voice choice, Chunk mode.
+- **Done when:**
+  - stories `Screens/Settings`: Default (switch on), SwitchOff, Russian app language is covered by the RU run
+  - `e2e/settings.mjs`: turn word of the moment off → reload → still off; set the digest time → reload keeps it; switch app language to RU → the tab labels change to Russian → reload keeps RU
+
+#### 4.12 Onboarding
+
+- **Branch:** `feat/onboarding`
+- **Goal:** on first launch the user sets level, daily goal and weak skills (D20, P4-11), once.
+- **Depends on:** 4.11
+- **Expo skill:** `expo-router`
+- **Scope:** route `app/onboarding.tsx` (3 pages, Back/Next, Skip), shown when `profile.onboardedAt` is `null`; saving sets `onboardedAt`. Level uses `levels` from core and `OptionGrid`; goal `OptionGrid`; weak skills multi-select. Copy: owner writes it (placeholders until then).
+- **Not in scope:** changing the AI prompt by weak skills (Phase 5).
+- **Done when:**
+  - stories `Screens/Onboarding`: Level, Goal, WeakSkills, NoneSelected
+  - `e2e/onboarding.mjs`: a fresh browser opens onboarding, picks C1, goal 10, writing → lands on Home; reload goes straight to Home; the profile has the three values. Existing e2e scripts skip it (a helper sets `onboardedAt` or presses Skip) and still pass
+
+#### 4.13 Account screen
+
+- **Branch:** `feat/account-screen`
+- **Goal:** `/account` works like `Account.dc.html` within P4-10: profile card, learning profile, and a DATA section with one "Export words" row that opens the export (4.13b).
+- **Depends on:** 4.12
+- **Scope:** `AccountScreen`: guest card (an initial in a square as in the design, reusing an existing component if one fits, "GUEST", rank from 4.8, "since" month from `profile.createdAt`); learning profile rows: native language (RU/EN, saves `languages.nativeLanguage`; translations already exist for both), German level (opens the onboarding level page), daily goal `OptionGrid`; DATA section with one row "Export words" (until 4.13b it opens nothing and is disabled). Route `app/account.tsx`; the menu item opens it.
+- **Not in scope:** sign-in, email, plan, recordings, delete account, the export itself (4.13b).
+- **Done when:**
+  - stories `Screens/Account`: Default, GoalChanged
+  - `e2e/account.mjs`: switch native language to EN → Word bank shows English translations; goal 10 survives reload
+
+#### 4.13b Export words (CSV and PDF)
+
+- **Branch:** `feat/export-words`
+- **Goal:** from Account → Export words the user picks CSV or PDF, then shares or saves the file (CSV) or shares, saves or prints it (PDF) (P4-10).
+- **Depends on:** 4.13
+- **Expo skill:** `expo-overview` first: check that `expo-print`, `expo-sharing` and `expo-file-system` work in Expo Go on SDK 58 and on web; if one does not, set the step to `BLOCKED` with the options.
+- **Scope:**
+  - Core `export-words.ts`: `wordsToCsv(words, nativeLanguage)` (header row; lemma, article word from the target pack, forms, native translation, stage; quotes and commas escaped) and `wordsToTable(words, nativeLanguage)` (rows for the PDF, same columns, sorted by lemma).
+  - App: an export sheet (existing `AlertDialog` or a small sheet, whichever `DESIGN.md` §9 allows) with two choices, CSV and PDF, and Cancel.
+  - CSV: Android writes `daily-chunk-words.csv` to the cache and opens the share sheet (save to Files, send by mail, open in Sheets); web downloads the file.
+  - PDF: an HTML table styled for print (black on white, the content font, article words next to the noun; it is a printed document, so the dark app theme does not apply) → Android `Print.printToFileAsync` then the share sheet, plus a Print button that opens the system print dialog (`Print.printAsync`); web opens the browser print dialog, where "Save as PDF" is available.
+- **Not in scope:** Anki format, choosing which words to export, export of lessons or history.
+- **Done when:**
+  - core tests: CSV header, a noun with its article word, a translation with a comma and a quote, empty word list gives the header only; table rows sorted by lemma
+  - stories `Screens/Account` ExportSheetOpen; the sheet's `play` test checks the two choices and Cancel
+  - `e2e/export.mjs` (web): CSV downloads a file whose first line is the header and which has one line per saved word; PDF opens the print dialog (Playwright sees the `window.print` call)
+- **Owner:** on the A54, export CSV and PDF, open both from the share sheet, and print or "save as PDF" the PDF once.
+
+#### 4.14 Easier / Harder on the lesson overview
+
+- **Branch:** `feat/level-nudge`
+- **Goal:** the user can nudge one lesson's level one step easier or harder (D20).
+- **Depends on:** 4.13
+- **Scope:** `Lesson.level` (migration: existing lessons get the profile level); `startLesson` stores `profile.level`; core `nudgeLevel(level, direction)` (never below A1 or above C2); two buttons on `LessonOverviewScreen` that change only this lesson's level before its first section starts; the story request uses `lesson.level`.
+- **Not in scope:** automatic level suggestions (needs history, later).
+- **Done when:**
+  - core tests: B2 easier → B1, A1 easier stays A1, C2 harder stays C2
+  - stories `Screens/LessonOverview`: Default, AtLowest, AtHighest, AfterStart (buttons hidden)
+  - `e2e/lesson-level.mjs`: Harder on the overview shows C1, the lesson keeps C1 after a reload, the profile level is still B2
+
+#### 4.15 Hint after the second lesson of a day
+
+- **Branch:** `feat/second-lesson-hint`
+- **Goal:** after the second finished lesson of a local day, Chunk says one short dry line (D21).
+- **Depends on:** 4.14
+- **Scope:** core `lessonsFinishedOn(lessons, day)`; the lesson summary shows a `TutorQuote` with the line when the count reaches 2 (copy: owner writes it).
+- **Not in scope:** any daily limit.
+- **Done when:**
+  - core test for counting by local day across midnight
+  - story `Screens/LessonSummary` SecondLessonToday
+  - `e2e/second-lesson.mjs`: two demo lessons the same day → the line shows on the second summary only
+
+#### 4.16 Menu
+
+- **Branch:** `feat/menu`
+- **Goal:** the burger menu matches `Menu.dc.html`, and every item opens a real screen.
+- **Depends on:** 4.15
+- **Scope:** profile row at the top (guest name and rank), badges with counts on Review (due words) and Word bank (total), version line from the app config, Help & feedback item (opens Settings until a help page exists), no Log out for a guest. The dev-only "Undo all sections" item stays (development builds only, owner 2026-12-09) until the real AI works (step 5.4 removes it). Delete `app/[page].tsx`, `PlaceholderScreen`, `TabPlaceholder` and `page-titles.ts` if nothing uses them.
+- **Not in scope:** sign-in and log out (Phase 5).
+- **Done when:**
+  - stories `Components/Drawer` WithBadges and WithProfile
+  - `e2e/navigation.mjs` (updated): every menu item and every tab opens a screen that is not a placeholder; the Review badge shows the due count from 4.2
+  - `grep -r PlaceholderScreen apps/app/src apps/app/app` finds nothing
+
+#### 4.17 Phase 4 report
+
+- **Branch:** `chore/phase-4-review`
+- **Goal:** the owner can check Phase 4 in one place.
+- **Depends on:** 4.16
+- **Scope:** "Phase 4 report" in `docs/progress.md` (section 2d step 10): table of steps, the owner decisions as built, owner actions (A54 run of every new screen, the copy still marked `[COPY: …]`), questions.
+- **Done when:** the report lists every step with status and evidence link; `npx nx run @daily-chunk/app:e2e` passes on `main` plus this branch; `npm run test:ci` passes.
+- **Owner:** run every Phase 4 screen on the A54; write the missing copy.
 
 ### Phase 5: backend
 
@@ -482,7 +758,7 @@ Phase goal: words are normalised and lessons generated by Gemini through Supabas
 | 5.1  | Decide local (Supabase CLI, needs Docker Desktop) or cloud Supabase (D19); a test Edge Function that imports a `core` type through the Deno import map (D18). | `supabase functions serve` + `curl` returns the typed response; `deno check` passes.        |
 | 5.2  | Schema + row-level security migrations; CI runs them against local Supabase.                                                                                  | Migration test: a user can't read another user's rows.                                      |
 | 5.3  | `normalise` Edge Function (Gemini Flash), replacing its mock.                                                                                                 | Contract test with recorded Gemini responses; app uses it behind the same `core` interface. |
-| 5.4  | `story` + gap sentences + native sentences function.                                                                                                          | Same as 5.3.                                                                                |
+| 5.4  | `story` + gap sentences + native sentences function. Remove the dev-only "Undo all sections" menu item (kept until real lessons exist, owner 2026-12-09).     | Same as 5.3.                                                                                |
 | 5.5  | Translation check function.                                                                                                                                   | Same as 5.3.                                                                                |
 | 5.6  | Pronunciation score function.                                                                                                                                 | Same as 5.3.                                                                                |
 | 5.7  | Google sign-in, guest → account upload.                                                                                                                       | Sign in on web; local words appear in Postgres.                                             |

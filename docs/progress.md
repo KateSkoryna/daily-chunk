@@ -1131,3 +1131,28 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 - The public web app includes `/dev/storage-check` and `/dev/theme-check`; a button on `storage-check` overwrites the visitor's local profile with the demo one. Hide them in production?
 - Boss round at 5 finished lessons: Home then reads "Boss round in 0 lessons"; what should it show before step 4.4 builds the Boss round?
 - The same click path after "Undo all sections (dev)" once redirected to the section list without XP until a reload; not reproduced.
+
+## Phase 4: the other screens
+
+Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
+
+| Step                                        | Status | Branch                    |
+| ------------------------------------------- | ------ | ------------------------- |
+| 4.1 Review history in storage               | TODO   | `feat/review-history`     |
+| 4.2 Review screen                           | TODO   | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | TODO   | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | TODO   | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | TODO   | `feat/boss-core`          |
+| 4.6 Boss round screen                       | TODO   | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | TODO   | `feat/boss-unlock`        |
+| 4.8 Score tab                               | TODO   | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO   | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO   | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO   | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO   | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO   | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO   | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO   | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO   | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO   | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO   | `chore/phase-4-review`    |
