@@ -506,7 +506,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 - **Goal:** every SRS answer is saved as a `ReviewLog` row, so Review, Boss, Score and Stats can count from history.
 - **Depends on:** phase 3
 - **Scope:**
-  - Drizzle table `review_logs` (fields of `ReviewLog` in `packages/core/src/review-log.ts`) and a migration.
+  - Drizzle table `review_log` (singular, like `profile`, `word`, `lesson`) (fields of `ReviewLog` in `packages/core/src/review-log.ts`) and a migration.
   - `Storage` gets `reviewLogs: { list(): Promise<ReviewLog[]>; saveMany(logs: ReviewLog[]): Promise<void> }` (core type, Drizzle implementation, the in-memory test storage).
   - Core: `createReviewLog(word, wasCorrect, source, now)` returns the log with `stageBefore`/`stageAfter` from `scheduleAfterAnswer`.
   - Store: where a finished lesson already moves words in SRS, also save one log per word with `source: 'lesson'`. Store state gets `reviewLogs`, loaded in `load`.
@@ -514,7 +514,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 - **Done when:**
   - core test `createReviewLog` covers a correct and a wrong answer (stages from `scheduleAfterAnswer`)
   - an app store test (`tests/app-store.test.ts`) finishes a lesson with 3 words and finds 3 logs with `source: 'lesson'` in storage
-  - `npx nx run @daily-chunk/app:e2e` passes; `e2e/storage.mjs` checks that `review_logs` exists after migrate
+  - `npx nx run @daily-chunk/app:e2e` passes; `e2e/storage.mjs` checks that `review_log` exists after migrate
   - a fresh database (`/dev/storage-check`) and an existing one from Phase 3 both migrate without errors (record both runs)
 
 #### 4.2 Review screen
