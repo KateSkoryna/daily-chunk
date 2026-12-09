@@ -56,9 +56,9 @@ try {
   assert.equal(await addButton.count(), 0);
 
   await page.reload();
-  await field(1).fill('Haus');
+  await field(1).fill('Katze');
   await field(2).fill('Baum');
-  await field(3).fill('Tisch');
+  await field(3).fill('Wolke');
   await checkButton.click();
   await page.getByText(/No words recognised/).waitFor();
   assert.equal(pathname(), '/');

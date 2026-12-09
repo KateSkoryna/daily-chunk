@@ -158,7 +158,7 @@ try {
   await page.getByText('+20 XP').first().waitFor();
 
   await page.goto(server.url);
-  for (const [index, word] of ['verspätet', 'Haus', 'Baum'].entries()) {
+  for (const [index, word] of ['verspätet', 'Katze', 'Baum'].entries()) {
     await page.getByRole('textbox', { name: `Word ${index + 1}` }).fill(word);
   }
   await page.getByRole('button', { name: 'Check my words' }).click();

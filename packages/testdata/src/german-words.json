@@ -1,0 +1,639 @@
+[
+  {
+    "lemma": "Apfel",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "masc",
+    "forms": "die Äpfel",
+    "sentence": "Ich esse jeden Tag einen Apfel.",
+    "sentenceTranslations": {
+      "ru": "Я ем по яблоку каждый день.",
+      "en": "I eat an apple every day."
+    },
+    "translations": {
+      "ru": "яблоко",
+      "en": "apple"
+    }
+  },
+  {
+    "lemma": "Tisch",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "masc",
+    "forms": "die Tische",
+    "sentence": "Das Buch liegt auf dem Tisch.",
+    "sentenceTranslations": {
+      "ru": "Книга лежит на столе.",
+      "en": "The book is on the table."
+    },
+    "translations": {
+      "ru": "стол",
+      "en": "table"
+    }
+  },
+  {
+    "lemma": "Freund",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "masc",
+    "forms": "die Freunde",
+    "sentence": "Mein Freund wohnt in Berlin.",
+    "sentenceTranslations": {
+      "ru": "Мой друг живёт в Берлине.",
+      "en": "My friend lives in Berlin."
+    },
+    "translations": {
+      "ru": "друг",
+      "en": "friend"
+    }
+  },
+  {
+    "lemma": "Schlüssel",
+    "partOfSpeech": "noun",
+    "level": "A2",
+    "gender": "masc",
+    "forms": "die Schlüssel",
+    "sentence": "Ich finde meinen Schlüssel nicht.",
+    "sentenceTranslations": {
+      "ru": "Я не могу найти свой ключ.",
+      "en": "I can't find my key."
+    },
+    "translations": {
+      "ru": "ключ",
+      "en": "key"
+    },
+    "tip": {
+      "ru": "Во множественном числе слово не меняется: «der Schlüssel» и «die Schlüssel».",
+      "en": "The word does not change in the plural: \"der Schlüssel\" and \"die Schlüssel\"."
+    }
+  },
+  {
+    "lemma": "Termin",
+    "partOfSpeech": "noun",
+    "level": "B1",
+    "gender": "masc",
+    "forms": "die Termine",
+    "sentence": "Ich habe morgen einen Termin beim Arzt.",
+    "sentenceTranslations": {
+      "ru": "У меня завтра приём у врача.",
+      "en": "I have an appointment with the doctor tomorrow."
+    },
+    "translations": {
+      "ru": "назначенное время, приём",
+      "en": "appointment"
+    }
+  },
+  {
+    "lemma": "Vorschlag",
+    "partOfSpeech": "noun",
+    "level": "B2",
+    "gender": "masc",
+    "forms": "die Vorschläge",
+    "sentence": "Sie hat einen guten Vorschlag gemacht.",
+    "sentenceTranslations": {
+      "ru": "Она сделала хорошее предложение.",
+      "en": "She made a good suggestion."
+    },
+    "translations": {
+      "ru": "предложение, совет",
+      "en": "suggestion"
+    }
+  },
+  {
+    "lemma": "Wettbewerb",
+    "partOfSpeech": "noun",
+    "level": "C1",
+    "gender": "masc",
+    "forms": "die Wettbewerbe",
+    "sentence": "Die Firma hat den Wettbewerb gewonnen.",
+    "sentenceTranslations": {
+      "ru": "Фирма выиграла конкурс.",
+      "en": "The company won the competition."
+    },
+    "translations": {
+      "ru": "конкурс, соревнование",
+      "en": "competition"
+    }
+  },
+  {
+    "lemma": "Tasche",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "fem",
+    "forms": "die Taschen",
+    "sentence": "Die Tasche ist sehr schwer.",
+    "sentenceTranslations": {
+      "ru": "Сумка очень тяжёлая.",
+      "en": "The bag is very heavy."
+    },
+    "translations": {
+      "ru": "сумка",
+      "en": "bag"
+    }
+  },
+  {
+    "lemma": "Küche",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "fem",
+    "forms": "die Küchen",
+    "sentence": "Wir essen in der Küche.",
+    "sentenceTranslations": {
+      "ru": "Мы едим на кухне.",
+      "en": "We eat in the kitchen."
+    },
+    "translations": {
+      "ru": "кухня",
+      "en": "kitchen"
+    }
+  },
+  {
+    "lemma": "Schwester",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "fem",
+    "forms": "die Schwestern",
+    "sentence": "Meine Schwester ist älter als ich.",
+    "sentenceTranslations": {
+      "ru": "Моя сестра старше меня.",
+      "en": "My sister is older than me."
+    },
+    "translations": {
+      "ru": "сестра",
+      "en": "sister"
+    }
+  },
+  {
+    "lemma": "Rechnung",
+    "partOfSpeech": "noun",
+    "level": "A2",
+    "gender": "fem",
+    "forms": "die Rechnungen",
+    "sentence": "Können wir bitte die Rechnung haben?",
+    "sentenceTranslations": {
+      "ru": "Можно нам, пожалуйста, счёт?",
+      "en": "Could we have the bill, please?"
+    },
+    "translations": {
+      "ru": "счёт",
+      "en": "bill"
+    }
+  },
+  {
+    "lemma": "Erfahrung",
+    "partOfSpeech": "noun",
+    "level": "B1",
+    "gender": "fem",
+    "forms": "die Erfahrungen",
+    "sentence": "Ich habe viel Erfahrung mit Kindern.",
+    "sentenceTranslations": {
+      "ru": "У меня большой опыт работы с детьми.",
+      "en": "I have a lot of experience with children."
+    },
+    "translations": {
+      "ru": "опыт",
+      "en": "experience"
+    }
+  },
+  {
+    "lemma": "Entscheidung",
+    "partOfSpeech": "noun",
+    "level": "B2",
+    "gender": "fem",
+    "forms": "die Entscheidungen",
+    "sentence": "Die Entscheidung fiel ihr schwer.",
+    "sentenceTranslations": {
+      "ru": "Решение далось ей нелегко.",
+      "en": "The decision was hard for her."
+    },
+    "translations": {
+      "ru": "решение",
+      "en": "decision"
+    }
+  },
+  {
+    "lemma": "Voraussetzung",
+    "partOfSpeech": "noun",
+    "level": "C1",
+    "gender": "fem",
+    "forms": "die Voraussetzungen",
+    "sentence": "Gute Deutschkenntnisse sind eine wichtige Voraussetzung.",
+    "sentenceTranslations": {
+      "ru": "Хорошее знание немецкого — важное условие.",
+      "en": "Good German skills are an important prerequisite."
+    },
+    "translations": {
+      "ru": "условие, предпосылка",
+      "en": "prerequisite"
+    }
+  },
+  {
+    "lemma": "Haus",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "neut",
+    "forms": "die Häuser",
+    "sentence": "Unser Haus hat einen kleinen Garten.",
+    "sentenceTranslations": {
+      "ru": "У нашего дома небольшой сад.",
+      "en": "Our house has a small garden."
+    },
+    "translations": {
+      "ru": "дом",
+      "en": "house"
+    }
+  },
+  {
+    "lemma": "Fenster",
+    "partOfSpeech": "noun",
+    "level": "A1",
+    "gender": "neut",
+    "forms": "die Fenster",
+    "sentence": "Bitte mach das Fenster zu.",
+    "sentenceTranslations": {
+      "ru": "Закрой, пожалуйста, окно.",
+      "en": "Please close the window."
+    },
+    "translations": {
+      "ru": "окно",
+      "en": "window"
+    }
+  },
+  {
+    "lemma": "Geschenk",
+    "partOfSpeech": "noun",
+    "level": "A2",
+    "gender": "neut",
+    "forms": "die Geschenke",
+    "sentence": "Das Geschenk ist für meine Mutter.",
+    "sentenceTranslations": {
+      "ru": "Подарок для моей мамы.",
+      "en": "The gift is for my mother."
+    },
+    "translations": {
+      "ru": "подарок",
+      "en": "gift"
+    }
+  },
+  {
+    "lemma": "Ergebnis",
+    "partOfSpeech": "noun",
+    "level": "B1",
+    "gender": "neut",
+    "forms": "die Ergebnisse",
+    "sentence": "Das Ergebnis hat uns überrascht.",
+    "sentenceTranslations": {
+      "ru": "Результат нас удивил.",
+      "en": "The result surprised us."
+    },
+    "translations": {
+      "ru": "результат",
+      "en": "result"
+    }
+  },
+  {
+    "lemma": "Angebot",
+    "partOfSpeech": "noun",
+    "level": "B1",
+    "gender": "neut",
+    "forms": "die Angebote",
+    "sentence": "Das Angebot gilt nur noch heute.",
+    "sentenceTranslations": {
+      "ru": "Предложение действует только сегодня.",
+      "en": "The offer is only valid today."
+    },
+    "translations": {
+      "ru": "предложение (товара, услуги)",
+      "en": "offer"
+    }
+  },
+  {
+    "lemma": "Verhältnis",
+    "partOfSpeech": "noun",
+    "level": "B2",
+    "gender": "neut",
+    "forms": "die Verhältnisse",
+    "sentence": "Sie hat ein gutes Verhältnis zu ihren Kollegen.",
+    "sentenceTranslations": {
+      "ru": "У неё хорошие отношения с коллегами.",
+      "en": "She has a good relationship with her colleagues."
+    },
+    "translations": {
+      "ru": "отношение, отношения",
+      "en": "relationship"
+    }
+  },
+  {
+    "lemma": "Gleichgewicht",
+    "partOfSpeech": "noun",
+    "level": "C1",
+    "gender": "neut",
+    "sentence": "Es ist schwer, das Gleichgewicht zu halten.",
+    "sentenceTranslations": {
+      "ru": "Трудно удерживать равновесие.",
+      "en": "It is hard to keep your balance."
+    },
+    "translations": {
+      "ru": "равновесие, баланс",
+      "en": "balance"
+    },
+    "tip": {
+      "ru": "У слова нет множественного числа.",
+      "en": "This word has no plural."
+    }
+  },
+  {
+    "lemma": "Eltern",
+    "partOfSpeech": "noun",
+    "level": "A2",
+    "gender": "plural",
+    "sentence": "Meine Eltern kommen am Samstag.",
+    "sentenceTranslations": {
+      "ru": "Мои родители приезжают в субботу.",
+      "en": "My parents are coming on Saturday."
+    },
+    "translations": {
+      "ru": "родители",
+      "en": "parents"
+    },
+    "tip": {
+      "ru": "Слово используется только во множественном числе.",
+      "en": "This word is only used in the plural."
+    }
+  },
+  {
+    "lemma": "gehen",
+    "partOfSpeech": "verb",
+    "level": "A1",
+    "forms": "geht, ging, ist gegangen",
+    "sentence": "Wir gehen heute Abend ins Kino.",
+    "sentenceTranslations": {
+      "ru": "Сегодня вечером мы идём в кино.",
+      "en": "We are going to the cinema tonight."
+    },
+    "translations": {
+      "ru": "идти, ходить",
+      "en": "to go"
+    }
+  },
+  {
+    "lemma": "trinken",
+    "partOfSpeech": "verb",
+    "level": "A1",
+    "forms": "trinkt, trank, hat getrunken",
+    "sentence": "Ich trinke jeden Morgen Kaffee.",
+    "sentenceTranslations": {
+      "ru": "Я каждое утро пью кофе.",
+      "en": "I drink coffee every morning."
+    },
+    "translations": {
+      "ru": "пить",
+      "en": "to drink"
+    }
+  },
+  {
+    "lemma": "kaufen",
+    "partOfSpeech": "verb",
+    "level": "A1",
+    "forms": "kauft, kaufte, hat gekauft",
+    "sentence": "Sie kauft frisches Brot.",
+    "sentenceTranslations": {
+      "ru": "Она покупает свежий хлеб.",
+      "en": "She is buying fresh bread."
+    },
+    "translations": {
+      "ru": "покупать",
+      "en": "to buy"
+    }
+  },
+  {
+    "lemma": "arbeiten",
+    "partOfSpeech": "verb",
+    "level": "A1",
+    "forms": "arbeitet, arbeitete, hat gearbeitet",
+    "sentence": "Er arbeitet in einem Krankenhaus.",
+    "sentenceTranslations": {
+      "ru": "Он работает в больнице.",
+      "en": "He works in a hospital."
+    },
+    "translations": {
+      "ru": "работать",
+      "en": "to work"
+    }
+  },
+  {
+    "lemma": "vergessen",
+    "partOfSpeech": "verb",
+    "level": "A2",
+    "forms": "vergisst, vergaß, hat vergessen",
+    "sentence": "Ich habe mein Passwort vergessen.",
+    "sentenceTranslations": {
+      "ru": "Я забыл свой пароль.",
+      "en": "I have forgotten my password."
+    },
+    "translations": {
+      "ru": "забывать",
+      "en": "to forget"
+    }
+  },
+  {
+    "lemma": "besuchen",
+    "partOfSpeech": "verb",
+    "level": "A2",
+    "forms": "besucht, besuchte, hat besucht",
+    "sentence": "Am Wochenende besuchen wir meine Oma.",
+    "sentenceTranslations": {
+      "ru": "На выходных мы навестим мою бабушку.",
+      "en": "We are visiting my grandma at the weekend."
+    },
+    "translations": {
+      "ru": "навещать, посещать",
+      "en": "to visit"
+    }
+  },
+  {
+    "lemma": "erklären",
+    "partOfSpeech": "verb",
+    "level": "B1",
+    "forms": "erklärt, erklärte, hat erklärt",
+    "sentence": "Kannst du mir die Regel erklären?",
+    "sentenceTranslations": {
+      "ru": "Ты можешь объяснить мне это правило?",
+      "en": "Can you explain the rule to me?"
+    },
+    "translations": {
+      "ru": "объяснять",
+      "en": "to explain"
+    }
+  },
+  {
+    "lemma": "sich entscheiden",
+    "partOfSpeech": "verb",
+    "level": "B2",
+    "forms": "entscheidet sich, entschied sich, hat sich entschieden",
+    "sentence": "Ich kann mich nicht entscheiden.",
+    "sentenceTranslations": {
+      "ru": "Я не могу решиться.",
+      "en": "I can't decide."
+    },
+    "translations": {
+      "ru": "решаться, принимать решение",
+      "en": "to decide"
+    },
+    "tip": {
+      "ru": "Глагол возвратный: «sich» стоит рядом с формой глагола, а в словаре идёт перед ним.",
+      "en": "The verb is reflexive: \"sich\" sits next to the verb form but comes first in the dictionary entry."
+    }
+  },
+  {
+    "lemma": "verhandeln",
+    "partOfSpeech": "verb",
+    "level": "C1",
+    "forms": "verhandelt, verhandelte, hat verhandelt",
+    "sentence": "Die Parteien verhandeln über den Preis.",
+    "sentenceTranslations": {
+      "ru": "Стороны ведут переговоры о цене.",
+      "en": "The parties are negotiating the price."
+    },
+    "translations": {
+      "ru": "вести переговоры",
+      "en": "to negotiate"
+    }
+  },
+  {
+    "lemma": "bewältigen",
+    "partOfSpeech": "verb",
+    "level": "C1",
+    "forms": "bewältigt, bewältigte, hat bewältigt",
+    "sentence": "Sie hat die Aufgabe problemlos bewältigt.",
+    "sentenceTranslations": {
+      "ru": "Она без проблем справилась с задачей.",
+      "en": "She managed the task without any problems."
+    },
+    "translations": {
+      "ru": "справляться, преодолевать",
+      "en": "to cope with"
+    }
+  },
+  {
+    "lemma": "groß",
+    "partOfSpeech": "adjective",
+    "level": "A1",
+    "forms": "größer, am größten",
+    "sentence": "Das Wohnzimmer ist sehr groß.",
+    "sentenceTranslations": {
+      "ru": "Гостиная очень большая.",
+      "en": "The living room is very big."
+    },
+    "translations": {
+      "ru": "большой, высокий",
+      "en": "big"
+    }
+  },
+  {
+    "lemma": "müde",
+    "partOfSpeech": "adjective",
+    "level": "A1",
+    "forms": "müder, am müdesten",
+    "sentence": "Ich bin heute sehr müde.",
+    "sentenceTranslations": {
+      "ru": "Сегодня я очень устал.",
+      "en": "I am very tired today."
+    },
+    "translations": {
+      "ru": "усталый",
+      "en": "tired"
+    }
+  },
+  {
+    "lemma": "billig",
+    "partOfSpeech": "adjective",
+    "level": "A2",
+    "forms": "billiger, am billigsten",
+    "sentence": "Das Hemd war ziemlich billig.",
+    "sentenceTranslations": {
+      "ru": "Рубашка была довольно дешёвой.",
+      "en": "The shirt was quite cheap."
+    },
+    "translations": {
+      "ru": "дешёвый",
+      "en": "cheap"
+    }
+  },
+  {
+    "lemma": "wichtig",
+    "partOfSpeech": "adjective",
+    "level": "A2",
+    "forms": "wichtiger, am wichtigsten",
+    "sentence": "Pünktlichkeit ist mir wichtig.",
+    "sentenceTranslations": {
+      "ru": "Пунктуальность для меня важна.",
+      "en": "Punctuality is important to me."
+    },
+    "translations": {
+      "ru": "важный",
+      "en": "important"
+    }
+  },
+  {
+    "lemma": "zuverlässig",
+    "partOfSpeech": "adjective",
+    "level": "B2",
+    "forms": "zuverlässiger, am zuverlässigsten",
+    "sentence": "Er ist ein sehr zuverlässiger Kollege.",
+    "sentenceTranslations": {
+      "ru": "Он очень надёжный коллега.",
+      "en": "He is a very reliable colleague."
+    },
+    "translations": {
+      "ru": "надёжный",
+      "en": "reliable"
+    }
+  },
+  {
+    "lemma": "selbstverständlich",
+    "partOfSpeech": "adjective",
+    "level": "C1",
+    "sentence": "Das ist doch selbstverständlich.",
+    "sentenceTranslations": {
+      "ru": "Это же само собой разумеется.",
+      "en": "That goes without saying."
+    },
+    "translations": {
+      "ru": "само собой разумеющийся",
+      "en": "self-evident"
+    }
+  },
+  {
+    "lemma": "trotzdem",
+    "partOfSpeech": "other",
+    "level": "B1",
+    "sentence": "Es regnet, aber wir gehen trotzdem spazieren.",
+    "sentenceTranslations": {
+      "ru": "Идёт дождь, но мы всё равно идём гулять.",
+      "en": "It is raining, but we are going for a walk anyway."
+    },
+    "translations": {
+      "ru": "всё равно, несмотря на это",
+      "en": "nevertheless"
+    }
+  },
+  {
+    "lemma": "obwohl",
+    "partOfSpeech": "other",
+    "level": "B1",
+    "sentence": "Er kam zur Arbeit, obwohl er krank war.",
+    "sentenceTranslations": {
+      "ru": "Он пришёл на работу, хотя был болен.",
+      "en": "He came to work although he was ill."
+    },
+    "translations": {
+      "ru": "хотя",
+      "en": "although"
+    },
+    "tip": {
+      "ru": "После «obwohl» глагол уходит в конец придаточного предложения.",
+      "en": "After \"obwohl\" the verb goes to the end of the clause."
+    }
+  }
+]
