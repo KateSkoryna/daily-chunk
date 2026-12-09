@@ -8,6 +8,7 @@ import { TabBar } from '../../src/components/TabBar/TabBar';
 import { drawerItems } from '../../src/features/navigation/drawer-items';
 import { mainTabs } from '../../src/features/navigation/main-tabs';
 import { MenuContext } from '../../src/features/navigation/menu-context';
+import { finishOpenLesson } from '../../src/state/finish-open-lesson';
 import { appStore } from '../../src/state/use-app-store';
 
 const tabScreenEdges = { top: true, bottom: false };
@@ -71,6 +72,18 @@ export default function TabsLayout() {
                 .getState()
                 .resetLessonProgress()
                 .then(() => router.replace('/'));
+            }}
+          />
+        ) : null}
+        {__DEV__ ? (
+          <Drawer.Item
+            label={t('menu.finishLesson')}
+            icon="check"
+            onPress={() => {
+              setIsMenuOpen(false);
+              void finishOpenLesson(appStore.getState).then(() =>
+                router.replace('/'),
+              );
             }}
           />
         ) : null}
