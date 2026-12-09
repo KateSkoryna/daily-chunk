@@ -60,28 +60,29 @@ Paths in `DESIGN.md` like `src/languages/` and `src/i18n/` mean `packages/langua
 - Never commit, push, open a PR or merge unless the user says so in chat. Each step is left uncommitted for the user's review; commit only after their OK. The user always merges.
 - One step per branch (phase 2 is the exception: one branch `feat/phase-2-screens`, one commit per step, one PR at the end). Before handing a step to the user: run tests, run `npm run test:ci` (CI's Ubuntu image in Docker; stories can pass on macOS and fail on CI), then a reviewer subagent with a fresh context checks tests/lint/typecheck, design rules + metas, language rules, and a browser run against the `.dc.html`. Fix its findings first, and fix any `test:ci` failure before the push.
 - Explain new concepts in chat when they first come up and add a short `docs/learn/<topic>.md` note in the same branch.
+- Expo skills (plugin `expo@claude-plugins-official`): before a step that touches routes, data fetching, animation, EAS builds, store releases, EAS Update, hosting or an SDK upgrade, load the matching skill (`expo-router`, `expo-data-fetching`, `expo-animation`, `eas-app-stores`, `expo-dev-client`, `eas-update`, `eas-hosting`, `expo-upgrade`). They are reference only: this file, `DESIGN.md` and `plan.md` win on any conflict. Never use `expo-native-ui`, `expo-design-system` or `expo-ui` without asking the user first (they conflict with `DESIGN.md`, NativeWind and React Native Reusables).
 - Shared packages export TypeScript source; every consumer lists the packages it imports in its `package.json`.
 
 ## Commands
 
 Run from the repo root.
 
-| Command                                                           | What it does                                                                   |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `npm ci`                                                          | Install exactly what `package-lock.json` says                                  |
-| `npm start`                                                       | Expo dev server, QR code for Expo Go                                           |
-| `npm run web`                                                     | Run the app in the browser                                                     |
-| `npm run android`                                                 | Run on an Android device or emulator                                           |
-| `npx nx run-many -t lint typecheck check-meta`                    | Lint, typecheck and component meta check for every project                     |
-| `npm test`                                                        | All tests: packages in Node, stories in headless Chromium (needs Playwright)   |
-| `cd apps/app && npm run check-meta`                               | Component meta check only                                                      |
-| `npm run storybook`                                               | Storybook dev server on port 6006                                              |
-| `npx nx run @daily-chunk/app:build-storybook`                     | Build Storybook into `apps/app/storybook-static`                               |
-| `npx nx run @daily-chunk/app:export:web`                          | Build the web app into `apps/app/dist`                                         |
-| `npx prettier --check .` / `npm run format`                       | Check / fix formatting                                                         |
-| `cd apps/app && npx eas-cli deploy --export-dir storybook-static` | Manual Storybook preview deploy (needs `eas login`); CI does this after checks |
+| Command                                               | What it does                                                                                         |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm ci`                                              | Install exactly what `package-lock.json` says                                                        |
+| `npm start`                                           | Expo dev server, QR code for Expo Go                                                                 |
+| `npm run web`                                         | Run the app in the browser                                                                           |
+| `npm run android`                                     | Run on an Android device or emulator                                                                 |
+| `npx nx run-many -t lint typecheck check-meta`        | Lint, typecheck and component meta check for every project                                           |
+| `npm test`                                            | All tests: packages in Node, stories in headless Chromium (needs Playwright)                         |
+| `cd apps/app && npm run check-meta`                   | Component meta check only                                                                            |
+| `npm run storybook`                                   | Storybook dev server on port 6006                                                                    |
+| `npx nx run @daily-chunk/app:build-storybook`         | Build Storybook into `apps/app/storybook-static`                                                     |
+| `npx nx run @daily-chunk/app:export:web`              | Build the web app into `apps/app/dist`                                                               |
+| `npx prettier --check .` / `npm run format`           | Check / fix formatting                                                                               |
+| `cd apps/app && npx eas-cli deploy --export-dir dist` | Manual web app preview deploy (needs `eas login`, run `export:web` first); CI does this after checks |
 
-First time on a new machine: `cd apps/app && npx playwright install chromium`. CI runs the same checks as four parallel jobs (`format`, `lint-typecheck`, `test`, `build`) plus `deploy-storybook`.
+First time on a new machine: `cd apps/app && npx playwright install chromium`. CI runs the same checks as four parallel jobs (`format`, `lint-typecheck`, `test`, `build`) plus two deploy jobs that run after them: `deploy-web` (the web app to EAS Hosting: preview per PR, production on `main`) and `deploy-storybook` (Storybook to GitHub Pages, `main` only, https://kateskoryna.github.io/daily-chunk/).
 
 ## CI/CD and secrets
 
