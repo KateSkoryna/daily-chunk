@@ -2,9 +2,9 @@ import {
   firstTranslationDifference,
   type AiService,
   type NormalisedWord,
-  type Word,
 } from '@daily-chunk/core';
 import { getTargetLanguagePack } from '@daily-chunk/languages';
+import { germanWords } from '@daily-chunk/testdata';
 
 import { crosswordPuzzleFor } from '../mocks/crossword';
 import { gapFills } from '../mocks/gap-fill';
@@ -16,22 +16,28 @@ import {
 } from '../mocks/lesson-tasks';
 import { demoWords } from '../mocks/words';
 
-function findDemoWord(
+type KnownWord = Omit<NormalisedWord, 'typedText' | 'wasPluralised'>;
+
+const knownWords: readonly KnownWord[] = [...demoWords, ...germanWords];
+
+function findKnownWord(
   typedWord: string,
-): { word: Word; wasPluralised: boolean } | undefined {
+): { word: KnownWord; wasPluralised: boolean } | undefined {
   const typedLowerCase = typedWord.toLowerCase();
-  const exactMatch = demoWords.find(
+  const exactMatch = knownWords.find(
     (word) => word.lemma.toLowerCase() === typedLowerCase,
   );
   if (exactMatch) return { word: exactMatch, wasPluralised: false };
-  const pluralMatch = demoWords.find((word) =>
-    word.forms?.toLowerCase().endsWith(` ${typedLowerCase}`),
+  const pluralMatch = knownWords.find(
+    (word) =>
+      word.partOfSpeech === 'noun' &&
+      word.forms?.toLowerCase().endsWith(` ${typedLowerCase}`),
   );
   return pluralMatch && { word: pluralMatch, wasPluralised: true };
 }
 
 function toNormalisedWord(
-  word: Word,
+  word: KnownWord,
   typedText: string,
   wasPluralised: boolean,
 ): NormalisedWord {
@@ -57,7 +63,7 @@ export function createMockAiService(): AiService {
         .map((line) => line.trim())
         .filter(Boolean);
       const words = typedWords.flatMap((typedWord) => {
-        const match = findDemoWord(typedWord);
+        const match = findKnownWord(typedWord);
         return match
           ? [toNormalisedWord(match.word, typedWord, match.wasPluralised)]
           : [];
@@ -88,15 +94,18 @@ export function createMockAiService(): AiService {
     },
 
     async generateAnswerExercises({ languages, words }) {
-      const exercises = words.flatMap((word) =>
-        answerExercises
-          .filter((exercise) => exercise.lemma === word.lemma)
-          .map(({ lemma, translations, ...exercise }) => ({
-            ...exercise,
-            wordId: word.id,
-            translation: translations[languages.nativeLanguage],
-          })),
+      const [firstWord] = words;
+      if (!firstWord) return { exercises: [] };
+      const lessonExercises = answerExercises.filter((exercise) =>
+        words.some((word) => word.lemma === exercise.lemma),
       );
+      const exercises = (
+        lessonExercises.length > 0 ? lessonExercises : answerExercises
+      ).map(({ lemma, translations, ...exercise }) => ({
+        ...exercise,
+        wordId: words.find((word) => word.lemma === lemma)?.id ?? firstWord.id,
+        translation: translations[languages.nativeLanguage],
+      }));
       return { exercises };
     },
 

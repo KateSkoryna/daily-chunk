@@ -40,6 +40,37 @@ describe('mock AI service', () => {
     expect(words[0]).toMatchObject({ typedText: 'Bahnhöfe', gender: 'masc' });
   });
 
+  it('knows the forty test words as well as the demo words', async () => {
+    const { words } = await ai.normaliseWords({
+      languages: english,
+      typedText: 'Äpfel\nsich entscheiden\neltern\nobwohl\nUnbekannt',
+    });
+
+    expect(words.map((word) => word.lemma)).toEqual([
+      'Apfel',
+      'sich entscheiden',
+      'Eltern',
+      'obwohl',
+    ]);
+    expect(words.map((word) => word.wasPluralised)).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(words[2]).toMatchObject({ gender: 'plural', forms: undefined });
+    expect(words[3]?.tip?.en).toContain('end of the clause');
+  });
+
+  it('does not take a verb or adjective form for a plural', async () => {
+    const { words } = await ai.normaliseWords({
+      languages: english,
+      typedText: 'gegangen\ngröße',
+    });
+
+    expect(words).toEqual([]);
+  });
+
   it('finds words typed in lower case and keeps the dictionary spelling', async () => {
     const { words } = await ai.normaliseWords({
       languages: russian,
@@ -253,10 +284,29 @@ describe('mock AI service', () => {
     expect(answerProblems(exercises, demoWords, 'B2')).toEqual([]);
   });
 
-  it('gives no exercise for a word it does not know', async () => {
+  it('gives the designed exercises to the first word when it knows none of the lesson words', async () => {
+    const unknownWord = {
+      ...demoWords[0]!,
+      id: 'word-de-apfel',
+      lemma: 'Apfel',
+    };
+
     const { exercises } = await ai.generateAnswerExercises({
       languages: english,
-      words: [{ ...demoWords[0]!, lemma: 'Unbekannt' }],
+      words: [unknownWord],
+      level: 'B2',
+    });
+
+    expect(exercises.length).toBeGreaterThan(0);
+    expect(
+      exercises.every((exercise) => exercise.wordId === unknownWord.id),
+    ).toBe(true);
+  });
+
+  it('gives no exercise when the lesson has no word', async () => {
+    const { exercises } = await ai.generateAnswerExercises({
+      languages: english,
+      words: [],
       level: 'B2',
     });
 
