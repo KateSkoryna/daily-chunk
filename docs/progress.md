@@ -760,26 +760,26 @@ Status: final, all steps `DONE`. One branch `feat/phase-2-screens`, one PR.
 
 Branches are one per step (phase 3 is back to the normal rule).
 
-| Step  | Status | Branch                   |
-| ----- | ------ | ------------------------ |
-| 3.1   | DONE   | `feat/navigation-shell`  |
-| 3.2   | DONE   | `feat/storage`           |
-| 3.3   | DONE   | `feat/srs-scheduler`     |
-| 3.4   | DONE   | `feat/ai-mocks`          |
-| 3.5   | DONE   | `feat/home-screen`       |
-| 3.6   | DONE   | `feat/confirm-screen`    |
-| 3.7   | DONE   | `feat/flashcards-screen` |
-| 3.8   | DONE   | `feat/listen-screen`     |
-| 3.9   | DONE   | `feat/read-screen`       |
-| 3.9b  | DONE   | `feat/tips-lamp`         |
-| 3.9c  | DONE   | `feat/word-chips-input`  |
-| 3.9d  | DONE   | `feat/read-quiz`         |
-| 3.10  | DONE   | `feat/answer-screen`     |
-| 3.10b | DONE   | `feat/crossword-screen`  |
-| 3.11  | DONE   | `feat/gap-fill-screen`   |
-| 3.12  | DONE   | `feat/translate-screen`  |
-| 3.13  | DONE   | `feat/done-screen`       |
-| 3.14  | TODO   | `chore/phase-3-review`   |
+| Step  | Status        | Branch                   |
+| ----- | ------------- | ------------------------ |
+| 3.1   | DONE          | `feat/navigation-shell`  |
+| 3.2   | DONE          | `feat/storage`           |
+| 3.3   | DONE          | `feat/srs-scheduler`     |
+| 3.4   | DONE          | `feat/ai-mocks`          |
+| 3.5   | DONE          | `feat/home-screen`       |
+| 3.6   | DONE          | `feat/confirm-screen`    |
+| 3.7   | DONE          | `feat/flashcards-screen` |
+| 3.8   | DONE          | `feat/listen-screen`     |
+| 3.9   | DONE          | `feat/read-screen`       |
+| 3.9b  | DONE          | `feat/tips-lamp`         |
+| 3.9c  | DONE          | `feat/word-chips-input`  |
+| 3.9d  | DONE          | `feat/read-quiz`         |
+| 3.10  | DONE          | `feat/answer-screen`     |
+| 3.10b | DONE          | `feat/crossword-screen`  |
+| 3.11  | DONE          | `feat/gap-fill-screen`   |
+| 3.12  | DONE          | `feat/translate-screen`  |
+| 3.13  | DONE          | `feat/done-screen`       |
+| 3.14  | WAITING-OWNER | `chore/phase-3-review`   |
 
 ### 3.1 Navigation shell
 
@@ -993,6 +993,17 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Review: 0 blocking, 3 medium, 3 low. Fixed: `SectionDoneScreen` meta, this entry, the e2e check counts "Tomorrow".
 - Evidence: `npx nx run-many -t lint typecheck check-meta` → exit 0; `npx prettier --check .` → exit 0; `npm test` → 171 files, 622 tests passed; `npx nx run @daily-chunk/app:e2e` → 11 e2e passed; `npm run test:ci` → passed. Screenshot at 390 wide checked.
 
+### 3.14 Web app preview per PR and phase review (branch `chore/phase-3-review`)
+
+- CI: the `deploy-storybook` job is now `deploy-web`: after the four checks it exports the web app (`npx nx run @daily-chunk/app:export:web`) and deploys `apps/app/dist` with `eas-cli@27.5.0 deploy` (PR: a preview URL, commented on the PR as "Web app preview …"; push to `main`: `--prod`). Same rules as before: only pushes to `main` and PRs from this repository, `EXPO_TOKEN` only in the deploy step, build step without secrets, `contents: read` plus `pull-requests: write` on this job only. PRs no longer get a Storybook preview.
+- Secrets (owner request, chat): `eas-cli@27.5.0` is now installed in its own step with no token (`npm install --prefix "$RUNNER_TEMP/eas" --ignore-scripts`), and the deploy step runs the installed binary, so `EXPO_TOKEN` is never present while anything is downloaded. Before, `npx --yes eas-cli@27.5.0` downloaded it inside the step that had the token. Checked: `actionlint` passes; the same install works locally and `eas --version` prints 27.5.0.
+- Owner request (chat, same day): Storybook stays public. The `build` job now also runs `build-storybook` and, on a push to `main`, uploads it; a new `deploy-storybook` job publishes it with `actions/deploy-pages@v5.0.1` to https://kateskoryna.github.io/daily-chunk/ after the four checks. It has `pages: write` and `id-token: write` only, runs no repository code and uses no secret. Checked: `actionlint` passes; the built Storybook served from a `/daily-chunk/` subfolder loads a sample of 8 stories and all 4 fonts with no failed request. Not checked: the deploy itself, which first runs on `main`.
+- The export writes `dist/_expo/.routes.json` with `Cross-Origin-Embedder-Policy: credentialless` and `Cross-Origin-Opener-Policy: same-origin`, which the web storage (SQLite) needs; whether EAS Hosting serves them has to be seen on the first deployed preview.
+- Evidence: `actionlint` → exit 0; `npx prettier --check .` → exit 0; `npx nx run-many -t lint typecheck check-meta` → exit 0; `npx nx run @daily-chunk/app:e2e`: the full loop on the web (flashcards, crossword, listen, read, answer, gap fill, translate, the lesson end, Home with the new XP and `1/5`, still there after a reload) → 11 e2e passed.
+- Review: 0 blocking, 3 medium, 3 low. Fixed: `plan.md` and `docs/learn/eas.md` name `deploy-web`. Left for the owner (the file is yours): `CLAUDE.md` still lists a manual Storybook deploy to EAS (`--export-dir storybook-static`) and only the job `deploy-storybook`; the command should say `--export-dir dist` (run `export:web` first) and the CI line should name `deploy-web` and `deploy-storybook`.
+- Evidence after the review fixes: `npm run test:ci` (Ubuntu image) → 16 i18n, 159 core, 622 app passed, 11 e2e passed.
+- Owner: after the PR opens, check that the `deploy-web` job posts a preview link and that the preview works (add words, finish a lesson, reload: the data stays); run the full loop on the A54.
+
 ### Repeat buttons in Listen (owner request 2026-12-01)
 
 - Record, stop and play in the Repeat tab are `size-control`, like the buttons of the Listen tab (`RecordButton` `small` is now 3.5rem).
@@ -1080,3 +1091,43 @@ Branches are one per step (phase 3 is back to the normal rule).
 - Found on the A54: after finishing the flashcards and coming back from the next task, only the last card was left and Again seemed dead (the session stayed at its end, with one card in the queue). Now the Flashcards task starts again from card 1 when it is shown again after it was finished (the same for Listen), using the focus of the screen. The e2e goes back from Listen and checks "Card 1 of 3", no "Again" count, and that Again works. The result of the first run stays saved until the task is finished again.
 - **Owner decision (replaces the Again rules above, "strange logic, it should be just previous and next cards"):** the Flashcards task is a plain walk through the cards. "← Previous" (disabled on the first card) and "Next →"; "Next" on the last card saves the result and opens the next task. Removed: the Again button, the queue, the "Again: N" label and `againCount`; the saved result is every card as seen (`flashcards 3/3`). `core`: `flashcards.ts` rewritten (`nextFlashcard`, `previousFlashcard`, `isFirstFlashcard`, `isLastFlashcard`, `flashcardResult`; 6 tests). `FlashcardsScreen` props `isFirstCard` and `onPrevious` replace `againCount` and `onAgain` (meta, stories `Default` and `FirstCard`). Strings: `flashcards.previous` "← Previous" / «← Предыдущая» (**the Russian is mine, please read it**); `flashcards.again` and `flashcards.againCount` are gone. The `again` Button variant stays in the design system (not used by this screen now). The e2e goes Next, Previous, through all cards, finishes, comes back and starts again from card 1.
 - Evidence after this change: `npx nx run-many -t lint typecheck check-meta --skip-nx-cache` → exit 0; `npm test` → 8 languages, 16 i18n, 74 core, 324 app; `npx nx run @daily-chunk/app:e2e --skip-nx-cache` → navigation, storage, home, flashcards and listen e2e passed.
+
+## Phase 3 report
+
+Status: all steps `DONE` except 3.14, which waits for the owner (the preview check and the A54 run). One branch per step, merged by the owner.
+
+| Step | Status        | In one line                                                                 |
+| ---- | ------------- | --------------------------------------------------------------------------- |
+| 3.1  | DONE          | Navigation shell: tabs, menu, lesson stack                                  |
+| 3.2  | DONE          | Storage on `expo-sqlite` and Drizzle, migrations                            |
+| 3.3  | DONE          | Spaced repetition scheduler, XP and streak rules in `core`                  |
+| 3.4  | DONE          | Mock AI service in the languages of the profile                             |
+| 3.5  | DONE          | Home on real storage                                                        |
+| 3.6  | DONE          | Confirm screen                                                              |
+| 3.7  | DONE          | Flashcards                                                                  |
+| 3.8  | DONE          | Listen & shadow                                                             |
+| 3.9  | DONE          | Read the story (3.9b tips lamp, 3.9c word fields, 3.9d read text and quiz)  |
+| 3.10 | DONE          | Answer task (3.10b Crossword)                                               |
+| 3.11 | DONE          | Gap fill                                                                    |
+| 3.12 | DONE          | Translate                                                                   |
+| 3.13 | DONE          | Section done screen and lesson summary: DONE blocks, star, bonuses, summary |
+| 3.14 | WAITING-OWNER | Web app preview per PR (`deploy-web`), this report                          |
+
+### Evidence
+
+- The whole loop runs on the web in `npx nx run @daily-chunk/app:e2e` (11 scripts), from adding words to the lesson end and Home with the new XP, and survives a reload.
+- Every screen is a controlled component with a meta and stories; stories run in English and in Russian.
+- Extra work the owner asked for during the phase: section done screen with XP rules, dev reset of the sections, faster Continue lesson, web storage timeout fix, real Boss progress on Home, `LessonSummary`.
+
+### Owner actions (in order)
+
+1. Before merging, switch Pages on: GitHub → Settings → Pages → Source: "GitHub Actions" (without it `deploy-storybook` fails on `main`). After merging, open https://kateskoryna.github.io/daily-chunk/. If that job failed because Pages was off, "Re-run failed jobs" works for one day (the artifact expires); after that, re-run all jobs.
+1. Open the PR of this branch, wait for `deploy-web`, open the preview link and check that adding words, a finished lesson and a reload work (the headers in `.routes.json`).
+1. Run the full loop on the A54.
+1. Read the Russian strings written during the phase (marked "the Russian is mine" in the steps).
+
+### Questions
+
+- The public web app includes `/dev/storage-check` and `/dev/theme-check`; a button on `storage-check` overwrites the visitor's local profile with the demo one. Hide them in production?
+- Boss round at 5 finished lessons: Home then reads "Boss round in 0 lessons"; what should it show before step 4.4 builds the Boss round?
+- The same click path after "Undo all sections (dev)" once redirected to the section list without XP until a reload; not reproduced.
