@@ -271,7 +271,8 @@
     "boss": "Босс-раунд",
     "settings": "Настройки",
     "help": "Помощь и отзывы",
-    "resetSections": "Сбросить разделы (dev)"
+    "resetSections": "Сбросить разделы (dev)",
+    "finishLesson": "Закончить урок (dev)"
   },
   "leaveSection": {
     "title": "Точно выйти из раздела?",

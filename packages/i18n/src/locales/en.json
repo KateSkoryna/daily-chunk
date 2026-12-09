@@ -257,7 +257,8 @@
     "boss": "Boss round",
     "settings": "Settings",
     "help": "Help & feedback",
-    "resetSections": "Undo all sections (dev)"
+    "resetSections": "Undo all sections (dev)",
+    "finishLesson": "Finish open lesson (dev)"
   },
   "leaveSection": {
     "title": "Leave this section?",
