@@ -43,6 +43,13 @@
       "when": 1796136412489,
       "tag": "0005_lesson_xp_only",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796823832357,
+      "tag": "0006_create_review_log",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import type {
   LessonTaskType,
   TaskResult,
   PartOfSpeech,
+  ReviewSource,
   ReviewStage,
   Translations,
 } from '@daily-chunk/core';
@@ -64,4 +65,14 @@ export const lessonTable = sqliteTable('lesson', {
   startedAt: text('started_at'),
   lastOpenedAt: text('last_opened_at'),
   completedAt: text('completed_at'),
+});
+
+export const reviewLogTable = sqliteTable('review_log', {
+  id: text('id').primaryKey(),
+  wordId: text('word_id').notNull(),
+  source: text('source').$type<ReviewSource>().notNull(),
+  wasCorrect: integer('was_correct', { mode: 'boolean' }).notNull(),
+  stageBefore: integer('stage_before').$type<ReviewStage>().notNull(),
+  stageAfter: integer('stage_after').$type<ReviewStage>().notNull(),
+  reviewedAt: text('reviewed_at').notNull(),
 });

@@ -163,4 +163,51 @@ describe('runMigrations', () => {
       sqlite.prepare('SELECT xp_earned, last_opened_at FROM lesson').get(),
     ).toMatchObject({ xp_earned: 20, last_opened_at: null });
   });
+
+  it('adds the review log table to a Phase 3 database and keeps its words, lessons and profile', async () => {
+    const { sqlite, database, columns } = createDatabase();
+    await runMigrations(database, appMigrations(6));
+    sqlite.exec(`
+      INSERT INTO profile (id, target_language, native_language, app_language, current_streak, longest_streak, created_at, updated_at)
+        VALUES ('profile', 'de', 'ru', 'ru', 3, 3, '2026-11-20', '2026-11-20');
+      INSERT INTO word (id, target_language, lemma, part_of_speech, sentence, sentence_translations, translations, review_stage, created_at, updated_at)
+        VALUES ('word-de-gleis', 'de', 'Gleis', 'noun', 'Das Gleis ist frei.', '{}', '{}', 1, '2026-11-20', '2026-11-20');
+      INSERT INTO lesson (id, number, word_ids, task_results, xp_earned, started_at, completed_at)
+        VALUES ('lesson-1', 1, '["word-de-gleis"]', '{}', 240, '2026-11-20', '2026-11-20');
+    `);
+    expect(columns('review_log')).toEqual([]);
+
+    await runMigrations(database, appMigrations(7));
+
+    expect(columns('review_log')).toEqual([
+      'id',
+      'word_id',
+      'source',
+      'was_correct',
+      'stage_before',
+      'stage_after',
+      'reviewed_at',
+    ]);
+    expect(sqlite.prepare('SELECT id FROM word').get()).toMatchObject({
+      id: 'word-de-gleis',
+    });
+    expect(sqlite.prepare('SELECT xp_earned FROM lesson').get()).toMatchObject({
+      xp_earned: 240,
+    });
+    expect(
+      sqlite.prepare('SELECT current_streak FROM profile').get(),
+    ).toMatchObject({ current_streak: 3 });
+    expect(
+      sqlite.prepare('SELECT COUNT(*) AS total FROM review_log').get(),
+    ).toMatchObject({ total: 0 });
+  });
+
+  it('creates every table, including the review log, in a new database', async () => {
+    const { database, columns } = createDatabase();
+
+    await runMigrations(database, appMigrations(journal.entries.length));
+
+    expect(columns('review_log')).toContain('word_id');
+    expect(columns('word')).toContain('lemma');
+  });
 });

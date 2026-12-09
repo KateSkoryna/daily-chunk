@@ -10,6 +10,7 @@ export default function StorageCheck() {
     'loading',
   );
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [reviewLogCount, setReviewLogCount] = useState<number>();
   const [errorMessage, setErrorMessage] = useState<string>();
 
   const saveProfile = async () => {
@@ -29,6 +30,9 @@ export default function StorageCheck() {
       .then(getStorage)
       .then((storage) => storage.lessons.list())
       .then(setLessons)
+      .then(getStorage)
+      .then((storage) => storage.reviewLogs.list())
+      .then((logs) => setReviewLogCount(logs.length))
       .catch((error: unknown) => setErrorMessage(String(error)));
   }, []);
 
@@ -46,6 +50,11 @@ export default function StorageCheck() {
               ? `profile: ${loaded.id}, streak ${loaded.currentStreak}, ${loaded.languages.nativeLanguage} to ${loaded.languages.targetLanguage}`
               : 'profile: none'}
       </Text>
+      {reviewLogCount === undefined ? null : (
+        <Text className="font-content text-body text-muted-foreground">
+          {`review logs: ${reviewLogCount}`}
+        </Text>
+      )}
       {lessons.map((lesson) => (
         <Text
           key={lesson.id}

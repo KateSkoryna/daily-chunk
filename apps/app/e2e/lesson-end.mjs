@@ -144,6 +144,7 @@ try {
   step('keep it after a reload');
   await page.goto(`${server.url}/dev/storage-check`);
   await page.getByText('translate 0/3', { exact: false }).waitFor();
+  await page.getByText('review logs: 3').waitFor();
   await page.goto(server.url);
   await page.getByText('240', { exact: false }).first().waitFor();
 

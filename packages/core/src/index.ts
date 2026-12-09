@@ -23,10 +23,12 @@ export {
 } from './story-check';
 export type { StoryProblem } from './story-check';
 export type { QuizLanguage, QuizSession } from './quiz';
+export { createReviewLog } from './review-log';
 export type { ReviewLog, ReviewSource } from './review-log';
 export type {
   LessonStorage,
   ProfileStorage,
+  ReviewLogStorage,
   Storage,
   WordStorage,
 } from './storage';

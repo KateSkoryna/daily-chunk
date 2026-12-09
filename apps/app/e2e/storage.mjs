@@ -16,6 +16,7 @@ page.on('pageerror', (error) => problems.push(error.message));
 try {
   await page.goto(`${server.url}/dev/storage-check`);
   await page.getByText('profile: none').waitFor();
+  await page.getByText('review logs: 0').waitFor();
   assert.equal(
     await page.evaluate(() => crossOriginIsolated),
     true,
@@ -27,6 +28,7 @@ try {
 
   await page.reload();
   await page.getByText('profile: profile-demo, streak 12, ru to de').waitFor();
+  await page.getByText('review logs: 0').waitFor();
 
   assert.deepEqual(problems, []);
   console.log('storage e2e passed');
