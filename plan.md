@@ -488,7 +488,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 
 | #     | Question                                      | Decision                                                                                                                                                                                                                                                                                                            |
 | ----- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P4-1  | Review card for words without an article      | The translation is shown with two buttons from Flashcards: `Again` / `Knew it`. Nouns get the der/die/das picker from the design.                                                                                                                                                                                   |
+| P4-1  | Review card for words without an article      | Changed 2026-12-10: Review starts from the Home link "Start review · N words due" and runs one task per word (word order or typed gap fill, chosen by word and stage); the words are listed at the end; see 4.2. No `Again` / `Knew it` buttons.                                                                    |
 | P4-2  | Review when nothing is due                    | An empty state with a Chunk line (owner writes the copy) and a button back to Home. Home hides the "due for review" link at 0.                                                                                                                                                                                      |
 | P4-3  | Boss round parts A and B (only C is designed) | A "Type it": the native translation is shown, the user types the German word (nouns with article), ae/oe/ue/ss accepted. B "Pick 1 of 3": the German word is shown, pick the native translation. C "Build": the designed sentence builder with one trap tile.                                                       |
 | P4-4  | Boss round size, lives, result                | Words of the last 5 finished lessons. A: 10 items, B: 10, C: 5 (fewer if there are fewer words). 3 hearts; a wrong answer costs one; 0 hearts ends the round as failed (retry any time). Passed = all parts done with at least 1 heart. 10 XP per correct item. Answers go into SRS like Review (`source: 'boss'`). |
@@ -499,6 +499,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 | P4-9  | Chunk mode                                    | Removed. One tutor mode only; no Chunk mode section in Settings and no setting in the profile.                                                                                                                                                                                                                      |
 | P4-10 | Account "DATA" section                        | No delete account, no recordings, no plan row. One row: "Export words". The user picks CSV or PDF; CSV can be shared or saved, PDF can be shared, saved or printed (step 4.13b).                                                                                                                                    |
 | P4-11 | Onboarding content                            | Three short pages: level (A1–C2, default B2), daily goal (3/5/10/15 new words, default 5), weak skills (multi-select speaking, writing, listening, reading; none allowed). Shown once on first launch, skippable (defaults kept). Copy: owner writes it.                                                            |
+| P4-12 | Wrong answer in Review and Boss               | Changed 2026-12-10: the word keeps its stage and comes back the next day; it does not fall back to stage 1. A new word (stage 0) answered wrong goes to stage 1.                                                                                                                                                    |
 
 #### 4.1 Review history in storage
 
@@ -520,20 +521,20 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 #### 4.2 Review screen
 
 - **Branch:** `feat/review-screen`
-- **Goal:** `/review` shows the words due today one by one, in the design of `Review.dc.html`, and each answer moves the word in SRS and is logged.
+- **Goal:** Home shows "Start review · N words due"; it opens `/review`, which runs one task per word at once (word order or typed gap fill) and ends with the list of the words, got it and not yet. Each answer moves the word in SRS and is logged. The words are not shown before the tasks, so the tasks stay a test. (Changed by the owner on 2026-12-10; the first design was a single article card from `Review.dc.html`.)
 - **Depends on:** 4.1
 - **Expo skill:** `expo-router`
 - **Scope:**
-  - Core `review.ts`: `dueWords(words, now)` (due by `isDueForReview`, oldest `nextReviewAt` first), `createReviewSession(words)`, `answerReview(session, wasCorrect)`, `isReviewFinished(session)`.
-  - `ReviewScreen` (`src/features/review/`): header "DAILY REVIEW" + `n / total`, stage line ("LEARNING · INTERVAL 7 DAYS", "FROM LESSON 9"), native word, gap sentence, `ArticlePicker` for nouns, feedback line, NEXT CARD. Non-nouns and the empty state per P4-1 and P4-2. Last card → a short finish line and a button to Home.
+  - Core `review.ts`: `dueWords(words, now)` (due by `isDueForReview`, oldest `nextReviewAt` first), `createReviewSession(words)`, `answerReview(session, wasCorrect)`, `isReviewFinished(session)`, `reviewTaskFor(word)` (word order, or gap fill when the lemma stands in the word's sentence; chosen by stage and word id so a reload gives the same task), `matchesTypedAnswer(typed, answer, alternatives)` (case, spaces and the pack's typing alternatives). `scheduleAfterAnswer`: a wrong answer keeps the stage and asks again tomorrow (P4-12).
+  - Screens in `src/features/review/`: `ReviewTaskScreen` (frame: card count, stage line, prompt, feedback with ✓/✗ and the days to the next review, next button), `ReviewWordOrderTask` (translation, `SentenceBuilder`), `ReviewGapFillTask` (`GapFill` with `AnswerField` and Check), `ReviewDoneScreen` (score, the words in two groups, got it and not yet, Chunk line, button Home). New component `AnswerField` (single-line input).
   - Store action `answerReview(wordId, wasCorrect)`: `scheduleAfterAnswer`, save the word, save a log with `source: 'review'`.
-  - Route `app/review.tsx` (remove `review` from `page-titles.ts`); the Home link "N DUE FOR REVIEW" and the menu item open it.
+  - Route `app/review.tsx` (remove `review` from `page-titles.ts`); the Home link "Start review · N words due" (hidden at 0; `/review` with nothing due goes back to Home, no empty screen, owner 2026-12-10) and the menu item open it.
   - `e2e/finish-demo-lesson.mjs` helper taken out of `lesson-end.mjs` (that script then uses it).
-- **Not in scope:** Boss round, notifications, review of words not yet due.
+- **Not in scope:** Boss round, notifications, review of words not yet due, crossword or article tasks in Review.
 - **Done when:**
-  - core tests: due order, a correct answer moves the stage up, a wrong one back to 1 day, finished after the last card
-  - stories `Screens/Review`: Default (noun, not answered), Correct, Wrong, WithoutArticle, LastCard, Empty; each `play` checks the role and the visible state (✓/✗ text, not colour)
-  - `e2e/review.mjs`: finish the demo lesson, set the clock 1 day later, reload → Home shows "3 due for review" → open Review → answer one right and one wrong → reload → Review shows 1 card left and the two answered words have new `nextReviewAt` (read in the page through the store, or via the counts on screen)
+  - core tests: due order, a correct answer moves the stage up, a wrong one keeps the stage (tomorrow), finished after the last card, task choice and fallback, typed answer matching
+  - stories for each new component (task frame: Default, WordOrder, Correct, Wrong, Learned, LastCard; gap fill: Default, Correct, Wrong; word order: Default, WrongTile; done: Default, AllRight, AllWrong; `AnswerField`: Default, Correct, Wrong), each `play` checks the role and the visible state (✓/✗ text, not colour)
+  - `e2e/review.mjs`: finish the demo lesson, set the clock 25 hours later, reload → Home shows "Start review · 3 words due" → tap it, the first task opens at once → answer one right and one wrong → reload → one word left → answer it → done screen → the wrong word is due again the next day
 
 #### 4.3 SegmentedTabs and ProgressPips
 
