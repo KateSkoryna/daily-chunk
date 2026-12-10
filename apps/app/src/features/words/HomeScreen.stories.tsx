@@ -153,6 +153,21 @@ export const Default: Story = {
   },
 };
 
+export const NothingDue: Story = {
+  args: { dueForReviewCount: 0 },
+  parameters: { controls: { disable: true } },
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('button', { name: t('home.checkWords') }),
+    ).toBeTruthy();
+    expect(canvas.queryByRole('link', { name: /›/ })).toBeNull();
+    expect(canvas.queryByText(t('home.dueForReview', { count: 0 }))).toBeNull();
+  },
+};
+
 export const TooFewWords: Story = {
   args: { words: createWordFields(['Bahnhöfe', '', '']) },
   parameters: { controls: { disable: true } },
