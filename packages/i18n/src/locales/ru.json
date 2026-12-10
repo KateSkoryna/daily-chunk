@@ -15,7 +15,6 @@
     "bossRound_few": "Босс-раунд через {{count}} урока",
     "bossRound_many": "Босс-раунд через {{count}} уроков",
     "bossRound_other": "Босс-раунд через {{count}} урока",
-    "dueForReview": "{{count}} на повторение ›",
     "checkWords": "Проверить слова",
     "wordsLeftOut_one": "{{count}} слово не поместилось: в уроке не больше {{max}}.",
     "wordsLeftOut_few": "{{count}} слова не поместились: в уроке не больше {{max}}.",
@@ -25,7 +24,11 @@
     "wordField": "Слово {{number}}",
     "removeWord": "Удалить слово {{number}}",
     "addWord": "+ Добавить слово",
-    "dictate": "Надиктовать слова"
+    "dictate": "Надиктовать слова",
+    "dueForReview_one": "Начать повторение · {{count}} слово ›",
+    "dueForReview_few": "Начать повторение · {{count}} слова ›",
+    "dueForReview_many": "Начать повторение · {{count}} слов ›",
+    "dueForReview_other": "Начать повторение · {{count}} слова ›"
   },
   "settings": {
     "appLanguage": "Язык приложения"
@@ -346,5 +349,34 @@
     "wordsButton": "Слова урока {{number}}",
     "wordsTitle": "Урок {{number}} · {{words}}",
     "openFailed": "Чанк не смог открыть урок. Попробуй ещё раз."
+  },
+  "review": {
+    "title": "Повторение на сегодня",
+    "cardCount": "{{current}} / {{total}}",
+    "stage_one": "Учу · интервал {{count}} день",
+    "stage_few": "Учу · интервал {{count}} дня",
+    "stage_many": "Учу · интервал {{count}} дней",
+    "stage_other": "Учу · интервал {{count}} дня",
+    "fromLesson": "Из урока {{number}}",
+    "gapPrompt": "Впиши пропущенное слово",
+    "orderPrompt": "Расставь слова по порядку",
+    "correctNext_one": "Верно. Следующее повторение через {{count}} день.",
+    "correctNext_few": "Верно. Следующее повторение через {{count}} дня.",
+    "correctNext_many": "Верно. Следующее повторение через {{count}} дней.",
+    "correctNext_other": "Верно. Следующее повторение через {{count}} дня.",
+    "correctLearned": "Верно. Выучено насовсем.",
+    "wrong": "Мимо. Этап тот же, вернёмся завтра.",
+    "nextCard": "Дальше",
+    "finish": "Готово",
+    "doneTitle": "Повторение закончено",
+    "score": "Верно {{correct}} из {{total}}",
+    "finishedAllRight": "Чанк не сдаёт тесты, тесты сдаются Чанку. Продолжай, и значок Article Ace сдастся тебе.",
+    "finishedSomeMissed": "Чанк однажды забыл слово, и слово извинилось. Возьми эти завтра, и Чанк будет тобой гордиться.",
+    "backHome": "На базу",
+    "fieldLabel": "Пропущенное слово",
+    "check": "Проверить",
+    "rightAnswer": "Верный ответ: {{word}}",
+    "gotIt": "Знаю",
+    "notYet": "Пока нет"
   }
 }

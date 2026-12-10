@@ -9,7 +9,8 @@ export const homeScreenMeta = {
   props: {
     xp: 'Total XP',
     streak: 'Days in a row',
-    dueForReviewCount: 'Words due for review today',
+    dueForReviewCount:
+      'Words due for review today; the link to the review is hidden at 0',
     bossRound: 'Lessons done and lessons needed for the next Boss round',
     words:
       'The text of every word field, in order; the length is the number of fields',
@@ -27,7 +28,13 @@ export const homeScreenMeta = {
     onOpenBossRound: 'Called by the Boss round progress',
     onCheckWords: 'Called by the primary button',
   },
-  states: ['default', 'too few words', 'notice', 'unfinished lesson'],
+  states: [
+    'default',
+    'nothing due',
+    'too few words',
+    'notice',
+    'unfinished lesson',
+  ],
   relationships: {
     composedOf: [
       'Screen',

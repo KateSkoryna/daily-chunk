@@ -809,7 +809,7 @@ Branches are one per step (phase 3 is back to the normal rule).
 ### 3.3 SRS scheduler
 
 - Owner decisions (asked first, no file defined XP or streak): XP only for a finished lesson, plus a bonus at streak milestones; the streak counts lessons only.
-- Result: `packages/core/src/srs.ts` (`scheduleAfterAnswer`, `isDueForReview`, `daysUntilReviewByStage`: 1, 3, 7, 14, 21 days (owner changed 30 to 21); wrong goes to stage 1; correct at the 21 day stage sets `learnedAt`) and `progress.ts` (`progressAfterLesson`: 100 XP per lesson; streak +1 if the last lesson was yesterday, unchanged on the same day, reset to 1 otherwise; streak bonus 30/60/100/200/300/500 XP at 3/7/14/21/50/100 days). Dates: `lastStudyDate` is `YYYY-MM-DD` local day passed by the caller; review times are UTC ISO strings.
+- Result: `packages/core/src/srs.ts` (`scheduleAfterAnswer`, `isDueForReview`, `daysUntilReviewByStage`: 1, 3, 7, 14, 21 days (owner changed 30 to 21); wrong goes to stage 1 (changed in 4.2, P4-12: a wrong answer keeps the stage); correct at the 21 day stage sets `learnedAt`) and `progress.ts` (`progressAfterLesson`: 100 XP per lesson; streak +1 if the last lesson was yesterday, unchanged on the same day, reset to 1 otherwise; streak bonus 30/60/100/200/300/500 XP at 3/7/14/21/50/100 days). Dates: `lastStudyDate` is `YYYY-MM-DD` local day passed by the caller; review times are UTC ISO strings.
 - The bonus numbers and milestone days are confirmed by the owner (constants `lessonXp` and `streakBonusXp`).
 - Coverage: `@vitest/coverage-v8` added to `core`; `vitest.config.mts` enforces 80%; `core` `test` runs with `--coverage`.
 - Learning note: `docs/learn/srs-and-progress.md`.
@@ -1136,26 +1136,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status | Branch                    |
-| ------------------------------------------- | ------ | ------------------------- |
-| 4.1 Review history in storage               | DONE   | `feat/review-history`     |
-| 4.2 Review screen                           | TODO   | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | TODO   | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | TODO   | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | TODO   | `feat/boss-core`          |
-| 4.6 Boss round screen                       | TODO   | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | TODO   | `feat/boss-unlock`        |
-| 4.8 Score tab                               | TODO   | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO   | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO   | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO   | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO   | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO   | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO   | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO   | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO   | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO   | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO   | `chore/phase-4-review`    |
+| Step                                        | Status         | Branch                    |
+| ------------------------------------------- | -------------- | ------------------------- |
+| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
+| 4.2 Review screen                           | WAITING-REVIEW | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | TODO           | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | TODO           | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | TODO           | `feat/boss-core`          |
+| 4.6 Boss round screen                       | TODO           | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | TODO           | `feat/boss-unlock`        |
+| 4.8 Score tab                               | TODO           | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO           | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO           | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO           | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO           | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO           | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO           | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO           | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO           | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1181,3 +1181,17 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - The mock AI now knows these words too (`knownWords = demoWords + germanWords`), so any of the 40 can be typed in the app. Lesson tasks for words the mock has no designed exercise for fall back to the designed demo sentences (as Gap fill and Translate already did); the Answer task got the same fallback and, with no words in the lesson, still returns nothing. Mock tests: 3 added or changed.
 - Evidence: a real run against `expo start --web`: typed Apfel, Küche, trotzdem, confirmed and started the lesson; flashcards show `der Apfel` / `die Äpfel` / apple, the crossword, listen, read, gap fill and translate screens open with no page errors. The Answer screen showed the error state before the fallback fix, which is why it was added.
 - Left, named: only the lesson text, not the exercises, is generic for non-demo words (the mock cannot invent real exercises; that is the real AI's job in Phase 5). The dataset stays German-only (`german-words.json`); another target language adds its own file.
+
+### 4.2 Review screen (branch `feat/review-screen`)
+
+- Owner changes during the step (2026-12-10): (1) Review is one task per word, not one article card; (2) task types: word order and gap fill only, chosen by word and stage; (3) the gap is filled by typing, not by picking; (4) a wrong answer keeps the word on its stage and brings it back tomorrow; (5) the words are not shown before the tasks (it gives the answers away); they are listed at the end as got it / not yet; (6) no empty screen: the Home link is hidden when nothing is due; (7) the Home link reads "Start review · N words due" and starts the first task at once, so there is no start screen. `plan.md` 4.2, P4-1 and a new P4-12 are changed to match.
+- Result: Home shows "Start review · N words due ›" (hidden at 0). It opens `/review` and the first task starts at once; with nothing due the link is hidden and `/review` redirects to Home (no empty screen, owner 2026-12-10). One task per word: word order (translation shown, tap the German words in order, a wrong tile is marked) or a typed gap fill (the example sentence with the word blanked, translation under it, type the word and Check or Enter; ae/oe/ue/ss and case are accepted). After each answer a feedback line with ✓ or ✗ says what happens next, then the next card. The end screen shows the score and the words in two groups, got it and not yet, with ✓/✗. Each answer moves the word in SRS and saves a `review` log.
+- Core `packages/core/src/review.ts`: `dueWords`, `createReviewSession`, `answerReview`, `isReviewFinished`, `currentReviewWord`, `reviewIntervalDays`, `daysUntilNextReview`, `reviewTaskFor`, `matchesTypedAnswer`. `scheduleAfterAnswer` (srs.ts): a wrong answer keeps the stage (stage 0 goes to 1) and asks again tomorrow. Store action `answerReview`. Components in `src/features/review/`: `ReviewTaskScreen`, `ReviewWordOrderTask`, `ReviewGapFillTask`, `ReviewDoneScreen`; new `src/components/AnswerField`. Route `app/review.tsx` holds the session, the phase and each card's task state. `review` removed from `page-titles.ts`. Strings under `review.*` (EN, RU). `e2e/finish-demo-lesson.mjs` taken out of `lesson-end.mjs`. `docs/learn/fake-time-in-e2e.md`.
+- Evidence:
+  - core tests (`review.test.ts`, 17; `srs.test.ts` wrong answers per stage; `review-log.test.ts`): due order, only due words, correct moves the stage up, wrong keeps it and asks tomorrow, next card and finished after the last, answers after the last are ignored, an empty session is finished, interval of a stage, days until the next review (right, wrong, learned), task choice by stage, same task every time, fallback to word order, typed answer (case, spaces, ae/oe/ue/ss, wrong word)
+  - app store test "moves a word in review and saves a review log when it is answered" (right: stage up; wrong: stage kept; logs with `source: 'review'`)
+  - stories (each run in EN and RU): `Screens/Review task` (Default, WordOrder, Correct, Wrong, Learned, LastCard), `Screens/Review gap fill` (Default, Correct, Wrong), `Screens/Review word order` (Default, WrongTile), `Screens/Review done` (Default, AllRight, AllWrong), `Components/AnswerField` (Default, Correct, Wrong), `Screens/Home` NothingDue. `npm test` → 671 passed
+  - `e2e/review.mjs` (in the `e2e` script): finishes the demo lesson, Home has no review link, clock 25 hours ahead (`page.clock.setFixedTime`) and reload → Home "Start review · 3 words due ›" → the first task opens at once, the words are not shown → one right (3 days) and one wrong ("Missed. Same stage, back tomorrow.") → reload → one word left → answer it → Finish → "Review done", "1 of 1 right", group "Got it" → clock 50 hours ahead → the missed word is due again → `/review` with nothing due redirects to Home. Last line: `review e2e passed`. `npx nx run @daily-chunk/app:e2e` → 12 scripts passed
+  - `npx prettier --check .`, `npx nx run-many -t lint typecheck check-meta` passed
+- Review: 0 blocking, 3 medium, 4 low. Fixed: `AnswerField` uses `border-field` like the typed answer in DESIGN.md §9; the done-screen Chunk line is now a `[COPY]` placeholder; the old SRS note is marked as changed. Named, not changed: a failed save of an answer is swallowed; the session is created during render; the task type of a word stays the same after a wrong answer (it keeps its stage). `npm run test:ci` → exit 0, 671 tests, run after the last changes (start from Home, words listed at the end, no empty screen). These later changes were made after the reviewer's pass and were not reviewed again.
+- Owner: read the Russian strings under `review.*` (the Russian is mine; `review.wrong` is my wording). The Chunk line on the done screen is two lines parodying Chuck Norris jokes with Chunk as the hero (`review.finishedAllRight`, `review.finishedSomeMissed`), picked by whether any word was missed; owner may reword them. To see it by hand: finish a lesson, move the system date one day ahead, reload, open "3 due for review" on Home.

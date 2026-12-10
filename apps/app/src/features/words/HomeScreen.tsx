@@ -110,15 +110,17 @@ function HomeScreen({
               min: minimumWords,
             })}
           </Text>
-          <PressableFocus
-            accessibilityRole="link"
-            onPress={onOpenReview}
-            className="justify-center"
-          >
-            <Text variant="caption" className="uppercase text-ring">
-              {t('home.dueForReview', { count: dueForReviewCount })}
-            </Text>
-          </PressableFocus>
+          {dueForReviewCount > 0 ? (
+            <PressableFocus
+              accessibilityRole="link"
+              onPress={onOpenReview}
+              className="justify-center"
+            >
+              <Text variant="caption" className="uppercase text-ring">
+                {t('home.dueForReview', { count: dueForReviewCount })}
+              </Text>
+            </PressableFocus>
+          ) : null}
         </View>
       </View>
       <View className="mt-auto">

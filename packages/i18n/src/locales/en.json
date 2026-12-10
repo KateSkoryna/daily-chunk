@@ -11,7 +11,6 @@
     "chunkLine": "Chunk doesn't look up articles. Articles look up to Chunk. Bring me today's words.",
     "bossRound_one": "Boss round in {{count}} lesson",
     "bossRound_other": "Boss round in {{count}} lessons",
-    "dueForReview": "{{count}} due for review ›",
     "checkWords": "Check my words",
     "wordsLeftOut_one": "{{count}} word left out: a lesson takes {{max}}.",
     "wordsLeftOut_other": "{{count}} words left out: a lesson takes {{max}}.",
@@ -19,7 +18,9 @@
     "wordField": "Word {{number}}",
     "removeWord": "Remove word {{number}}",
     "addWord": "+ Add a word",
-    "dictate": "Dictate words"
+    "dictate": "Dictate words",
+    "dueForReview_one": "Start review · {{count}} word due ›",
+    "dueForReview_other": "Start review · {{count}} words due ›"
   },
   "settings": {
     "appLanguage": "App language"
@@ -326,5 +327,30 @@
     "wordsButton": "Words of lesson {{number}}",
     "wordsTitle": "Lesson {{number}} · {{words}}",
     "openFailed": "Chunk could not open this lesson. Try again."
+  },
+  "review": {
+    "title": "Daily review",
+    "cardCount": "{{current}} / {{total}}",
+    "stage_one": "Learning · interval {{count}} day",
+    "stage_other": "Learning · interval {{count}} days",
+    "fromLesson": "From lesson {{number}}",
+    "gapPrompt": "Type the missing word",
+    "orderPrompt": "Put the words in order",
+    "correctNext_one": "Correct. Next review in {{count}} day.",
+    "correctNext_other": "Correct. Next review in {{count}} days.",
+    "correctLearned": "Correct. Learned for good.",
+    "wrong": "Missed. Same stage, back tomorrow.",
+    "nextCard": "Next card",
+    "finish": "Finish",
+    "doneTitle": "Review done",
+    "score": "{{correct}} of {{total}} right",
+    "finishedAllRight": "Chunk doesn't pass tests, tests surrender to Chunk. Keep this up and the Article Ace badge surrenders to you.",
+    "finishedSomeMissed": "Chunk once forgot a word, and the word apologised. Get these tomorrow and make Chunk proud.",
+    "backHome": "Back to base",
+    "fieldLabel": "The missing word",
+    "check": "Check",
+    "rightAnswer": "Right answer: {{word}}",
+    "gotIt": "Got it",
+    "notYet": "Not yet"
   }
 }
