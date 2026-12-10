@@ -93,6 +93,7 @@ export type AppState = {
     result: TaskResult,
   ) => Promise<SectionReward | LessonTaskType>;
   leaveSectionReward: (onlyOf?: LessonTaskType) => void;
+  answerReview: (wordId: string, wasCorrect: boolean) => Promise<void>;
   loadStory: (lessonId: string) => Promise<void>;
   loadAnswerExercises: (lessonId: string) => Promise<void>;
   loadCrossword: (lessonId: string) => Promise<void>;
@@ -351,6 +352,27 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
           takenWordIds: [],
           pluralInput: undefined,
         });
+      },
+
+      answerReview: async (wordId, wasCorrect) => {
+        const word = get().words.find((saved) => saved.id === wordId);
+        if (!word) return;
+        const answeredAt = now();
+        const answeredWord: Word = {
+          ...word,
+          ...scheduleAfterAnswer(word.reviewStage, wasCorrect, answeredAt),
+          updatedAt: answeredAt.toISOString(),
+        };
+        const log = createReviewLog(word, wasCorrect, 'review', answeredAt);
+        const storage = await getStorage();
+        await storage.words.saveMany([answeredWord]);
+        await storage.reviewLogs.saveMany([log]);
+        set((state) => ({
+          words: state.words.map((saved) =>
+            saved.id === wordId ? answeredWord : saved,
+          ),
+          reviewLogs: [...state.reviewLogs, log],
+        }));
       },
 
       resetLessonProgress: async () => {

@@ -978,4 +978,44 @@ describe('app store', () => {
       flashcards: right,
     });
   });
+
+  it('moves a word in review and saves a review log when it is answered', async () => {
+    const { store, savedWords, savedReviewLogs } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Bahnhof\nFahrkarte\nGleis');
+    await store.getState().startLesson();
+    for (const task of lessonTaskTypes) {
+      await store.getState().finishSection(task, { correct: 1, total: 1 });
+    }
+    store.getState().leaveSectionReward();
+    savedReviewLogs.clear();
+
+    await store.getState().answerReview('word-de-bahnhof', true);
+    await store.getState().answerReview('word-de-gleis', false);
+
+    expect(savedWords.get('word-de-bahnhof')).toMatchObject({
+      reviewStage: 2,
+      nextReviewAt: '2026-11-23T10:00:00.000Z',
+    });
+    expect(savedWords.get('word-de-gleis')).toMatchObject({
+      reviewStage: 1,
+      nextReviewAt: '2026-11-21T10:00:00.000Z',
+    });
+    expect(
+      [...savedReviewLogs.values()].map((log) => [
+        log.wordId,
+        log.source,
+        log.wasCorrect,
+        log.stageBefore,
+        log.stageAfter,
+      ]),
+    ).toEqual([
+      ['word-de-bahnhof', 'review', true, 1, 2],
+      ['word-de-gleis', 'review', false, 1, 1],
+    ]);
+    expect(
+      store.getState().words.find((word) => word.id === 'word-de-bahnhof'),
+    ).toMatchObject({ reviewStage: 2 });
+    expect(store.getState().reviewLogs).toHaveLength(5);
+  });
 });
