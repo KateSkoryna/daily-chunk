@@ -23,6 +23,18 @@ export {
 } from './story-check';
 export type { StoryProblem } from './story-check';
 export type { QuizLanguage, QuizSession } from './quiz';
+export {
+  answerReview,
+  createReviewSession,
+  currentReviewWord,
+  daysUntilNextReview,
+  dueWords,
+  isReviewFinished,
+  matchesTypedAnswer,
+  reviewIntervalDays,
+  reviewTaskFor,
+} from './review';
+export type { ReviewSession, ReviewTask } from './review';
 export { createReviewLog } from './review-log';
 export type { ReviewLog, ReviewSource } from './review-log';
 export type {
