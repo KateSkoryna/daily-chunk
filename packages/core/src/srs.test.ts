@@ -23,11 +23,18 @@ describe('scheduleAfterAnswer', () => {
     },
   );
 
-  it.each([0, 1, 2, 3, 4, 5] as ReviewStage[])(
-    'wrong at stage %i goes back to stage 1 for tomorrow',
-    (stage) => {
+  it.each([
+    [0, 1],
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [4, 4],
+    [5, 5],
+  ] as [ReviewStage, ReviewStage][])(
+    'wrong at stage %i keeps stage %i and asks again tomorrow',
+    (stage, expectedStage) => {
       expect(scheduleAfterAnswer(stage, false, answeredAt)).toEqual({
-        reviewStage: 1,
+        reviewStage: expectedStage,
         nextReviewAt: '2026-11-21T10:00:00.000Z',
         learnedAt: null,
       });

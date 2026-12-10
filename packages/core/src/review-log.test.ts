@@ -34,12 +34,12 @@ describe('createReviewLog', () => {
     });
   });
 
-  it('sends a wrong answer back to stage 1', () => {
+  it('keeps the stage after a wrong answer', () => {
     expect(createReviewLog(word, false, 'boss', now)).toMatchObject({
       source: 'boss',
       wasCorrect: false,
       stageBefore: 2,
-      stageAfter: 1,
+      stageAfter: 2,
     });
   });
 

@@ -28,7 +28,7 @@ export function scheduleAfterAnswer(
 ): ReviewSchedule {
   if (!wasCorrect) {
     return {
-      reviewStage: 1,
+      reviewStage: stage === 0 ? 1 : stage,
       nextReviewAt: addDays(answeredAt, daysUntilReviewByStage[1]),
       learnedAt: null,
     };
