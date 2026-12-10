@@ -2,6 +2,7 @@ import {
   addWordsToLesson,
   areAllSectionsFinished,
   createInitialProfile,
+  createReviewLog,
   createWordFromNormalised,
   currentLesson,
   finishedSections,
@@ -28,6 +29,7 @@ import {
   type TranslationCheckResponse,
   type TranslationPrompt,
   type Profile,
+  type ReviewLog,
   type Storage,
   type StoryResponse,
   type Word,
@@ -58,13 +60,19 @@ export type SectionReward = {
     | undefined;
 };
 
-type FinishedLesson = { lesson: Lesson; profile: Profile; words: Word[] };
+type FinishedLesson = {
+  lesson: Lesson;
+  profile: Profile;
+  words: Word[];
+  reviewLogs: ReviewLog[];
+};
 
 export type AppState = {
   status: 'idle' | 'loading' | 'ready' | 'error';
   profile: Profile | undefined;
   words: Word[];
   lessons: Lesson[];
+  reviewLogs: ReviewLog[];
   stories: Record<string, StoryResponse>;
   answerExercises: Record<string, AnswerExercise[]>;
   crosswords: Record<string, CrosswordPuzzle>;
@@ -146,19 +154,24 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         const { xpEarned, lessonBonus, streakBonus, ...progress } =
           progressAfterLesson(profile, lesson.xpEarned, localDate(finishedAt));
         const timestamp = finishedAt.toISOString();
-        const learnedWords = words
-          .filter((word) => lesson.wordIds.includes(word.id) && isNewWord(word))
-          .map((word) => ({
-            ...word,
-            ...scheduleAfterAnswer(word.reviewStage, true, finishedAt),
-            updatedAt: timestamp,
-          }));
+        const newWords = words.filter(
+          (word) => lesson.wordIds.includes(word.id) && isNewWord(word),
+        );
+        const learnedWords = newWords.map((word) => ({
+          ...word,
+          ...scheduleAfterAnswer(word.reviewStage, true, finishedAt),
+          updatedAt: timestamp,
+        }));
         const finished: FinishedLesson = {
           lesson: { ...lesson, xpEarned, completedAt: timestamp },
           profile: { ...profile, ...progress, updatedAt: timestamp },
           words: learnedWords,
+          reviewLogs: newWords.map((word) =>
+            createReviewLog(word, true, 'lesson', finishedAt),
+          ),
         };
         await storage.words.saveMany(finished.words);
+        await storage.reviewLogs.saveMany(finished.reviewLogs);
         await storage.lessons.save(finished.lesson);
         await storage.profile.save(finished.profile);
         finishedLesson = finished;
@@ -206,6 +219,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       profile: undefined,
       words: [],
       lessons: [],
+      reviewLogs: [],
       stories: {},
       answerExercises: {},
       crosswords: {},
@@ -235,6 +249,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
             profile,
             words: await storage.words.list(),
             lessons: await storage.lessons.list(),
+            reviewLogs: await storage.reviewLogs.list(),
           });
         } catch {
           set({ status: 'error' });
@@ -443,6 +458,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
             (word) =>
               finished.words.find((learned) => learned.id === word.id) ?? word,
           ),
+          reviewLogs: [...state.reviewLogs, ...finished.reviewLogs],
           typedWordIds: [],
           takenWordIds: [],
           pluralInput: undefined,

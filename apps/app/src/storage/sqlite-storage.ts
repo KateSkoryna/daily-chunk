@@ -7,7 +7,8 @@ import { createAsyncDatabase } from './async-database';
 import { toProfile, toProfileRow } from './profile-row';
 import { runMigrations } from './run-migrations';
 import { toLesson, toLessonRow } from './lesson-row';
-import { lessonTable, profileTable, wordTable } from './schema';
+import { toReviewLog, toReviewLogRow } from './review-log-row';
+import { lessonTable, profileTable, reviewLogTable, wordTable } from './schema';
 import { toWord, toWordRow } from './word-row';
 
 export async function createSqliteStorage(
@@ -69,6 +70,24 @@ export async function createSqliteStorage(
       },
       remove: async (lessonId) => {
         await database.delete(lessonTable).where(eq(lessonTable.id, lessonId));
+      },
+    },
+    reviewLogs: {
+      list: async () => {
+        const rows = await database
+          .select()
+          .from(reviewLogTable)
+          .orderBy(asc(reviewLogTable.reviewedAt), asc(reviewLogTable.id));
+        return rows.map(toReviewLog);
+      },
+      saveMany: async (logs) => {
+        for (const log of logs) {
+          const row = toReviewLogRow(log);
+          await database
+            .insert(reviewLogTable)
+            .values(row)
+            .onConflictDoUpdate({ target: reviewLogTable.id, set: row });
+        }
       },
     },
   };

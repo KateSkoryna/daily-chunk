@@ -7,6 +7,7 @@ import m0002 from './0002_create_lessons.sql';
 import m0003 from './0003_add_word_tip.sql';
 import m0004 from './0004_add_profile_level.sql';
 import m0005 from './0005_lesson_xp_only.sql';
+import m0006 from './0006_create_review_log.sql';
 
   export default {
     journal,
@@ -16,7 +17,8 @@ m0001,
 m0002,
 m0003,
 m0004,
-m0005
+m0005,
+m0006
     }
   }
   

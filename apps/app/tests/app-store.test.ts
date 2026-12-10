@@ -1,5 +1,11 @@
 import { currentLesson, lessonTaskTypes, totalXp } from '@daily-chunk/core';
-import type { Lesson, Profile, Storage, Word } from '@daily-chunk/core';
+import type {
+  Lesson,
+  Profile,
+  ReviewLog,
+  Storage,
+  Word,
+} from '@daily-chunk/core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMockAiService } from '../src/ai/mock-ai-service';
@@ -7,12 +13,20 @@ import { translateSentences } from '../src/mocks/lesson-tasks';
 import { createAppStore } from '../src/state/app-store';
 
 function createFakeStorage(
-  initial: { profile?: Profile; words?: Word[]; lessons?: Lesson[] } = {},
+  initial: {
+    profile?: Profile;
+    words?: Word[];
+    lessons?: Lesson[];
+    reviewLogs?: ReviewLog[];
+  } = {},
 ) {
   let profile = initial.profile;
   const words = new Map((initial.words ?? []).map((word) => [word.id, word]));
   const lessons = new Map(
     (initial.lessons ?? []).map((lesson) => [lesson.id, lesson]),
+  );
+  const reviewLogs = new Map(
+    (initial.reviewLogs ?? []).map((log) => [log.id, log]),
   );
   const storage: Storage = {
     profile: {
@@ -39,18 +53,30 @@ function createFakeStorage(
         lessons.delete(lessonId);
       },
     },
+    reviewLogs: {
+      list: async () => [...reviewLogs.values()],
+      saveMany: async (next) => {
+        next.forEach((log) => reviewLogs.set(log.id, log));
+      },
+    },
   };
-  return { storage, savedWords: words, savedLessons: lessons };
+  return {
+    storage,
+    savedWords: words,
+    savedLessons: lessons,
+    savedReviewLogs: reviewLogs,
+  };
 }
 
 function createStoreWith(initial?: Parameters<typeof createFakeStorage>[0]) {
-  const { storage, savedWords, savedLessons } = createFakeStorage(initial);
+  const { storage, savedWords, savedLessons, savedReviewLogs } =
+    createFakeStorage(initial);
   const store = createAppStore({
     getStorage: async () => storage,
     ai: createMockAiService(),
     now: () => new Date('2026-11-20T10:00:00.000Z'),
   });
-  return { store, storage, savedWords, savedLessons };
+  return { store, storage, savedWords, savedLessons, savedReviewLogs };
 }
 
 describe('app store', () => {
@@ -515,6 +541,66 @@ describe('app store', () => {
     expect(totalXp(store.getState().lessons)).toBe(240);
     expect(store.getState().lessons[0]?.completedAt).not.toBeNull();
     expect(store.getState().words[0]?.reviewStage).toBe(1);
+  });
+
+  it('saves one review log for each of the three words of a finished lesson', async () => {
+    const created = createStoreWith();
+    const { store, storage, savedReviewLogs } = created;
+    await store.getState().load('en');
+    await store.getState().addTypedWords('Bahnhof\nFahrkarte\nGleis');
+    await store.getState().startLesson();
+    for (const task of lessonTaskTypes) {
+      await store.getState().finishSection(task, { correct: 1, total: 1 });
+    }
+
+    const logs = await storage.reviewLogs.list();
+    expect(savedReviewLogs.size).toBe(3);
+    expect(logs.map((log) => log.source)).toEqual([
+      'lesson',
+      'lesson',
+      'lesson',
+    ]);
+    expect(logs.map((log) => log.wordId).sort()).toEqual([
+      'word-de-bahnhof',
+      'word-de-fahrkarte',
+      'word-de-gleis',
+    ]);
+    expect(logs).toSatisfy((all: ReviewLog[]) =>
+      all.every(
+        (log) =>
+          log.wasCorrect &&
+          log.stageBefore === 0 &&
+          log.stageAfter === 1 &&
+          log.reviewedAt === '2026-11-20T10:00:00.000Z',
+      ),
+    );
+
+    expect(store.getState().reviewLogs).toEqual([]);
+    store.getState().leaveSectionReward();
+    expect(store.getState().reviewLogs).toEqual(logs);
+  });
+
+  it('loads the saved review logs on a later start', async () => {
+    const created = createStoreWith();
+    await created.store.getState().load('en');
+    await created.store.getState().addTypedWords('Gleis');
+    await created.store.getState().startLesson();
+    for (const task of lessonTaskTypes) {
+      await created.store
+        .getState()
+        .finishSection(task, { correct: 1, total: 1 });
+    }
+
+    const second = createAppStore({
+      getStorage: async () => created.storage,
+      ai: createMockAiService(),
+      now: () => new Date('2026-11-21T10:00:00.000Z'),
+    });
+    await second.getState().load('en');
+
+    expect(second.getState().reviewLogs.map((log) => log.wordId)).toEqual([
+      'word-de-gleis',
+    ]);
   });
 
   it('never deletes a finished lesson when the player leaves it', async () => {

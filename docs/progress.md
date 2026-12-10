@@ -1138,7 +1138,7 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
 | Step                                        | Status | Branch                    |
 | ------------------------------------------- | ------ | ------------------------- |
-| 4.1 Review history in storage               | TODO   | `feat/review-history`     |
+| 4.1 Review history in storage               | DONE   | `feat/review-history`     |
 | 4.2 Review screen                           | TODO   | `feat/review-screen`      |
 | 4.3 SegmentedTabs and ProgressPips          | TODO   | `feat/segmented-tabs`     |
 | 4.4 Word bank screen                        | TODO   | `feat/word-bank-screen`   |
@@ -1156,6 +1156,21 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 | 4.15 Hint after the second lesson of a day  | TODO   | `feat/second-lesson-hint` |
 | 4.16 Menu                                   | TODO   | `feat/menu`               |
 | 4.17 Phase 4 report                         | TODO   | `chore/phase-4-review`    |
+
+### 4.1 Review history in storage (branch `feat/review-history`)
+
+- Result: every word that finishes its first lesson now gets a `ReviewLog` row (`source: 'lesson'`, stage 0 to 1), saved with the lesson and loaded again at start. Review (4.2) and Boss (4.6) will add rows with their own `source`.
+- Core: `createReviewLog(word, wasCorrect, source, now)` in `packages/core/src/review-log.ts` (stages from `scheduleAfterAnswer`), `ReviewLogStorage` and `Storage.reviewLogs` (`list`, `saveMany`). App: table `review_log` (singular, like `profile`, `word`, `lesson`; the plan said `review_logs`, the plan text is changed to match), migration `0006_create_review_log.sql`, `review-log-row.ts`, Drizzle `reviewLogs` in `sqlite-storage.ts`; store state `reviewLogs`, loaded in `load`, written in `saveSection` and added to the state when the reward is left (like words).
+- Evidence:
+  - core test `createReviewLog` (`packages/core/src/review-log.test.ts`, 4 tests: correct answer 2 to 3, wrong answer to stage 1, new word 0 to 1 as `lesson`, last stage stays 5) → `npm test` core 163 passed (was 159)
+  - app store tests (`tests/app-store.test.ts`): "saves one review log for each of the three words of a finished lesson" (3 logs, `source: 'lesson'`, stage 0 to 1, state still empty before the reward is left and equal to storage after) and "loads the saved review logs on a later start"; `tests/review-log-row.test.ts` (row round trip, wrong answer stays false) → app 628 passed (was 622)
+  - migration tests (`tests/run-migrations.test.ts`, real SQLite): a database at the Phase 3 state (6 migrations) with a profile, a word and a finished lesson gets `review_log` and keeps all three rows; a new database gets every table
+  - `npx nx run @daily-chunk/app:e2e` → 11 scripts passed, last line `lesson end e2e passed`. `e2e/storage.mjs` waits for `review logs: 0` on `/dev/storage-check` (shown by calling `reviewLogs.list()`, so it fails if the table is missing) on a fresh browser database and again after a reload; `e2e/lesson-end.mjs` finishes a 3-word lesson in the browser and then sees `review logs: 3` on the same page
+  - fresh database: `e2e/storage.mjs` (fresh Chromium profile, migrations 0000 to 0006 run) passed. Existing Phase 3 database: the real-SQLite migration test above (0000 to 0005 filled with data, then 0006); a real Phase 3 browser database was not opened
+  - `npx prettier --check .` passed; `npx nx run-many -t lint typecheck check-meta` passed for 4 projects; `npm run test:ci` passed (same counts)
+- Left, named: "Undo all sections (dev)" resets the lessons but not the words or the review logs; the words stay scheduled, so finishing a lesson again logs nothing and no duplicate logs appear (the id is word, source and time, and saving is an upsert on the id). The new `review logs: N` line on `/dev/storage-check` is plain English like the rest of that dev page.
+- Review: 1 blocking (the Phase 4 table was misaligned after a status edit, so `prettier --check` failed), 0 medium, 3 low (a wrong sentence about repeated finishing, the English text on the dev page, the Phase 3 database proved by the real-SQLite test and not a browser profile). All fixed or named above; `npx prettier --check .` passes again.
+- Owner: nothing to run. To see it by hand: finish a lesson, open `/dev/storage-check` and read `review logs: N` (N is the number of new words).
 
 ## Dev tool: finish the open lesson (branch `chore/dev-finished-lesson`, owner request 2026-12-09)
 
