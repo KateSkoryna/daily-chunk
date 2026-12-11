@@ -1139,8 +1139,8 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 | Step                                        | Status         | Branch                    |
 | ------------------------------------------- | -------------- | ------------------------- |
 | 4.1 Review history in storage               | DONE           | `feat/review-history`     |
-| 4.2 Review screen                           | WAITING-REVIEW | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | TODO           | `feat/segmented-tabs`     |
+| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | WAITING-REVIEW | `feat/segmented-tabs`     |
 | 4.4 Word bank screen                        | TODO           | `feat/word-bank-screen`   |
 | 4.5 Boss round rules in core                | TODO           | `feat/boss-core`          |
 | 4.6 Boss round screen                       | TODO           | `feat/boss-screen`        |
@@ -1195,3 +1195,14 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
   - `npx prettier --check .`, `npx nx run-many -t lint typecheck check-meta` passed
 - Review: 0 blocking, 3 medium, 4 low. Fixed: `AnswerField` uses `border-field` like the typed answer in DESIGN.md §9; the done-screen Chunk line is now a `[COPY]` placeholder; the old SRS note is marked as changed. Named, not changed: a failed save of an answer is swallowed; the session is created during render; the task type of a word stays the same after a wrong answer (it keeps its stage). `npm run test:ci` → exit 0, 671 tests, run after the last changes (start from Home, words listed at the end, no empty screen). These later changes were made after the reviewer's pass and were not reviewed again.
 - Owner: read the Russian strings under `review.*` (the Russian is mine; `review.wrong` is my wording). The Chunk line on the done screen is two lines parodying Chuck Norris jokes with Chunk as the hero (`review.finishedAllRight`, `review.finishedSomeMissed`), picked by whether any word was missed; owner may reword them. To see it by hand: finish a lesson, move the system date one day ahead, reload, open "3 due for review" on Home.
+
+### 4.3 SegmentedTabs and ProgressPips (branch `feat/segmented-tabs`)
+
+- Result: two components the Word bank (4.4) needs, story-first. `SegmentedTabs` + `SegmentedTabs.Tab` (`src/components/SegmentedTabs/`) are built on `@rn-primitives/tabs` (new dependency, `^1.5.2`, in `apps/app`) and restyled once: `border-2 border-border` row, equal tabs `min-h-touch`, the selected tab `bg-popover` with a `text-primary` label, the others `text-muted-foreground`, label in `Text` `ui` uppercase, focus ring from `PressableFocus`. Controlled (`value`, `onValueChange`, `label`). `ProgressPips` (`src/components/ProgressPips/`): 5 bars `h-4 w-2 rounded-segment gap-1`, filled `bg-success` (cyan), empty `bg-popover`, one `img` named by the caller's `label`. New strings `wordBank.*` (status labels, two long test labels, `stage` "Review stage {{stage}} of 5") in EN and RU; 4.4 reuses them.
+- Evidence:
+  - stories (each run in EN and RU): `Components/SegmentedTabs` (Default: tab list name, `aria-selected`, tap changes the selection, tab height at least 3rem; ThreeTabs: arrow keys move the selection and the focus; LongLabels: long labels wrap and stay inside the row) and `Components/ProgressPips` (Default: 5 pips, 3 filled; Empty; Full); the stories also pass the automatic accessibility check
+  - `npm run check-meta` passes with `SegmentedTabs.meta.ts` and `ProgressPips.meta.ts`; no new token (`tokens.ts` unchanged)
+  - `npx prettier --check .`, `npx nx run-many -t lint typecheck check-meta`, `npm test` passed
+- Named, not changed: the pip gap is `gap-1` (0.25rem); `WordBank.dc.html` uses 3px, and no token matches. Pip colour is `bg-success` (the cyan the design uses); `SegmentedTabs` has no panels, so `aria-controls` is removed (see `docs/learn/tabs-primitive.md`).
+- Owner: read the Russian strings under `wordBank.*` (the Russian is mine; the two "long" labels exist only to test wrapping).
+- Review: 0 blocking, 1 medium, 5 low. Fixed: the `Empty` and `Full` pip stories now compare each pip with the real `bg-success` and `bg-popover` colours (before they only checked that all pips matched); the meta says "built on" the tabs primitive, not "generated". Named, not changed: `StepIndicator` has the same look (a view filter and the parts of one task are different jobs); `ProgressPips` does not clamp `value` (the meta lists it as invalid); the stories have no `argTypes` because the render is a stateful demo; no story shows the focus ring (the `PressableFocus` stories cover it). `npm run test:ci` passed (683 tests, 12 e2e scripts); one first run failed on a 5 second timeout in the lint-rule test while the reviewer was running tests on the same machine, and passed when run alone.

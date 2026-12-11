@@ -352,5 +352,14 @@
     "rightAnswer": "Right answer: {{word}}",
     "gotIt": "Got it",
     "notYet": "Not yet"
+  },
+  "wordBank": {
+    "statusLabel": "Status",
+    "statusNew": "New",
+    "statusLearning": "Learning",
+    "statusLearned": "Learned",
+    "longLearning": "Still learning these",
+    "longLearned": "Learned for good, nothing left to do",
+    "stage": "Review stage {{stage}} of 5"
   }
 }
