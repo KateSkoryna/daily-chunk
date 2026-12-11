@@ -378,5 +378,14 @@
     "rightAnswer": "Верный ответ: {{word}}",
     "gotIt": "Знаю",
     "notYet": "Пока нет"
+  },
+  "wordBank": {
+    "statusLabel": "Статус",
+    "statusNew": "Новые",
+    "statusLearning": "Учу",
+    "statusLearned": "Выучены",
+    "longLearning": "Эти слова я ещё учу",
+    "longLearned": "Выучены насовсем, больше ничего не нужно",
+    "stage": "Этап повторения {{stage}} из 5"
   }
 }
