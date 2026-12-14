@@ -25,7 +25,7 @@ export const reviewDoneScreenMeta = {
       'Text',
     ],
     pairsWith: ['ReviewTaskScreen'],
-    usedIn: ['/review'],
+    usedIn: ['/review/session'],
   },
   tokens: {
     color: ['success', 'highlight', 'foreground'],

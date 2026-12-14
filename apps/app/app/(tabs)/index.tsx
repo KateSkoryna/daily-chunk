@@ -123,7 +123,7 @@ export default function HomeTab() {
       onWordsLeftOut={(count) =>
         setNotice(t('home.wordsLeftOut', { count, max: maxWordsPerLesson }))
       }
-      onOpenReview={() => router.push('/review')}
+      onOpenReview={() => router.push('/review/session')}
       onOpenBossRound={() => router.push('/boss')}
       onCheckWords={checkWords}
     />

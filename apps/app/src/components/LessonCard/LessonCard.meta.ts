@@ -8,6 +8,8 @@ export const lessonCardMeta = {
   spec: 'DESIGN.md §9.3, design/screens LessonsClosed, LessonsUnfinishedOpen, LessonsFinishedOpen',
   props: {
     number: 'The lesson number shown on the left',
+    marker:
+      'Something else on the left instead of the number, for example a check on a finished review day',
     head: 'What the head shows beside the number: a LessonStepper or a name with a caption line',
     isOpen: 'Whether the body is shown',
     onToggle: 'Called when the head is pressed',

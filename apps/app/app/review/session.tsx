@@ -21,16 +21,16 @@ import {
 import { Redirect, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 
-import { LeaveDialog } from '../src/features/navigation/LeaveDialog';
-import { ReviewDoneScreen } from '../src/features/review/ReviewDoneScreen';
-import { ReviewGapFillTask } from '../src/features/review/ReviewGapFillTask';
+import { LeaveDialog } from '../../src/features/navigation/LeaveDialog';
+import { ReviewDoneScreen } from '../../src/features/review/ReviewDoneScreen';
+import { ReviewGapFillTask } from '../../src/features/review/ReviewGapFillTask';
 import {
   ReviewTaskScreen,
   type ReviewResult,
-} from '../src/features/review/ReviewTaskScreen';
-import { ReviewWordOrderTask } from '../src/features/review/ReviewWordOrderTask';
-import { useAskBeforeLeaving } from '../src/lib/use-ask-before-leaving';
-import { useAppStore, useStartAppStore } from '../src/state/use-app-store';
+} from '../../src/features/review/ReviewTaskScreen';
+import { ReviewWordOrderTask } from '../../src/features/review/ReviewWordOrderTask';
+import { useAskBeforeLeaving } from '../../src/lib/use-ask-before-leaving';
+import { useAppStore, useStartAppStore } from '../../src/state/use-app-store';
 
 type ReviewCardProps = {
   word: Word;
@@ -160,17 +160,14 @@ export default function ReviewRoute() {
     session ?? createReviewSession(dueWords(words, new Date()));
   if (!session) setSession(activeSession);
 
-  function quit() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  }
+  const quit = () => router.replace('/review');
   const goHome = () => router.replace('/');
 
   const word = currentReviewWord(activeSession);
   const cardTotal = activeSession.words.length;
 
   if (cardTotal === 0) {
-    return <Redirect href="/" />;
+    return <Redirect href="/review" />;
   }
 
   if (isReviewFinished(activeSession) || !word) {

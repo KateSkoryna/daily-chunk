@@ -17,7 +17,7 @@ export const reviewWordOrderTaskMeta = {
   relationships: {
     composedOf: ['SentenceBuilder', 'Notice', 'Text'],
     pairsWith: ['ReviewTaskScreen'],
-    usedIn: ['/review'],
+    usedIn: ['/review/session'],
   },
   tokens: {
     color: ['border', 'card'],

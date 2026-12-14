@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ReviewLog } from './review-log';
 import {
   answerReview,
   createReviewSession,
@@ -7,7 +8,9 @@ import {
   daysUntilNextReview,
   dueWords,
   isReviewFinished,
+  reviewDays,
   reviewIntervalDays,
+  reviewMinutes,
   matchesTypedAnswer,
   reviewTaskFor,
 } from './review';
@@ -179,5 +182,59 @@ describe('matchesTypedAnswer', () => {
   it('rejects another word or a missing letter', () => {
     expect(matchesTypedAnswer('Bahnhoff', 'Bahnhof', alternatives)).toBe(false);
     expect(matchesTypedAnswer('Stule', 'Stühle', alternatives)).toBe(false);
+  });
+});
+
+describe('reviewDays', () => {
+  const log = (
+    reviewedAt: string,
+    wasCorrect: boolean,
+    source: ReviewLog['source'] = 'review',
+  ): ReviewLog => ({
+    id: `${source}-${reviewedAt}`,
+    wordId: 'word',
+    source,
+    wasCorrect,
+    stageBefore: 1,
+    stageAfter: 2,
+    reviewedAt,
+  });
+  const dayOf = (timestamp: string) => timestamp.slice(0, 10);
+
+  it('sums the answers of each day, newest day first', () => {
+    const days = reviewDays(
+      [
+        log('2026-12-10T08:00:00Z', true),
+        log('2026-12-11T08:00:00Z', false),
+        log('2026-12-10T09:00:00Z', false),
+        log('2026-12-10T10:00:00Z', true),
+      ],
+      dayOf,
+    );
+    expect(days).toEqual([
+      { day: '2026-12-11', total: 1, correct: 0 },
+      { day: '2026-12-10', total: 3, correct: 2 },
+    ]);
+  });
+
+  it('ignores answers from lessons and the boss round', () => {
+    expect(
+      reviewDays(
+        [
+          log('2026-12-10T08:00:00Z', true, 'lesson'),
+          log('2026-12-10T08:00:00Z', true, 'boss'),
+        ],
+        dayOf,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('reviewMinutes', () => {
+  it('counts 20 seconds a word, rounded up, at least one minute', () => {
+    expect(reviewMinutes(1)).toBe(1);
+    expect(reviewMinutes(3)).toBe(1);
+    expect(reviewMinutes(4)).toBe(2);
+    expect(reviewMinutes(15)).toBe(5);
   });
 });

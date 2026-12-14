@@ -78,7 +78,7 @@ try {
   await page.clock.setFixedTime(finishedAt + 25 * hour);
   await page.reload();
   await page.getByRole('link', { name: /Start review · 3 words due/ }).click();
-  await page.waitForURL('**/review');
+  await page.waitForURL('**/review/session');
   await page.getByText('1 / 3').waitFor();
   assert.equal(await button('Next card').getAttribute('aria-disabled'), 'true');
   await answerCard(true);
@@ -119,7 +119,7 @@ try {
 
   step('answer the last card and see the end');
   await page.getByRole('link', { name: /Start review · 1 word due/ }).click();
-  await page.waitForURL('**/review');
+  await page.waitForURL('**/review/session');
   await page.getByText('1 / 1').waitFor();
   await answerCard(true);
   await button('Finish').click();
@@ -135,11 +135,25 @@ try {
   await page.reload();
   await page.getByRole('link', { name: /Start review · 1 word due/ }).waitFor();
 
-  step('nothing is due: the review sends you back to Home');
+  step('the review page lists the finished days and starts nothing by itself');
   await page.clock.setFixedTime(finishedAt + 25 * hour);
   await page.goto(`${server.url}/review`);
-  await page.waitForURL((url) => url.pathname === '/');
-  assert.equal(await page.getByText(/Start review/).count(), 0);
+  await page.getByRole('heading', { name: 'Daily review' }).waitFor();
+  await page.getByText('Nothing to review today.').waitFor();
+  await page.getByText('Finished · 2 of 3 right').click();
+  await page.getByText('Answers', { exact: true }).waitFor();
+  await page.getByText('Missed', { exact: true }).waitFor();
+  assert.equal(await button('Start review').count(), 0);
+
+  step('with words due the page offers Start and Start opens the cards');
+  await page.clock.setFixedTime(finishedAt + 50 * hour);
+  await page.goto(`${server.url}/review`);
+  await page.getByText('1 word due').waitFor();
+  await page.getByText('1 min').waitFor();
+  assert.equal(page.url().endsWith('/review'), true);
+  await button('Start review').click();
+  await page.waitForURL('**/review/session');
+  await page.getByText('1 / 1').waitFor();
 
   assert.deepEqual(problems, []);
   console.log('review e2e passed');

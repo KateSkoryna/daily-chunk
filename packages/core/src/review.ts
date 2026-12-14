@@ -3,6 +3,7 @@ import {
   isDueForReview,
   scheduleAfterAnswer,
 } from './srs';
+import type { ReviewLog } from './review-log';
 import type { Word } from './word';
 
 export type ReviewSession = {
@@ -114,5 +115,35 @@ export function reviewTaskFor(word: Word): ReviewTask {
       kind: 'word-order',
       sentence: word.sentence,
     }
+  );
+}
+
+const reviewSecondsPerWord = 20;
+
+export function reviewMinutes(wordCount: number): number {
+  return Math.max(1, Math.ceil((wordCount * reviewSecondsPerWord) / 60));
+}
+
+export type ReviewDay = {
+  day: string;
+  total: number;
+  correct: number;
+};
+
+export function reviewDays(
+  logs: ReviewLog[],
+  dayOf: (timestamp: string) => string,
+): ReviewDay[] {
+  const days = new Map<string, ReviewDay>();
+  for (const log of logs) {
+    if (log.source !== 'review') continue;
+    const day = dayOf(log.reviewedAt);
+    const summary = days.get(day) ?? { day, total: 0, correct: 0 };
+    summary.total += 1;
+    if (log.wasCorrect) summary.correct += 1;
+    days.set(day, summary);
+  }
+  return [...days.values()].sort((first, second) =>
+    second.day.localeCompare(first.day),
   );
 }

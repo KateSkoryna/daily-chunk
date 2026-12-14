@@ -21,7 +21,7 @@ export const reviewGapFillTaskMeta = {
   relationships: {
     composedOf: ['GapFill', 'AnswerField', 'Button', 'Text'],
     pairsWith: ['ReviewTaskScreen'],
-    usedIn: ['/review'],
+    usedIn: ['/review/session'],
   },
   tokens: {
     color: ['foreground'],
