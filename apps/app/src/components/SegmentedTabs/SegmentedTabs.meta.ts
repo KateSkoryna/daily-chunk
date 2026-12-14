@@ -4,7 +4,7 @@ export const segmentedTabsMeta = {
   name: 'SegmentedTabs',
   category: 'molecule',
   description:
-    'A bordered row of equal tabs that picks one filter or view, for example New, Learning and Learned in the word bank. The selected tab has a raised fill and a yellow label. Built on the React Native Reusables tabs primitive (roles, arrow keys) and styled once here. It owns no state: the screen holds the selected value.',
+    'A bordered row of tabs, each as wide as its label needs, that picks one filter or view, for example New, Learning and Learned in the word bank. The selected tab has a raised fill and a yellow label. Built on the React Native Reusables tabs primitive (roles, arrow keys) and styled once here. It owns no state: the screen holds the selected value.',
   base: 'tabs',
   spec: 'DESIGN.md §9.3',
   props: {
@@ -27,7 +27,7 @@ export const segmentedTabsMeta = {
   tokens: {
     color: ['border', 'popover', 'primary', 'muted-foreground', 'ring'],
     typography: ['ui'],
-    spacing: ['2'],
+    spacing: ['1', '2'],
     other: ['touch'],
   },
   accessibility: [

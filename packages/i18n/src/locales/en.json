@@ -380,6 +380,34 @@
     "statusLearned": "Learned",
     "longLearning": "Still learning these",
     "longLearned": "Learned for good, nothing left to do",
-    "stage": "Review stage {{stage}} of 5"
+    "stage": "Review stage {{stage}} of 5",
+    "title": "Word bank",
+    "total": "Total",
+    "searchLabel": "Search words",
+    "searchPlaceholder": "Search {{target}} or {{native}}…",
+    "searchIn": {
+      "de": "German",
+      "en": "English",
+      "ru": "Russian"
+    },
+    "filterLabel": "Gender",
+    "noMatch": "No words here.",
+    "sort": "Sort",
+    "filter": "Filter",
+    "filterActive": "Filter · {{active}}",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "sortAlphabetical": "A to Z",
+    "sortStage": "Review stage",
+    "typeLabel": "Word type",
+    "allTypes": "All types",
+    "statusAll": "All",
+    "allGenders": "All",
+    "gender": {
+      "masc": "masculine",
+      "fem": "feminine",
+      "neut": "neuter",
+      "plural": "plural"
+    }
   }
 }

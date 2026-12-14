@@ -406,6 +406,34 @@
     "statusLearned": "Выучены",
     "longLearning": "Эти слова я ещё учу",
     "longLearned": "Выучены насовсем, больше ничего не нужно",
-    "stage": "Этап повторения {{stage}} из 5"
+    "stage": "Этап повторения {{stage}} из 5",
+    "title": "Словарь",
+    "total": "Всего",
+    "searchLabel": "Поиск слов",
+    "searchPlaceholder": "Искать {{target}} или {{native}}…",
+    "searchIn": {
+      "de": "по-немецки",
+      "en": "по-английски",
+      "ru": "по-русски"
+    },
+    "filterLabel": "Род",
+    "noMatch": "Здесь нет слов.",
+    "sort": "Порядок",
+    "filter": "Фильтр",
+    "filterActive": "Фильтр · {{active}}",
+    "sortNewest": "Сначала новые",
+    "sortOldest": "Сначала старые",
+    "sortAlphabetical": "По алфавиту",
+    "sortStage": "Этап повторения",
+    "typeLabel": "Часть речи",
+    "allTypes": "Все части речи",
+    "statusAll": "Все",
+    "allGenders": "Все",
+    "gender": {
+      "masc": "мужской род",
+      "fem": "женский род",
+      "neut": "средний род",
+      "plural": "множественное число"
+    }
   }
 }

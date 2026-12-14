@@ -11,6 +11,8 @@
     "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
     "@expo-google-fonts/russo-one": "^0.4.1",
     "@rn-primitives/alert-dialog": "^1.5.2",
+    "@rn-primitives/checkbox": "^1.5.2",
+    "@rn-primitives/popover": "^1.5.2",
     "@rn-primitives/slot": "^1.5.2",
     "@rn-primitives/tabs": "^1.5.2",
     "class-variance-authority": "^0.7.1",
@@ -70,7 +72,7 @@
     "check-meta": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-meta.mjs",
     "export:web": "expo export --platform web",
     "db:generate": "drizzle-kit generate",
-    "e2e": "node e2e/navigation.mjs && node e2e/storage.mjs && node e2e/home.mjs && node e2e/flashcards.mjs && node e2e/crossword.mjs && node e2e/listen.mjs && node e2e/read.mjs && node e2e/answer.mjs && node e2e/gap-fill.mjs && node e2e/translate.mjs && node e2e/lesson-end.mjs && node e2e/review.mjs",
+    "e2e": "node e2e/navigation.mjs && node e2e/storage.mjs && node e2e/home.mjs && node e2e/flashcards.mjs && node e2e/crossword.mjs && node e2e/listen.mjs && node e2e/read.mjs && node e2e/answer.mjs && node e2e/gap-fill.mjs && node e2e/translate.mjs && node e2e/lesson-end.mjs && node e2e/review.mjs && node e2e/word-bank.mjs",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static"

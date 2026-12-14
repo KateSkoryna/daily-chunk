@@ -9,13 +9,20 @@ import { StatTile, type StatTileVariant } from './StatTile';
 import { statTileMeta } from './StatTile.meta';
 
 const variants = ['primary', 'success', 'highlight'] as const;
+const allVariants = [...variants, 'plain'] as const;
 
-const values = { primary: '+140', success: '13', highlight: '88%' } as const;
+const values = {
+  primary: '+140',
+  success: '13',
+  highlight: '88%',
+  plain: '86',
+} as const;
 
 const labelKeys = {
   primary: 'stats.xp',
   success: 'stats.dayStreak',
   highlight: 'stats.accuracy',
+  plain: 'wordBank.total',
 } as const;
 
 const meta = {
@@ -24,23 +31,29 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     docs: { description: { component: metaToMarkdown(statTileMeta) } },
-    controls: { include: ['variant'] },
+    controls: { include: ['variant', 'tone'] },
   },
   args: { variant: 'primary' },
   argTypes: {
     variant: {
       control: 'inline-radio',
-      options: variants,
+      options: allVariants,
       description:
-        'primary is filled yellow; success and highlight are outlines.',
+        'primary is filled yellow; success and highlight are outlines; plain is a dark card.',
+    },
+    tone: {
+      control: 'inline-radio',
+      options: ['primary', 'success', 'neutral', 'highlight'],
+      description: 'Colour of the number on a plain tile.',
     },
   },
-  render: ({ variant = 'primary' }) => (
+  render: ({ variant = 'primary', tone }) => (
     <View className="flex-row p-gutter">
       <WithText>
         {(t) => (
           <StatTile
             variant={variant}
+            tone={tone}
             value={values[variant]}
             label={t(labelKeys[variant])}
           />
@@ -91,6 +104,49 @@ export const Default: Story = {
     expect(label.getBoundingClientRect().top).toBeGreaterThan(
       value.getBoundingClientRect().top,
     );
+  },
+};
+
+export const Counters: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <View className="flex-row gap-2 p-gutter">
+      <WithText>
+        {(t) =>
+          (
+            [
+              ['primary', '86', 'wordBank.total'],
+              ['success', '31', 'wordBank.statusLearned'],
+              ['neutral', '42', 'wordBank.statusLearning'],
+              ['highlight', '13', 'wordBank.statusNew'],
+            ] as const
+          ).map(([tone, value, labelKey]) => (
+            <StatTile
+              key={tone}
+              variant="plain"
+              tone={tone}
+              value={value}
+              label={t(labelKey)}
+            />
+          ))
+        }
+      </WithText>
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const numbers = await Promise.all(
+      ['86', '31', '42', '13'].map((value) => canvas.findByText(value)),
+    );
+
+    expect(
+      new Set(numbers.map((number) => getComputedStyle(number).color)).size,
+    ).toBe(4);
+    for (const number of numbers) {
+      const tile = tileOf(number);
+      expect(toRem(getComputedStyle(tile).borderTopWidth)).toBe(0);
+      expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+    }
   },
 };
 

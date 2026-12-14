@@ -556,14 +556,15 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 - **Goal:** `/word-bank` lists all saved words like `WordBank.dc.html`: 4 counters, search, NEW/LEARNING/LEARNED tabs, article filter, 5 pips per row.
 - **Depends on:** 4.3
 - **Scope:**
-  - Core `word-bank.ts`: `wordBankCounts(words)` (total, learned, learning, new), `wordBankStatus(word)` (new = stage 0, learned = `learnedAt` set, else learning), `filterWordBank(words, { status, gender, search })` (search matches lemma and native translation, case and umlaut tolerant through the target pack).
-  - `WordBankScreen` with `StatTile`s, a search field (existing input styling from DESIGN.md §9), `SegmentedTabs`, a gender filter (der/die/das/other from the target pack's gender roles), rows with `Noun`/article colour, native translation, `ProgressPips`. Empty result → one line "[COPY: no words match]".
+  - Core `word-bank.ts`: `wordBankCounts(words)` (total, learned, learning, new), `wordBankStatus(word)` (new = stage 0, learned = `learnedAt` set, else learning), `filterWordBank(words, { status, selectedPartsOfSpeech, genders, search }, nativeLanguage)`, `sortWordBank(words, sort)` (search matches lemma and native translation, case and umlaut tolerant through the target pack).
+  - One header (Menu, logo, XP) and one tab bar stay in place while pages change (owner, 2026-12-11); lessons and Confirm words keep their own header; lesson, review and Confirm words ask before a tab press leaves them; the review has Quit.
+  - `WordBankScreen` with `StatTile`s, a search field (existing input styling from DESIGN.md §9), `SegmentedTabs`, Sort and Filter buttons above the list (filter: checkboxes for every part of speech, several at once; under noun, indented gender checkboxes (masculine, feminine, neuter, plural) that work only when noun alone is checked; owner 2026-12-11), rows with `Noun`/article colour, native translation, `ProgressPips`. Empty result → one line "[COPY: no words match]".
   - Route `app/word-bank.tsx`; menu item opens it.
 - **Not in scope:** editing or deleting words, word detail page.
 - **Done when:**
   - core tests for counts, status, each filter and search ("kuhlschrank" finds "Kühlschrank")
-  - stories `Screens/WordBank`: Default (demo words from the design), LearnedTab, FilteredByGender, Searching, NoMatch, Empty
-  - `e2e/word-bank.mjs`: after the demo lesson, Word bank shows total 3, the NEW tab lists the 3 words, typing "bahn" leaves 1 row, the filter "die" leaves "Fahrkarte"; after a reload the counts are the same
+  - stories `Screens/WordBank`: Default (demo words from the design), LearnedTab, FilteredByArticle, SortedByWord, Searching, NoMatch, Empty
+  - `e2e/word-bank.mjs`: after the demo lesson, Word bank shows total 3, the LEARNING tab lists the 3 words (new = stage 0, owner 2026-12-11), typing "bahn" leaves 1 row, the filter "die" leaves "Fahrkarte"; after a reload the counts are the same
 
 #### 4.5 Boss round rules in core
 
