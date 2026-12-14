@@ -191,13 +191,25 @@
       "noun": "NOUN",
       "verb": "VERB",
       "adjective": "ADJ",
-      "other": "WORD"
+      "adverb": "ADV",
+      "pronoun": "PRON",
+      "preposition": "PREP",
+      "conjunction": "CONJ",
+      "numeral": "NUM",
+      "particle": "PART",
+      "interjection": "INTERJ"
     },
     "long": {
       "noun": "noun",
       "verb": "verb",
       "adjective": "adjective",
-      "other": "word"
+      "adverb": "adverb",
+      "pronoun": "pronoun",
+      "preposition": "preposition",
+      "conjunction": "conjunction",
+      "numeral": "numeral",
+      "particle": "particle",
+      "interjection": "interjection"
     }
   },
   "flashcards": {

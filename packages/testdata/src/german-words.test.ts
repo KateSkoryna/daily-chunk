@@ -30,11 +30,11 @@ describe('german test words', () => {
     );
   });
 
-  it('mixes nouns of every gender with verbs, adjectives and other words', () => {
+  it('mixes nouns of every gender with other parts of speech', () => {
     for (const gender of genderRoles) {
       expect(nouns.some((word) => word.gender === gender)).toBe(true);
     }
-    for (const partOfSpeech of ['verb', 'adjective', 'other']) {
+    for (const partOfSpeech of ['verb', 'adjective', 'adverb', 'conjunction']) {
       expect(
         germanWords.some((word) => word.partOfSpeech === partOfSpeech),
       ).toBe(true);

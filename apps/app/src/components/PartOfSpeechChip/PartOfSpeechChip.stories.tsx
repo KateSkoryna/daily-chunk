@@ -1,3 +1,4 @@
+import { partsOfSpeech } from '@daily-chunk/core';
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
 import { View } from 'react-native';
 import { expect, within } from 'storybook/test';
@@ -53,5 +54,36 @@ export const Default: Story = {
       article.getBoundingClientRect().height,
     );
     expect(getComputedStyle(label).color).toBe(style.borderTopColor);
+  },
+};
+
+const tagged = partsOfSpeech.filter((partOfSpeech) => partOfSpeech !== 'noun');
+
+export const AllParts: Story = {
+  render: () => (
+    <View className="flex-row flex-wrap gap-3 p-gutter">
+      <WithText>
+        {(t) =>
+          tagged.map((partOfSpeech) => (
+            <PartOfSpeechChip
+              key={partOfSpeech}
+              label={t(`partOfSpeech.short.${partOfSpeech}`)}
+            />
+          ))
+        }
+      </WithText>
+    </View>
+  ),
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+    const labels = tagged.map((partOfSpeech) =>
+      t(`partOfSpeech.short.${partOfSpeech}`),
+    );
+
+    for (const label of labels) {
+      expect(await canvas.findByText(label)).toBeTruthy();
+    }
+    expect(new Set(labels).size).toBe(tagged.length);
   },
 };

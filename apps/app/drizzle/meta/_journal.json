@@ -50,6 +50,13 @@
       "when": 1796823832357,
       "tag": "0006_create_review_log",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796982474019,
+      "tag": "0007_retag_other_words",
+      "breakpoints": true
     }
   ]
 }

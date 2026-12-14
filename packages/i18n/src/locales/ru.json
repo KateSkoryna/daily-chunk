@@ -207,13 +207,25 @@
       "noun": "СУЩ",
       "verb": "ГЛ",
       "adjective": "ПРИЛ",
-      "other": "СЛОВО"
+      "adverb": "НАР",
+      "pronoun": "МЕСТ",
+      "preposition": "ПРЕДЛ",
+      "conjunction": "СОЮЗ",
+      "numeral": "ЧИСЛ",
+      "particle": "ЧАСТ",
+      "interjection": "МЕЖД"
     },
     "long": {
       "noun": "существительное",
       "verb": "глагол",
       "adjective": "прилагательное",
-      "other": "слово"
+      "adverb": "наречие",
+      "pronoun": "местоимение",
+      "preposition": "предлог",
+      "conjunction": "союз",
+      "numeral": "числительное",
+      "particle": "частица",
+      "interjection": "междометие"
     }
   },
   "flashcards": {
