@@ -29,7 +29,7 @@ const meta = {
     nextReviewDays: 14,
     isLastCard: false,
     onNext: fn(),
-    onBack: fn(),
+    onQuit: fn(),
     children: null,
   },
   render: (args, { globals }) => {
@@ -58,11 +58,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvasElement, globals }) => {
+  play: async ({ canvasElement, args, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('2 / 5')).toBeTruthy();
+    expect(
+      canvas.getByRole('heading', { name: t('review.title') }),
+    ).toBeTruthy();
     expect(canvas.getByText(t('review.stage', { count: 7 }))).toBeTruthy();
     expect(
       canvas.getByText(t('review.fromLesson', { number: 9 })),
@@ -73,6 +76,11 @@ export const Default: Story = {
         .getByRole('button', { name: t('review.nextCard') })
         .getAttribute('aria-disabled'),
     ).toBe('true');
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: t('lesson.quit') }),
+    );
+    expect(args.onQuit).toHaveBeenCalledTimes(1);
   },
 };
 

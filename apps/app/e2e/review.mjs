@@ -86,6 +86,26 @@ try {
   await button('Next card').click();
 
   await page.getByText('2 / 3').waitFor();
+
+  step('Quit and the bottom bar ask before leaving the review');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const dialog = page.getByRole('alertdialog');
+  const stay = async () => {
+    await dialog.getByText('Quit the review?').waitFor();
+    await dialog.getByRole('button', { name: 'Keep going' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.getByText('2 / 3').waitFor();
+  };
+  await button('Quit').click();
+  await stay();
+  await page
+    .getByRole('tab', { name: 'Lessons' })
+    .locator('visible=true')
+    .click();
+  await stay();
+  await button('Menu').locator('visible=true').click();
+  await page.getByRole('link', { name: 'Word bank' }).click();
+  await stay();
   await answerCard(false);
   await page.getByText('Missed. Same stage, back tomorrow.').waitFor();
   await button('Next card').click();

@@ -17,7 +17,7 @@ export const alertDialogMeta = {
   states: ['closed', 'open'],
   relationships: {
     composedOf: ['HardShadow', 'Text', 'Button'],
-    usedIn: ['LeaveLessonDialog'],
+    usedIn: ['LeaveDialog'],
     alternatives: {
       Drawer: 'A list of places to go, not a question',
     },

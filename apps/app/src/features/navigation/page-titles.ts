@@ -1,6 +1,5 @@
 export const pageTitleKeys = {
   account: 'menu.account',
-  'word-bank': 'menu.wordBank',
   boss: 'menu.boss',
   settings: 'menu.settings',
   confirm: 'confirm.title',

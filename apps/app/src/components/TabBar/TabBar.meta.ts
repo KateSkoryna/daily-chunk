@@ -8,7 +8,8 @@ export const tabBarMeta = {
   spec: 'DESIGN.md §9.3, design/system/components/TabBar.md',
   props: {
     tabs: 'The tabs: key, translated label, icon name, and an optional badge count',
-    activeKey: 'The key of the active tab',
+    activeKey:
+      'The key of the active tab; left out on a page that is not one of the tabs',
     onSelect: 'Called with the key of the tab that was pressed',
     accessibilityLabel: 'Names the navigation for a screen reader, from i18n',
     bottomInset:
@@ -17,7 +18,7 @@ export const tabBarMeta = {
   states: ['active', 'inactive'],
   relationships: {
     composedOf: ['PressableFocus', 'Icon', 'Text'],
-    usedIn: ['Main screens'],
+    usedIn: ['Main screens', 'TabBarFrame'],
     alternatives: {
       Button: 'A single action is a button, not a tab',
     },

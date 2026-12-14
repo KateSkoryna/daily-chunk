@@ -15,21 +15,23 @@ import { Text } from '../../components/ui/text';
 const textKeys = {
   lesson: { title: 'leaveLesson.title', body: 'leaveLesson.body' },
   section: { title: 'leaveSection.title', body: 'leaveSection.body' },
+  review: { title: 'leaveReview.title', body: 'leaveReview.body' },
+  words: { title: 'leaveWords.title', body: 'leaveWords.body' },
 } as const;
 
-type LeaveLessonDialogProps = {
-  scope?: 'lesson' | 'section';
+type LeaveDialogProps = {
+  scope?: keyof typeof textKeys;
   isOpen: boolean;
   onLeave: () => void;
   onClose: () => void;
 };
 
-function LeaveLessonDialog({
+function LeaveDialog({
   scope = 'lesson',
   isOpen,
   onLeave,
   onClose,
-}: LeaveLessonDialogProps) {
+}: LeaveDialogProps) {
   const { t } = useTranslation();
 
   return (
@@ -63,5 +65,5 @@ function LeaveLessonDialog({
   );
 }
 
-export { LeaveLessonDialog };
-export type { LeaveLessonDialogProps };
+export { LeaveDialog };
+export type { LeaveDialogProps };

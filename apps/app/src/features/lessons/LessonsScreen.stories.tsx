@@ -8,11 +8,9 @@ import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor, WithText } from '../../lib/story-text';
 import {
   demoLessons,
-  finishedDemoLesson,
   lessonsTabNow,
   unfinishedDemoLesson,
 } from '../../mocks/lessons-tab';
-import { demoProfile } from '../../mocks/profile';
 import { demoWords } from '../../mocks/words';
 import { mainTabs } from '../navigation/main-tabs';
 import { LessonsScreen, type LessonsScreenProps } from './LessonsScreen';
@@ -43,22 +41,16 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
     docs: { description: { component: metaToMarkdown(lessonsScreenMeta) } },
-    controls: { include: ['xp', 'streak'] },
+    controls: { disable: true },
   },
   args: {
-    xp: finishedDemoLesson.xpEarned,
-    streak: demoProfile.currentStreak,
     lessons: demoLessons,
     words: demoWords,
     targetLanguage: 'de',
     now: lessonsTabNow,
     onContinueLesson: fn(),
-    onOpenMenu: fn(),
   },
-  argTypes: {
-    xp: { control: 'number', description: 'Total XP of finished lessons.' },
-    streak: { control: 'number', description: 'Days in a row.' },
-  },
+  argTypes: {},
   render: (args) => <LessonsDemo {...args} />,
 } satisfies Meta<typeof LessonsScreen>;
 
@@ -205,7 +197,7 @@ export const FinishedLessonOpen: Story = {
     expect(
       canvas.getAllByText(t('lessons.sectionCount', { done: 7, total: 7 })),
     ).not.toHaveLength(0);
-    expect(canvas.getAllByText('240')).toHaveLength(2);
+    expect(canvas.getByText('240')).toBeTruthy();
     expect(canvas.getByText(t('lessons.words'))).toBeTruthy();
     expect(
       canvas.queryByRole('button', { name: t('lessons.continueLesson') }),
@@ -229,7 +221,7 @@ export const FinishedLessonOpen: Story = {
 };
 
 export const LastLessonWords: Story = {
-  args: { lessons: [unfinishedDemoLesson], xp: 0 },
+  args: { lessons: [unfinishedDemoLesson] },
   parameters: { controls: { disable: true } },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
@@ -253,7 +245,7 @@ export const LastLessonWords: Story = {
 };
 
 export const NoLessons: Story = {
-  args: { lessons: [], xp: 0 },
+  args: { lessons: [] },
   parameters: { controls: { disable: true } },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);

@@ -1,14 +1,14 @@
 import type { ComponentMeta } from '../../components/meta';
 
-export const leaveLessonDialogMeta = {
-  name: 'LeaveLessonDialog',
+export const leaveDialogMeta = {
+  name: 'LeaveDialog',
   category: 'organism',
   description:
-    'The question that appears when someone leaves a lesson, or a section with answers in it: leave and lose what is not saved, or keep going. It owns no state; the lesson layout says when it is open and what leaving does.',
+    'The question that appears when someone leaves a lesson, a section with answers in it, the daily review or the Confirm words screen: leave, or keep going. It owns no state; the layout or route says when it is open and what leaving does.',
   spec: 'DESIGN.md §9.3 (alert-dialog), plan.md step 3.1',
   props: {
     scope:
-      'lesson asks before the lesson is left, section before a half-done section is left',
+      'What is being left: lesson, a half-done section, the daily review, or words not yet in a lesson',
     isOpen: 'Whether the dialog is shown',
     onLeave: 'Called when "Leave" is pressed',
     onClose:
@@ -19,11 +19,14 @@ export const leaveLessonDialogMeta = {
       'Quit: the lesson is paused with its finished sections and XP; the answers of the section are lost',
     section:
       'Back or a step in the header: the answers of the section are lost',
+    review:
+      'Quit or the bottom bar in the daily review: answered cards are saved',
+    words: 'The bottom bar on Confirm words: the words are saved',
   },
   states: ['closed', 'open'],
   relationships: {
     composedOf: ['AlertDialog', 'Button', 'Text'],
-    usedIn: ['Lesson layout'],
+    usedIn: ['Lesson layout', 'Review route', 'Confirm route'],
     alternatives: {
       Drawer: 'A list of places to go, not a question',
     },
@@ -48,6 +51,7 @@ export const leaveLessonDialogMeta = {
     useWhen: [
       'Going back out of a lesson that is not finished',
       'Leaving a section that has answers',
+      'Leaving the daily review or Confirm words',
     ],
     avoidWhen: [
       'The lesson end and a section without answers: nothing is lost',

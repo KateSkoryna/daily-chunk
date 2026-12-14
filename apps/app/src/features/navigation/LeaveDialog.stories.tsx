@@ -4,22 +4,19 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor } from '../../lib/story-text';
-import {
-  LeaveLessonDialog,
-  type LeaveLessonDialogProps,
-} from './LeaveLessonDialog';
-import { leaveLessonDialogMeta } from './LeaveLessonDialog.meta';
+import { LeaveDialog, type LeaveDialogProps } from './LeaveDialog';
+import { leaveDialogMeta } from './LeaveDialog.meta';
 
-function LeaveLessonDialogDemo({
+function LeaveDialogDemo({
   scope,
   isOpen,
   onLeave,
   onClose,
-}: LeaveLessonDialogProps) {
+}: LeaveDialogProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(isOpen);
 
   return (
-    <LeaveLessonDialog
+    <LeaveDialog
       scope={scope}
       isOpen={isDialogOpen}
       onLeave={onLeave}
@@ -32,19 +29,19 @@ function LeaveLessonDialogDemo({
 }
 
 const meta = {
-  title: 'Components/LeaveLessonDialog',
-  component: LeaveLessonDialogDemo,
+  title: 'Components/LeaveDialog',
+  component: LeaveDialogDemo,
   tags: ['autodocs'],
   parameters: {
-    docs: { description: { component: metaToMarkdown(leaveLessonDialogMeta) } },
+    docs: { description: { component: metaToMarkdown(leaveDialogMeta) } },
     controls: { include: ['scope', 'isOpen'] },
   },
   args: { isOpen: true, onLeave: fn(), onClose: fn() },
   argTypes: {
     scope: {
       control: 'select',
-      options: ['lesson', 'section'],
-      description: 'What is left: the lesson or one section',
+      options: ['lesson', 'section', 'review', 'words'],
+      description: 'What is being left',
     },
     isOpen: {
       control: 'boolean',
@@ -52,10 +49,8 @@ const meta = {
         'Whether the dialog is shown. The lesson layout owns this state.',
     },
   },
-  render: (args) => (
-    <LeaveLessonDialogDemo key={String(args.isOpen)} {...args} />
-  ),
-} satisfies Meta<typeof LeaveLessonDialogDemo>;
+  render: (args) => <LeaveDialogDemo key={String(args.isOpen)} {...args} />,
+} satisfies Meta<typeof LeaveDialogDemo>;
 
 export default meta;
 
@@ -88,6 +83,28 @@ export const Section: Story = {
 
     expect(within(dialog).getByText(t('leaveSection.title'))).toBeTruthy();
     expect(within(dialog).getByText(t('leaveSection.body'))).toBeTruthy();
+  },
+};
+
+export const Review: Story = {
+  args: { scope: 'review' },
+  play: async ({ globals }) => {
+    const t = textFor(globals);
+    const dialog = await within(document.body).findByRole('alertdialog');
+
+    expect(within(dialog).getByText(t('leaveReview.title'))).toBeTruthy();
+    expect(within(dialog).getByText(t('leaveReview.body'))).toBeTruthy();
+  },
+};
+
+export const Words: Story = {
+  args: { scope: 'words' },
+  play: async ({ globals }) => {
+    const t = textFor(globals);
+    const dialog = await within(document.body).findByRole('alertdialog');
+
+    expect(within(dialog).getByText(t('leaveWords.title'))).toBeTruthy();
+    expect(within(dialog).getByText(t('leaveWords.body'))).toBeTruthy();
   },
 };
 

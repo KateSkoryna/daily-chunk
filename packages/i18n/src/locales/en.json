@@ -283,6 +283,14 @@
     "stay": "Keep going",
     "leave": "Leave"
   },
+  "leaveReview": {
+    "title": "Quit the review?",
+    "body": "Your answers so far are saved. The other words stay due."
+  },
+  "leaveWords": {
+    "title": "Leave without a lesson?",
+    "body": "Your words are saved. You can start the lesson later."
+  },
   "placeholder": {
     "comingSoon": "This screen is built in a later step."
   },

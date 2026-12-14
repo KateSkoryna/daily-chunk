@@ -3,7 +3,6 @@ import {
   isDueForReview,
   lessonProgress,
   maxWordsPerLesson,
-  totalXp,
   unfinishedLessons,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
@@ -11,7 +10,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { LessonResume } from '../../src/components/LessonResume/LessonResume';
-import { useMenu } from '../../src/features/navigation/menu-context';
 import { displayedWord } from '../../src/lib/displayed-word';
 import { useOpenLesson } from '../../src/lib/use-open-lesson';
 import { createWordFields, filledWords } from '../../src/lib/word-fields';
@@ -29,7 +27,6 @@ export default function HomeTab() {
   useStartAppStore();
   const { t } = useTranslation();
   const router = useRouter();
-  const { openMenu } = useMenu();
   const profile = useAppStore((state) => state.profile);
   const words = useAppStore((state) => state.words);
   const lessons = useAppStore((state) => state.lessons);
@@ -79,8 +76,6 @@ export default function HomeTab() {
 
   return (
     <HomeScreen
-      xp={totalXp(lessons)}
-      streak={profile.currentStreak}
       dueForReviewCount={
         words.filter((word) => isDueForReview(word, now)).length
       }
@@ -128,7 +123,6 @@ export default function HomeTab() {
       onWordsLeftOut={(count) =>
         setNotice(t('home.wordsLeftOut', { count, max: maxWordsPerLesson }))
       }
-      onOpenMenu={openMenu}
       onOpenReview={() => router.push('/review')}
       onOpenBossRound={() => router.push('/boss')}
       onCheckWords={checkWords}

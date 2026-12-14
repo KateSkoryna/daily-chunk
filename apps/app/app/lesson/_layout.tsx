@@ -8,7 +8,7 @@ import {
 } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
-import { LeaveLessonDialog } from '../../src/features/navigation/LeaveLessonDialog';
+import { LeaveDialog } from '../../src/features/navigation/LeaveDialog';
 import { LeaveSectionContext } from '../../src/lib/leave-section';
 import { LessonPauseContext } from '../../src/lib/lesson-pause';
 import { useAppStore } from '../../src/state/use-app-store';
@@ -78,13 +78,13 @@ export default function LessonLayout() {
           </Stack>
         </LeaveSectionContext.Provider>
       </LessonPauseContext.Provider>
-      <LeaveLessonDialog
+      <LeaveDialog
         scope="section"
         isOpen={leaveSection !== null}
         onLeave={() => leaveSection?.()}
         onClose={() => setLeaveSection(null)}
       />
-      <LeaveLessonDialog
+      <LeaveDialog
         isOpen={askedAction !== null}
         onLeave={leaveLesson}
         onClose={() => setAskedAction(null)}
