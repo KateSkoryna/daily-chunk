@@ -127,6 +127,7 @@ module.exports = {
       },
       borderWidth: { DEFAULT: '0.125rem', 2: '0.125rem', 3: '0.1875rem' },
       transitionDuration: {
+        drawer: '240ms',
         fast: '120ms',
         fall: '360ms',
         flip: '500ms',

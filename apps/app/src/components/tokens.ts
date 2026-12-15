@@ -96,6 +96,7 @@ export const otherTokens = [
   'border-3',
   'shadow-hard',
   'shadow-hard-lg',
+  'duration-drawer',
   'duration-fast',
   'duration-fall',
   'duration-flip',

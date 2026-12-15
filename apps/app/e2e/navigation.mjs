@@ -97,6 +97,18 @@ try {
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL((url) => url.pathname === '/');
 
+  const mainTab = (name) =>
+    page.getByRole('tab', { name, exact: true }).locator('visible=true');
+
+  await startInNewBrowser();
+  await mainTab('Lessons').click();
+  await dialog.getByText('Leave the lesson?').waitFor();
+  await dialog.getByRole('button', { name: 'Keep going' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await mainTab('Lessons').click();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL('**/lessons');
+
   await startInNewBrowser();
   await openApp('/');
   await page.evaluate(() => {
@@ -163,6 +175,15 @@ try {
   }
   await page.getByRole('button', { name: 'Check my words' }).click();
   await page.waitForURL('**/confirm');
+  await mainTab('Stats').click();
+  await dialog.getByText('Leave without a lesson?').waitFor();
+  await dialog.getByRole('button', { name: 'Keep going' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(pathname(), '/confirm');
+  await mainTab('Stats').click();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL('**/stats');
+  await page.goto(`${server.url}/confirm`);
   await page.getByRole('button', { name: 'Start lesson' }).click();
   await page.waitForURL('**/lesson/overview');
   assert.equal(await page.getByText('+20 XP').count(), 0);

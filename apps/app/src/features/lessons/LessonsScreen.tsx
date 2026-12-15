@@ -13,42 +13,33 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
-import { HeaderStats } from '../../components/HeaderStats/HeaderStats';
 import { LessonCard } from '../../components/LessonCard/LessonCard';
 import { LessonStepper } from '../../components/LessonStepper/LessonStepper';
 import { LessonWords } from '../../components/LessonWords/LessonWords';
-import { LogoBadge } from '../../components/LogoBadge/LogoBadge';
 import { Notice } from '../../components/Notice/Notice';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
-import { TopBar } from '../../components/TopBar/TopBar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { daysSince } from '../../lib/local-date';
 import { cn } from '../../lib/utils';
 
 type LessonsScreenProps = {
-  xp: number;
-  streak: number;
   lessons: Lesson[];
   words: Word[];
   targetLanguage: TargetLanguage;
   now: Date;
   notice?: string;
   onContinueLesson: (lessonId: string) => void;
-  onOpenMenu: () => void;
 };
 
 function LessonsScreen({
-  xp,
-  streak,
   lessons,
   words,
   targetLanguage,
   now,
   notice,
   onContinueLesson,
-  onOpenMenu,
 }: LessonsScreenProps) {
   const { t } = useTranslation();
   const [openLessonId, setOpenLessonId] = useState<string>();
@@ -211,26 +202,7 @@ function LessonsScreen({
 
   return (
     <Screen className="gap-3">
-      <View className="gap-1">
-        <TopBar
-          left={
-            <TopBar.Action
-              icon="menu"
-              label={t('nav.menu')}
-              onPress={onOpenMenu}
-            />
-          }
-          center={<LogoBadge accessibilityLabel={t('app.name')} />}
-          right={
-            <HeaderStats
-              xp={xp}
-              xpLabel={t('stats.xp')}
-              streakLabel={t('stats.streak', { count: streak })}
-            />
-          }
-        />
-        <GlitchTitle variant="display-l">{t('lessons.title')}</GlitchTitle>
-      </View>
+      <GlitchTitle variant="display-l">{t('lessons.title')}</GlitchTitle>
       {notice && <Notice>{notice}</Notice>}
       {lessons.length === 0 && (
         <Text variant="body" className="text-muted-foreground">

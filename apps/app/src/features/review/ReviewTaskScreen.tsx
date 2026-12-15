@@ -2,6 +2,7 @@ import { useTranslation } from '@daily-chunk/i18n';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
 import { Icon } from '../../components/Icon/Icon';
 import { Screen } from '../../components/Screen/Screen';
 import { TopBar } from '../../components/TopBar/TopBar';
@@ -21,7 +22,7 @@ type ReviewTaskScreenProps = {
   nextReviewDays?: number;
   isLastCard: boolean;
   onNext: () => void;
-  onBack: () => void;
+  onQuit: () => void;
   children: ReactNode;
 };
 
@@ -81,29 +82,24 @@ function ReviewTaskScreen({
   nextReviewDays,
   isLastCard,
   onNext,
-  onBack,
+  onQuit,
   children,
 }: ReviewTaskScreenProps) {
   const { t } = useTranslation();
 
   return (
     <Screen className="gap-4">
-      <TopBar
-        left={
-          <TopBar.Action
-            icon="back"
-            label={t('common.back')}
-            onPress={onBack}
-          />
-        }
-      />
+      <GlitchTitle variant="display-l">{t('review.title')}</GlitchTitle>
       <View className="flex-row items-center justify-between">
-        <Text variant="label" className="uppercase text-ring">
-          {t('review.title')}
-        </Text>
         <Text variant="label" className="text-muted-foreground">
           {t('review.cardCount', { current: cardNumber, total: cardTotal })}
         </Text>
+        <TopBar.Action
+          icon="cross"
+          iconPosition="end"
+          label={t('lesson.quit')}
+          onPress={onQuit}
+        />
       </View>
       <View className="flex-row justify-between gap-4">
         {intervalDays === undefined ? null : (

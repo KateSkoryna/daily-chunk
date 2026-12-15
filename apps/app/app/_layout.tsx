@@ -11,17 +11,45 @@ import {
   defaultAppLanguage,
   I18nextProvider,
   pickAppLanguage,
+  useTranslation,
 } from '@daily-chunk/i18n';
 import { useFonts } from 'expo-font';
 import { getLocales } from 'expo-localization';
 import { PortalHost } from '@rn-primitives/portal';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  DarkTheme,
+  Stack,
+  ThemeProvider,
+  usePathname,
+  useRouter,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { rem } from 'nativewind';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState } from 'react';
+import { totalXp } from '@daily-chunk/core';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+
+import { AppFrame } from '../src/features/navigation/AppFrame';
+import {
+  MainMenu,
+  type DrawerHref,
+  type MenuAction,
+} from '../src/features/navigation/MainMenu';
+import {
+  mainTabHrefs,
+  type MainTabKey,
+} from '../src/features/navigation/main-tabs';
+import { useMenu } from '../src/features/navigation/menu-context';
+import { useOpenTab } from '../src/features/navigation/use-open-tab';
+import { TabGuardContext } from '../src/lib/tab-guard';
+import { finishOpenLesson } from '../src/state/finish-open-lesson';
+import {
+  appStore,
+  useAppStore,
+  useStartAppStore,
+} from '../src/state/use-app-store';
 
 const transparentNavigationTheme = {
   ...DarkTheme,
@@ -32,6 +60,108 @@ const i18n = createI18n(defaultAppLanguage);
 
 SplashScreen.preventAutoHideAsync();
 rem.set(16);
+
+const tabPaths: string[] = Object.values(mainTabHrefs);
+const pathsWithHeader = [
+  ...tabPaths,
+  '/word-bank',
+  '/review',
+  '/account',
+  '/boss',
+  '/settings',
+];
+
+function StartAppStore() {
+  useStartAppStore();
+  return null;
+}
+
+function Pages() {
+  const pathname = usePathname();
+  const openTab = useOpenTab();
+  const { openMenu } = useMenu();
+  const profile = useAppStore((state) => state.profile);
+  const lessons = useAppStore((state) => state.lessons);
+  const tabGuard = useRef<((tab: MainTabKey) => void) | null>(null);
+  const setTabGuard = useCallback(
+    (guard: ((tab: MainTabKey) => void) | null) => {
+      tabGuard.current = guard;
+    },
+    [],
+  );
+  const activeTab = (Object.keys(mainTabHrefs) as MainTabKey[]).find(
+    (tab) => mainTabHrefs[tab] === pathname,
+  );
+
+  return (
+    <TabGuardContext.Provider value={setTabGuard}>
+      {pathsWithHeader.includes(pathname) ? <StartAppStore /> : null}
+      <AppFrame
+        header={
+          pathsWithHeader.includes(pathname)
+            ? {
+                stats: profile && {
+                  xp: totalXp(lessons),
+                  streak: profile.currentStreak,
+                },
+                onOpenMenu: openMenu,
+              }
+            : undefined
+        }
+        hasTabBar={!pathname.startsWith('/dev')}
+        activeTab={activeTab}
+        onSelectTab={(tab) => (tabGuard.current ?? openTab)(tab)}
+      >
+        <Stack screenOptions={{ headerShown: false }} />
+      </AppFrame>
+    </TabGuardContext.Provider>
+  );
+}
+
+function PagesWithMenu() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  function openPage(href: DrawerHref) {
+    if (href === pathname) return;
+    if (tabPaths.includes(pathname)) router.push(href);
+    else router.replace(href);
+  }
+
+  const developmentActions: MenuAction[] = [
+    {
+      key: 'reset-sections',
+      label: t('menu.resetSections'),
+      icon: 'retry',
+      onPress: () => {
+        void appStore
+          .getState()
+          .resetLessonProgress()
+          .then(() => router.replace('/'));
+      },
+    },
+    {
+      key: 'finish-lesson',
+      label: t('menu.finishLesson'),
+      icon: 'check',
+      onPress: () => {
+        void finishOpenLesson(appStore.getState).then(() =>
+          router.replace('/'),
+        );
+      },
+    },
+  ];
+
+  return (
+    <MainMenu
+      onSelect={openPage}
+      extraActions={__DEV__ ? developmentActions : []}
+    >
+      <Pages />
+    </MainMenu>
+  );
+}
 
 export default function RootLayout() {
   const [areFontsLoaded, fontError] = useFonts({
@@ -72,7 +202,7 @@ export default function RootLayout() {
         <ThemeProvider value={transparentNavigationTheme}>
           <View className="flex-1 bg-background">
             <StatusBar style="light" />
-            <Stack screenOptions={{ headerShown: false }} />
+            <PagesWithMenu />
             <PortalHost />
           </View>
         </ThemeProvider>

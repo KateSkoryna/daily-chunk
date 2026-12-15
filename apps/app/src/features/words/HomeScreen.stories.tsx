@@ -10,7 +10,6 @@ import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor, WithText } from '../../lib/story-text';
 import { createWordFields } from '../../lib/word-fields';
 import { homeDemo } from '../../mocks/home';
-import { demoProfile } from '../../mocks/profile';
 import { mainTabs } from '../navigation/main-tabs';
 import { HomeScreen, type HomeScreenProps } from './HomeScreen';
 import { homeScreenMeta } from './HomeScreen.meta';
@@ -49,11 +48,9 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
     docs: { description: { component: metaToMarkdown(homeScreenMeta) } },
-    controls: { include: ['xp', 'streak', 'dueForReviewCount'] },
+    controls: { include: ['dueForReviewCount'] },
   },
   args: {
-    xp: 1240,
-    streak: demoProfile.currentStreak,
     dueForReviewCount: homeDemo.dueForReviewCount,
     bossRound: homeDemo.bossRound,
     words: createWordFields(homeDemo.typedWords),
@@ -61,14 +58,11 @@ const meta = {
     maxWords: homeDemo.maxWords,
     onWordsChange: fn(),
     onWordsLeftOut: fn(),
-    onOpenMenu: fn(),
     onOpenReview: fn(),
     onOpenBossRound: fn(),
     onCheckWords: fn(),
   },
   argTypes: {
-    xp: { control: 'number', description: 'Total XP.' },
-    streak: { control: 'number', description: 'Days in a row.' },
     dueForReviewCount: {
       control: 'number',
       description: 'Words due for review today.',
@@ -117,7 +111,6 @@ export const Default: Story = {
       ),
     ).toBeTruthy();
     expect(canvas.getByText(t('home.chunkLine'))).toBeTruthy();
-    expect(canvas.getByText(String(args.xp))).toBeTruthy();
     expect(canvas.getByText(t('home.addWords'))).toBeTruthy();
     expect(toRem(check.getBoundingClientRect().height)).toBe(4);
     expect(
@@ -144,12 +137,10 @@ export const Default: Story = {
         name: t('home.dueForReview', { count: args.dueForReviewCount }),
       }),
     );
-    await userEvent.click(canvas.getByRole('button', { name: t('nav.menu') }));
 
     expect(args.onCheckWords).toHaveBeenCalledTimes(1);
     expect(args.onOpenBossRound).toHaveBeenCalledTimes(1);
     expect(args.onOpenReview).toHaveBeenCalledTimes(1);
-    expect(args.onOpenMenu).toHaveBeenCalledTimes(1);
   },
 };
 

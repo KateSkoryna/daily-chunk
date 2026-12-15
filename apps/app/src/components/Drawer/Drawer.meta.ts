@@ -4,7 +4,7 @@ export const drawerMeta = {
   name: 'Drawer',
   category: 'organism',
   description:
-    'The burger menu: a panel that covers the left four fifths of the screen (at most 20rem) over a dimmed scrim. It has the logo and the app name, a close button and a list of items. Pressing the scrim, the close button, or Escape or the back button closes it. It owns no state: the layout that holds it says when it is open.',
+    'The burger menu: a panel that covers the left four fifths of the screen (at most 20rem) over a dimmed scrim. It has the logo and the app name, a close button and a list of items. Pressing the scrim, the close button, or Escape or the back button closes it. The panel slides in from the left while the scrim fades; with reduced motion it just appears. The layout that holds it says when it is open.',
   spec: 'DESIGN.md §9.3, design/screens/Menu.dc.html',
   props: {
     isOpen: 'Whether the drawer is shown',

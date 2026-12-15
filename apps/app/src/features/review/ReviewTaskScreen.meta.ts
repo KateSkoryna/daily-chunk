@@ -17,7 +17,7 @@ export const reviewTaskScreenMeta = {
       'Days until the next review; missing when the word is learned',
     isLastCard: 'Whether the button finishes the review',
     onNext: 'Called by the next-card button',
-    onBack: 'Called by the back button',
+    onQuit: 'Called by the Quit button',
     children: 'The task: ReviewWordOrderTask or ReviewGapFillTask',
   },
   states: ['unanswered', 'correct', 'wrong', 'last card'],

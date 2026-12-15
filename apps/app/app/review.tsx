@@ -21,6 +21,7 @@ import {
 import { Redirect, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 
+import { LeaveDialog } from '../src/features/navigation/LeaveDialog';
 import { ReviewDoneScreen } from '../src/features/review/ReviewDoneScreen';
 import { ReviewGapFillTask } from '../src/features/review/ReviewGapFillTask';
 import {
@@ -28,6 +29,7 @@ import {
   type ReviewResult,
 } from '../src/features/review/ReviewTaskScreen';
 import { ReviewWordOrderTask } from '../src/features/review/ReviewWordOrderTask';
+import { useAskBeforeLeaving } from '../src/lib/use-ask-before-leaving';
 import { useAppStore, useStartAppStore } from '../src/state/use-app-store';
 
 type ReviewCardProps = {
@@ -39,7 +41,7 @@ type ReviewCardProps = {
   result?: ReviewResult;
   onResult: (wasCorrect: boolean) => void;
   onNext: () => void;
-  onBack: () => void;
+  onQuit: () => void;
 };
 
 function ReviewCard({
@@ -51,7 +53,7 @@ function ReviewCard({
   result,
   onResult,
   onNext,
-  onBack,
+  onQuit,
 }: ReviewCardProps) {
   const { t } = useTranslation();
   const now = useMemo(() => new Date(), []);
@@ -110,7 +112,7 @@ function ReviewCard({
       }
       isLastCard={cardNumber === cardTotal}
       onNext={onNext}
-      onBack={onBack}
+      onQuit={onQuit}
     >
       {task.kind === 'gap-fill' ? (
         <ReviewGapFillTask
@@ -145,6 +147,11 @@ export default function ReviewRoute() {
   const saveAnswer = useAppStore((state) => state.answerReview);
   const [session, setSession] = useState<ReviewSession>();
   const [result, setResult] = useState<ReviewResult>();
+  const isInProgress =
+    session !== undefined &&
+    session.words.length > 0 &&
+    !isReviewFinished(session);
+  const { isAsking, leave, stay } = useAskBeforeLeaving(isInProgress);
 
   if (!profile) return null;
 
@@ -153,7 +160,7 @@ export default function ReviewRoute() {
     session ?? createReviewSession(dueWords(words, new Date()));
   if (!session) setSession(activeSession);
 
-  function goBack() {
+  function quit() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
   }
@@ -182,26 +189,34 @@ export default function ReviewRoute() {
   const cardNumber = activeSession.answers.length + 1;
 
   return (
-    <ReviewCard
-      key={word.id}
-      word={word}
-      nativeLanguage={nativeLanguage}
-      lessonNumber={
-        lessons.find((lesson) => lesson.wordIds.includes(word.id))?.number
-      }
-      cardNumber={cardNumber}
-      cardTotal={cardTotal}
-      result={result}
-      onResult={(wasCorrect) => {
-        setResult(wasCorrect ? 'correct' : 'wrong');
-        saveAnswer(word.id, wasCorrect).catch(() => undefined);
-      }}
-      onNext={() => {
-        if (!result) return;
-        setSession(answerReview(activeSession, result === 'correct'));
-        setResult(undefined);
-      }}
-      onBack={goBack}
-    />
+    <>
+      <ReviewCard
+        key={word.id}
+        word={word}
+        nativeLanguage={nativeLanguage}
+        lessonNumber={
+          lessons.find((lesson) => lesson.wordIds.includes(word.id))?.number
+        }
+        cardNumber={cardNumber}
+        cardTotal={cardTotal}
+        result={result}
+        onResult={(wasCorrect) => {
+          setResult(wasCorrect ? 'correct' : 'wrong');
+          saveAnswer(word.id, wasCorrect).catch(() => undefined);
+        }}
+        onNext={() => {
+          if (!result) return;
+          setSession(answerReview(activeSession, result === 'correct'));
+          setResult(undefined);
+        }}
+        onQuit={quit}
+      />
+      <LeaveDialog
+        scope="review"
+        isOpen={isAsking}
+        onLeave={leave}
+        onClose={stay}
+      />
+    </>
   );
 }

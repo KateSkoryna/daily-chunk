@@ -14,7 +14,7 @@ type TabBarTab = {
 
 type TabBarProps = {
   tabs: TabBarTab[];
-  activeKey: string;
+  activeKey?: string;
   onSelect: (key: string) => void;
   accessibilityLabel: string;
   bottomInset?: number;

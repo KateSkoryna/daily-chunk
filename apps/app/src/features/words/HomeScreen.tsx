@@ -3,23 +3,18 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
-import { HeaderStats } from '../../components/HeaderStats/HeaderStats';
 import { LessonStepper } from '../../components/LessonStepper/LessonStepper';
-import { LogoBadge } from '../../components/LogoBadge/LogoBadge';
 import { filledWords, type WordField } from '../../lib/word-fields';
 import { Notice } from '../../components/Notice/Notice';
 import { PressableFocus } from '../../components/PressableFocus/PressableFocus';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
-import { TopBar } from '../../components/TopBar/TopBar';
 import { WordFields } from '../../components/WordFields/WordFields';
 import { TutorQuote } from '../../components/TutorQuote/TutorQuote';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 
 type HomeScreenProps = {
-  xp: number;
-  streak: number;
   dueForReviewCount: number;
   bossRound: { lessonsDone: number; lessonsTotal: number };
   words: WordField[];
@@ -29,15 +24,12 @@ type HomeScreenProps = {
   lessonResume?: ReactNode;
   onWordsChange: (words: WordField[]) => void;
   onWordsLeftOut: (count: number) => void;
-  onOpenMenu: () => void;
   onOpenReview: () => void;
   onOpenBossRound: () => void;
   onCheckWords: () => void;
 };
 
 function HomeScreen({
-  xp,
-  streak,
   dueForReviewCount,
   bossRound,
   words,
@@ -47,7 +39,6 @@ function HomeScreen({
   lessonResume,
   onWordsChange,
   onWordsLeftOut,
-  onOpenMenu,
   onOpenReview,
   onOpenBossRound,
   onCheckWords,
@@ -59,26 +50,7 @@ function HomeScreen({
 
   return (
     <Screen className="gap-3">
-      <View className="gap-1">
-        <TopBar
-          left={
-            <TopBar.Action
-              icon="menu"
-              label={t('nav.menu')}
-              onPress={onOpenMenu}
-            />
-          }
-          center={<LogoBadge accessibilityLabel={t('app.name')} />}
-          right={
-            <HeaderStats
-              xp={xp}
-              xpLabel={t('stats.xp')}
-              streakLabel={t('stats.streak', { count: streak })}
-            />
-          }
-        />
-        <GlitchTitle>{t('app.name')}</GlitchTitle>
-      </View>
+      <GlitchTitle>{t('app.name')}</GlitchTitle>
       <TutorQuote size="compact" tabLabel={t('tutor.says')}>
         {t('home.chunkLine')}
       </TutorQuote>

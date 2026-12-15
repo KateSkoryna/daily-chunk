@@ -4,7 +4,7 @@ export const tabPlaceholderMeta = {
   name: 'TabPlaceholder',
   category: 'organism',
   description:
-    'The stand-in for a main tab screen that is built in a later step: the tab title and a Menu action that opens the burger menu. It takes the title from i18n and the menu from the menu context, so each tab route file is one line. Each real tab screen replaces it.',
+    'The stand-in for a main tab screen that is built in a later step: the tab title, taken from i18n, so each tab route file is one line. Each real tab screen replaces it.',
   spec: 'plan.md step 3.1',
   props: {
     titleKey:
@@ -15,11 +15,11 @@ export const tabPlaceholderMeta = {
     composedOf: ['PlaceholderScreen'],
     usedIn: ['The four routes in app/(tabs)'],
     alternatives: {
-      PlaceholderScreen: 'A screen that is not a tab, with its own button',
+      PlaceholderScreen: 'A screen that is not a tab',
     },
   },
   tokens: { color: [] },
-  accessibility: ['The menu button is named from i18n'],
+  accessibility: ['The title is a heading'],
   aiHints: {
     useWhen: ['A main tab route exists before its screen is built'],
     avoidWhen: ['The real tab screen exists'],
