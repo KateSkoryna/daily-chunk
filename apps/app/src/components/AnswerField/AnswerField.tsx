@@ -14,7 +14,7 @@ const statusClasses = {
 type AnswerFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
   status?: AnswerFieldStatus;
   accessibilityLabel: string;
   placeholder?: string;

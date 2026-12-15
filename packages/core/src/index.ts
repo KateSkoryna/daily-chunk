@@ -192,3 +192,22 @@ export {
   wordIdsInUnfinishedLessons,
   wordsForLesson,
 } from './lessons';
+export {
+  filterWordBank,
+  sortWordBank,
+  canFilterByGender,
+  selectGender,
+  selectPartOfSpeech,
+  wordBankSorts,
+  wordBankCounts,
+  wordBankStatus,
+  wordBankStatuses,
+  wordBankTabs,
+} from './word-bank';
+export type {
+  WordBankCounts,
+  WordBankFilter,
+  WordBankSort,
+  WordBankStatus,
+  WordBankTab,
+} from './word-bank';

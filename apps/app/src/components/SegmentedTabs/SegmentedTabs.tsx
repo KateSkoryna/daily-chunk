@@ -46,14 +46,14 @@ function SegmentedTab({ value, children }: SegmentedTabProps) {
       <PressableFocus
         aria-controls={undefined}
         className={cn(
-          'flex-1 items-center justify-center',
+          'flex-auto items-center justify-center',
           isSelected && 'bg-popover',
         )}
       >
         <Text
           variant="ui"
           className={cn(
-            'px-2 py-2 text-center uppercase',
+            'px-1 py-2 text-center uppercase',
             isSelected ? 'text-primary' : 'text-muted-foreground',
           )}
         >

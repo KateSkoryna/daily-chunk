@@ -74,3 +74,26 @@ export const gleis = {
 } satisfies Word;
 
 export const demoWords: Word[] = [bahnhof, fahrkarte, verspaetet, gleis];
+
+export const kuehlschrank = {
+  ...newWord,
+  id: 'word-kuehlschrank',
+  lemma: 'Kühlschrank',
+  partOfSpeech: 'noun',
+  gender: 'masc',
+  forms: 'die Kühlschränke',
+  sentence: 'Die Milch steht im Kühlschrank.',
+  sentenceTranslations: {
+    ru: 'Молоко стоит в холодильнике.',
+    en: 'The milk is in the fridge.',
+  },
+  translations: { ru: 'холодильник', en: 'fridge' },
+} satisfies Word;
+
+export const wordBankWords: Word[] = [
+  { ...bahnhof, reviewStage: 1 },
+  { ...fahrkarte, reviewStage: 1 },
+  { ...kuehlschrank, reviewStage: 3 },
+  { ...gleis, reviewStage: 1 },
+  { ...verspaetet, reviewStage: 2 },
+];
