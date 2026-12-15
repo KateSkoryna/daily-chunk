@@ -144,14 +144,14 @@ export const OtherPartOfSpeech: Story = {
   args: {
     words: [
       ...demoWords,
-      { ...demoWords[2]!, id: 'word-other', partOfSpeech: 'other' },
+      { ...demoWords[2]!, id: 'word-other', partOfSpeech: 'interjection' },
     ],
   },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
     const list = await canvas.findByRole('list');
-    const longestTag = canvas.getByText(t('partOfSpeech.short.other'));
+    const longestTag = canvas.getByText(t('partOfSpeech.short.interjection'));
     const tagBox = longestTag.parentElement!.getBoundingClientRect();
     const textBox = longestTag.getBoundingClientRect();
 

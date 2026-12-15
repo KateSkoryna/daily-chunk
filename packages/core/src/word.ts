@@ -2,7 +2,18 @@ import type { GenderRole, TargetLanguage } from '@daily-chunk/languages';
 
 import type { Translations } from './translations';
 
-export const partsOfSpeech = ['noun', 'verb', 'adjective', 'other'] as const;
+export const partsOfSpeech = [
+  'noun',
+  'verb',
+  'adjective',
+  'adverb',
+  'pronoun',
+  'preposition',
+  'conjunction',
+  'numeral',
+  'particle',
+  'interjection',
+] as const;
 
 export type PartOfSpeech = (typeof partsOfSpeech)[number];
 

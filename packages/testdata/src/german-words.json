@@ -606,7 +606,7 @@
   },
   {
     "lemma": "trotzdem",
-    "partOfSpeech": "other",
+    "partOfSpeech": "adverb",
     "level": "B1",
     "sentence": "Es regnet, aber wir gehen trotzdem spazieren.",
     "sentenceTranslations": {
@@ -620,7 +620,7 @@
   },
   {
     "lemma": "obwohl",
-    "partOfSpeech": "other",
+    "partOfSpeech": "conjunction",
     "level": "B1",
     "sentence": "Er kam zur Arbeit, obwohl er krank war.",
     "sentenceTranslations": {
