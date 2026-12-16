@@ -1225,3 +1225,11 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - Not checked: the menus on an Android device.
 - Review (two passes): 0 blocking. Second pass: 2 medium, 6 low. Fixed: long menus scroll and respect safe areas; this section; the menu offset from rem; plan signature; popover note; a long-label story. Named, not changed: no arrow-key movement inside the menu lists (each row is a tab stop); the migration retags only the two known words.
 - Owner: read the empty-result line (`wordBank.noMatch`) and the new Russian strings under `wordBank.*` and `partOfSpeech.*` (mine). The sort orders are my choice. On the A54: open Sort and Filter.
+
+### Daily review list (branch `feat/review-list`, on top of `feat/word-bank-screen`)
+
+- Owner request (2026-12-14): the Daily review page does not start the review by itself; it lists reviews.
+- Result: `/review` shows Today (words due, about how long, one Start button, or "Nothing to review today") and Past reviews as `LessonCard`s, one per day: date, Finished, score; open: answers, right, missed. The review itself moved to `/review/session`; Quit goes back to the list.
+- Code: core `reviewDays(logs, dayOf)` and `reviewMinutes(count)` (20 seconds a word, at least 1 minute); `ReviewListScreen`; `LessonCard` takes a `marker` instead of the number; menu item "Daily review".
+- Evidence: core tests, stories `Screens/Review list` (Default, NothingDue, FirstReview) in EN and RU, `e2e/review.mjs` (list, Start, Quit back to the list).
+- Not done, owner to decide: a review has no id of its own yet, so the list groups answers by day and a review cannot be linked. Proposed: save each review as an item with an id and a number (new table, migration, old review answers reset), then `/review/<id>` and the words of a past review.

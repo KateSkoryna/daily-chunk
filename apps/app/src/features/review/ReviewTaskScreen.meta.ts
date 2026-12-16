@@ -24,7 +24,7 @@ export const reviewTaskScreenMeta = {
   relationships: {
     composedOf: ['Screen', 'TopBar', 'Icon', 'Button', 'Text'],
     pairsWith: ['ReviewWordOrderTask', 'ReviewGapFillTask'],
-    usedIn: ['/review'],
+    usedIn: ['/review/session'],
   },
   tokens: {
     color: ['ring', 'success', 'highlight', 'muted-foreground'],

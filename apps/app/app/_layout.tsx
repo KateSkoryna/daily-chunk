@@ -66,6 +66,7 @@ const pathsWithHeader = [
   ...tabPaths,
   '/word-bank',
   '/review',
+  '/review/session',
   '/account',
   '/boss',
   '/settings',

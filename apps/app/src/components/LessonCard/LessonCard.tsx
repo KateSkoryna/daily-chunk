@@ -7,7 +7,8 @@ import { PressableFocus } from '../PressableFocus/PressableFocus';
 import { Text, TextClassContext } from '../ui/text';
 
 type LessonCardProps = {
-  number: number;
+  number?: number;
+  marker?: ReactNode;
   head: ReactNode;
   isOpen: boolean;
   onToggle: () => void;
@@ -16,6 +17,7 @@ type LessonCardProps = {
 
 function LessonCard({
   number,
+  marker,
   head,
   isOpen,
   onToggle,
@@ -34,9 +36,11 @@ function LessonCard({
         onPress={onToggle}
         className="min-h-touch flex-row items-center gap-3 px-3 py-4"
       >
-        <Text variant="display-btn" className="min-w-8 text-center text-ring">
-          {number}
-        </Text>
+        {marker ?? (
+          <Text variant="display-btn" className="min-w-8 text-center text-ring">
+            {number}
+          </Text>
+        )}
         <View className="min-w-0 flex-1">{head}</View>
         <TextClassContext.Provider value="text-foreground">
           <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} decorative />

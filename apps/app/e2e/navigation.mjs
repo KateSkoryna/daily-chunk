@@ -16,7 +16,7 @@ const tabs = [
 ];
 const drawerItems = [
   { name: 'My account', path: '/account' },
-  { name: 'Review', path: '/review' },
+  { name: 'Daily review', path: '/review' },
   { name: 'Word bank', path: '/word-bank' },
   { name: 'Boss round', path: '/boss' },
   { name: 'Settings', path: '/settings' },

@@ -31,10 +31,12 @@ export {
   dueWords,
   isReviewFinished,
   matchesTypedAnswer,
+  reviewDays,
   reviewIntervalDays,
+  reviewMinutes,
   reviewTaskFor,
 } from './review';
-export type { ReviewSession, ReviewTask } from './review';
+export type { ReviewDay, ReviewSession, ReviewTask } from './review';
 export { createReviewLog } from './review-log';
 export type { ReviewLog, ReviewSource } from './review-log';
 export type {
