@@ -4,11 +4,18 @@ import { openDatabaseAsync } from 'expo-sqlite';
 
 import migrations from '../../drizzle/migrations';
 import { createAsyncDatabase } from './async-database';
+import { toBossRound, toBossRoundRow } from './boss-round-row';
 import { toProfile, toProfileRow } from './profile-row';
 import { runMigrations } from './run-migrations';
 import { toLesson, toLessonRow } from './lesson-row';
 import { toReviewLog, toReviewLogRow } from './review-log-row';
-import { lessonTable, profileTable, reviewLogTable, wordTable } from './schema';
+import {
+  bossRoundTable,
+  lessonTable,
+  profileTable,
+  reviewLogTable,
+  wordTable,
+} from './schema';
 import { toWord, toWordRow } from './word-row';
 
 export async function createSqliteStorage(
@@ -88,6 +95,22 @@ export async function createSqliteStorage(
             .values(row)
             .onConflictDoUpdate({ target: reviewLogTable.id, set: row });
         }
+      },
+    },
+    bossRounds: {
+      list: async () => {
+        const rows = await database
+          .select()
+          .from(bossRoundTable)
+          .orderBy(asc(bossRoundTable.finishedAt), asc(bossRoundTable.id));
+        return rows.map(toBossRound);
+      },
+      save: async (round) => {
+        const row = toBossRoundRow(round);
+        await database
+          .insert(bossRoundTable)
+          .values(row)
+          .onConflictDoUpdate({ target: bossRoundTable.id, set: row });
       },
     },
   };

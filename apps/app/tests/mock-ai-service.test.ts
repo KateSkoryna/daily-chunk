@@ -216,6 +216,52 @@ describe('mock AI service', () => {
     expect(sentences[1]?.hint).toBe('Она ищет свой билет в сумке.');
   });
 
+  it('writes boss sentences for the words of the round, with one trap tile each', async () => {
+    const roundWords = demoWords.filter((word) =>
+      ['Bahnhof', 'Gleis'].includes(word.lemma),
+    );
+    const { sentences } = await ai.generateBossSentences({
+      languages: english,
+      words: roundWords,
+    });
+
+    expect(sentences.map((sentence) => sentence.answer)).toEqual([
+      'Ich warte am Bahnhof.',
+      'Der Zug fährt von Gleis drei ab.',
+    ]);
+    expect(sentences[0]?.prompt).toBe('I am waiting at the station.');
+    for (const sentence of sentences) {
+      expect(roundWords.map((word) => word.id)).toContain(sentence.wordId);
+      expect(sentence.trap).not.toBe('');
+    }
+  });
+
+  it('writes the boss sentence in Russian when the native language is Russian', async () => {
+    const { sentences } = await ai.generateBossSentences({
+      languages: russian,
+      words: demoWords.filter((word) => word.lemma === 'Fahrkarte'),
+    });
+
+    expect(sentences[0]?.prompt).toBe('У меня нет билета на поезд.');
+  });
+
+  it('writes no boss sentence for a word it has none for', async () => {
+    const { sentences } = await ai.generateBossSentences({
+      languages: english,
+      words: demoWords
+        .map((word) => ({ ...word, lemma: 'Unbekannt' }))
+        .slice(0, 1),
+    });
+
+    expect(sentences).toEqual([]);
+  });
+
+  it('writes no boss sentences without words', async () => {
+    expect(
+      await ai.generateBossSentences({ languages: english, words: [] }),
+    ).toEqual({ sentences: [] });
+  });
+
   it('flags a plural form as pluralised', async () => {
     const { words } = await ai.normaliseWords({
       languages: russian,

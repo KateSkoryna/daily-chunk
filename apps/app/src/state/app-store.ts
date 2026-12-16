@@ -21,6 +21,7 @@ import {
   wordsForLesson,
   type AiService,
   type AnswerExercise,
+  type BossRound,
   type CrosswordPuzzle,
   type GapSentence,
   type Lesson,
@@ -38,6 +39,7 @@ import type { AppLanguage } from '@daily-chunk/i18n';
 import { createStore } from 'zustand/vanilla';
 
 import { localDate } from '../lib/local-date';
+import { seedFinishedLessons } from './seed-finished-lessons';
 
 export type PluralInput = { typed: string; savedWordId: string };
 
@@ -73,6 +75,7 @@ export type AppState = {
   words: Word[];
   lessons: Lesson[];
   reviewLogs: ReviewLog[];
+  bossRounds: BossRound[];
   stories: Record<string, StoryResponse>;
   answerExercises: Record<string, AnswerExercise[]>;
   crosswords: Record<string, CrosswordPuzzle>;
@@ -87,6 +90,7 @@ export type AppState = {
   pauseLesson: () => Promise<void>;
   openLesson: (lessonId: string) => Promise<void>;
   resetLessonProgress: () => Promise<void>;
+  addFinishedLessons: (count: number) => Promise<void>;
   startLesson: () => Promise<Lesson>;
   finishSection: (
     task: LessonTaskType,
@@ -221,6 +225,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       words: [],
       lessons: [],
       reviewLogs: [],
+      bossRounds: [],
       stories: {},
       answerExercises: {},
       crosswords: {},
@@ -251,6 +256,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
             words: await storage.words.list(),
             lessons: await storage.lessons.list(),
             reviewLogs: await storage.reviewLogs.list(),
+            bossRounds: await storage.bossRounds.list(),
           });
         } catch {
           set({ status: 'error' });
@@ -390,6 +396,21 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
             }));
             for (const lesson of lessons) await storage.lessons.save(lesson);
             set({ lessons });
+          });
+        pendingFinish = request;
+        return request;
+      },
+
+      addFinishedLessons: async (count) => {
+        await get().pauseLesson();
+        const request = pendingFinish
+          .catch(() => undefined)
+          .then(async () => {
+            const { lessons, words } = get();
+            const added = seedFinishedLessons(lessons, words, count, now());
+            const storage = await getStorage();
+            for (const lesson of added) await storage.lessons.save(lesson);
+            set((state) => ({ lessons: [...state.lessons, ...added] }));
           });
         pendingFinish = request;
         return request;

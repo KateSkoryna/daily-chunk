@@ -271,7 +271,8 @@
     "settings": "Settings",
     "help": "Help & feedback",
     "resetSections": "Undo all sections (dev)",
-    "finishLesson": "Finish open lesson (dev)"
+    "finishLesson": "Finish open lesson (dev)",
+    "addFinishedLessons": "Add 4 finished lessons (dev)"
   },
   "leaveSection": {
     "title": "Leave this section?",

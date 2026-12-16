@@ -6,6 +6,7 @@ import {
 import { getTargetLanguagePack } from '@daily-chunk/languages';
 import { germanWords } from '@daily-chunk/testdata';
 
+import { bossSentences } from '../mocks/boss-sentences';
 import { crosswordPuzzleFor } from '../mocks/crossword';
 import { gapFills } from '../mocks/gap-fill';
 import {
@@ -162,6 +163,24 @@ export function createMockAiService(): AiService {
           explanation: sentence.explanation[languages.nativeLanguage],
         },
       };
+    },
+
+    async generateBossSentences({ languages, words }) {
+      const sentences = bossSentences.flatMap(
+        ({ lemma, prompt, ...sentence }) => {
+          const word = words.find((candidate) => candidate.lemma === lemma);
+          return word
+            ? [
+                {
+                  ...sentence,
+                  wordId: word.id,
+                  prompt: prompt[languages.nativeLanguage],
+                },
+              ]
+            : [];
+        },
+      );
+      return { sentences };
     },
 
     async scorePronunciation({ languages }) {

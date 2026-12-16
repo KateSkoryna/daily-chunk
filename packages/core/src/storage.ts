@@ -1,3 +1,4 @@
+import type { BossRound } from './boss';
 import type { Lesson } from './lesson';
 import type { Profile } from './profile';
 import type { ReviewLog } from './review-log';
@@ -25,9 +26,15 @@ export type ReviewLogStorage = {
   saveMany: (logs: ReviewLog[]) => Promise<void>;
 };
 
+export type BossRoundStorage = {
+  list: () => Promise<BossRound[]>;
+  save: (round: BossRound) => Promise<void>;
+};
+
 export type Storage = {
   profile: ProfileStorage;
   words: WordStorage;
   lessons: LessonStorage;
   reviewLogs: ReviewLogStorage;
+  bossRounds: BossRoundStorage;
 };

@@ -152,6 +152,17 @@ function PagesWithMenu() {
         );
       },
     },
+    {
+      key: 'add-finished-lessons',
+      label: t('menu.addFinishedLessons'),
+      icon: 'check',
+      onPress: () => {
+        void appStore
+          .getState()
+          .addFinishedLessons(4)
+          .then(() => router.replace('/'));
+      },
+    },
   ];
 
   return (

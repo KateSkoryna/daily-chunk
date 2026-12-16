@@ -1136,26 +1136,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status         | Branch                    |
-| ------------------------------------------- | -------------- | ------------------------- |
-| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
-| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE           | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | WAITING-REVIEW | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | TODO           | `feat/boss-core`          |
-| 4.6 Boss round screen                       | TODO           | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | TODO           | `feat/boss-unlock`        |
-| 4.8 Score tab                               | TODO           | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO           | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO           | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO           | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO           | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO           | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO           | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO           | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO           | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
+| Step                                        | Status | Branch                    |
+| ------------------------------------------- | ------ | ------------------------- |
+| 4.1 Review history in storage               | DONE   | `feat/review-history`     |
+| 4.2 Review screen                           | DONE   | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE   | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE   | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE   | `feat/boss-core`          |
+| 4.6 Boss round screen                       | TODO   | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | TODO   | `feat/boss-unlock`        |
+| 4.8 Score tab                               | TODO   | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO   | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO   | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO   | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO   | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO   | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO   | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO   | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO   | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO   | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO   | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1233,3 +1233,19 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - Code: core `reviewDays(logs, dayOf)` and `reviewMinutes(count)` (20 seconds a word, at least 1 minute); `ReviewListScreen`; `LessonCard` takes a `marker` instead of the number; menu item "Daily review".
 - Evidence: core tests, stories `Screens/Review list` (Default, NothingDue, FirstReview) in EN and RU, `e2e/review.mjs` (list, Start, Quit back to the list).
 - Not done, owner to decide: a review has no id of its own yet, so the list groups answers by day and a review cannot be linked. Proposed: save each review as an item with an id and a number (new table, migration, old review answers reset), then `/review/<id>` and the words of a past review.
+
+### 4.5 Boss round rules in core (branch `feat/boss-core`)
+
+- Result: `packages/core` can build, run and score a boss round with no UI. Words come from the last 5 finished lessons since the last passed round. The round has three parts in order: Type it (10 items, the native translation is shown, the noun is typed with its article, ae/oe/ue/ss accepted), Pick 1 of 3 (10 items) and Build (5 sentences, one trap tile each). Fewer words give fewer items. 3 hearts; a wrong answer costs one; 0 hearts ends the round as failed; passed = every item answered with at least 1 heart; 10 XP per correct item.
+- Code: core `boss.ts` (`isBossRoundReady`, `bossRoundLessons`, `bossRoundWords`, `createBossSession`, `currentBossItem`, `answerBossItem`, `bossHeartsLeft`, `isBossFinished`, `bossResult`, `createBossRound`, type `BossRound`); `lessons.ts` (`bossRoundProgress(lessons, bossRounds)` and `finishedSinceLastBossPass`); `ai.ts` (`BossSentence`, `BossSentencesRequest/Response`, `generateBossSentences`); `Storage.bossRounds`. App: table `boss_round`, migration `0008_create_boss_round.sql`, `boss-round-row.ts`, store state `bossRounds` (loaded on start), `mocks/boss-sentences.ts` (5 sentences for the demo words) and `generateBossSentences` in the mock AI service. Home now calls `bossRoundProgress(lessons, bossRounds)`; nothing else on Home or Lessons changed.
+- Differs from the step text: `bossRoundWords(lessons, bossRounds, words)` and `createBossSession(words, sentences, { nativeLanguage, pack, seed })` take the extra arguments they need (the passed rounds; the language pack and a seed for a repeatable shuffle).
+- Evidence:
+  - core tests `boss.test.ts` (21): ready at exactly 5 finished lessons and not at 4, an open lesson does not count, counting restarts after a passed round; words only from the last 5 lessons and not from before a pass; part order and counts (10, 10, 5); fewer words give fewer items; article for nouns; options with 3 translations, fewer with few words or equal translations; same seed gives the same round; typed answer in any case; umlaut alternatives; picked translation; built sentence; trap tile rejected; no answer after the end; a wrong answer costs one heart; 0 hearts ends the round failed; passed with 1 heart and 10 XP per correct item; per-word correctness; the stored round. `lessons.test.ts`: progress resets after a passed round, not after a failed one. Core coverage 99.38% (boss.ts 100% lines).
+  - app tests: `boss-round-row.test.ts`, `mock-ai-service.test.ts` (boss sentences in EN and RU, none for unknown words, none without words), `app-store.test.ts` (boss rounds loaded on a later start).
+  - no new screen, so no stories and no e2e; the storage reload e2e is unchanged and still passes.
+  - prettier, lint, typecheck, check-meta: exit 0.
+  - `npm run test:ci` exit 0: 225 core tests, 749 app tests, all 13 e2e scripts passed (run after the dev menu item was added).
+- Review: 0 blocking, 3 medium, 6 low. Fixed: the mock no longer gives a sentence to the wrong word (it returns only sentences for words that are in the round); `bossRoundWords` and `bossRoundLessons` take the passed rounds, so a lesson from before a pass cannot get into the round; the duplicate import. Pinned by tests: fewer than 3 options with few words or equal translations. Left as is: `createBossRound` is not in the step list (4.6 needs it to save the round); the generated header line in `drizzle/migrations.js`.
+- Added on owner request (2026-12-16): a dev menu item "Add 4 finished lessons (dev)" (only in development builds) so the boss round can be tried: store action `addFinishedLessons`, pure `seedFinishedLessons` in `src/state/seed-finished-lessons.ts` (3 tests), EN and RU strings `menu.addFinishedLessons`. It adds lessons only; the Boss round screen comes in 4.6, so for now Home shows the counter at 5/5 (after the 1 finished lesson you already have).
+- Not in scope, left for later steps: the screen (4.6), Home and Lessons showing "Boss round ready" (4.7), saving a finished round and answers into the store and SRS (4.6).
+- Owner: nothing to look at in the app yet. Read the 5 mock boss sentences in `apps/app/src/mocks/boss-sentences.ts`; the German is mine.

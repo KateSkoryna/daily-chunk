@@ -287,7 +287,8 @@
     "settings": "Настройки",
     "help": "Помощь и отзывы",
     "resetSections": "Сбросить разделы (dev)",
-    "finishLesson": "Закончить урок (dev)"
+    "finishLesson": "Закончить урок (dev)",
+    "addFinishedLessons": "Добавить 4 законченных урока (dev)"
   },
   "leaveSection": {
     "title": "Точно выйти из раздела?",

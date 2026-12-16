@@ -57,6 +57,13 @@
       "when": 1796982474019,
       "tag": "0007_retag_other_words",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797416339356,
+      "tag": "0008_create_boss_round",
+      "breakpoints": true
     }
   ]
 }
