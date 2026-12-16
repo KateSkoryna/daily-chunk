@@ -1,3 +1,4 @@
+import type { BossRound } from './boss';
 import { isNewWord } from './create-records';
 import type { Lesson } from './lesson';
 import type { Word } from './word';
@@ -44,12 +45,34 @@ export function finishedLessons(lessons: Lesson[]): Lesson[] {
 
 export const lessonsPerBossRound = 5;
 
-export function bossRoundProgress(lessons: Lesson[]): {
+export function finishedSinceLastBossPass(
+  lessons: Lesson[],
+  bossRounds: BossRound[],
+): Lesson[] {
+  const lastPassedAt = bossRounds
+    .filter((round) => round.passed)
+    .reduce(
+      (latest, round) =>
+        round.finishedAt > latest ? round.finishedAt : latest,
+      '',
+    );
+  return finishedLessons(lessons).filter(
+    (lesson) => (lesson.completedAt ?? '') > lastPassedAt,
+  );
+}
+
+export function bossRoundProgress(
+  lessons: Lesson[],
+  bossRounds: BossRound[],
+): {
   lessonsDone: number;
   lessonsTotal: number;
 } {
   return {
-    lessonsDone: Math.min(finishedLessons(lessons).length, lessonsPerBossRound),
+    lessonsDone: Math.min(
+      finishedSinceLastBossPass(lessons, bossRounds).length,
+      lessonsPerBossRound,
+    ),
     lessonsTotal: lessonsPerBossRound,
   };
 }

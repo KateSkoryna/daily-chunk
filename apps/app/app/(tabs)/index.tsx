@@ -30,6 +30,7 @@ export default function HomeTab() {
   const profile = useAppStore((state) => state.profile);
   const words = useAppStore((state) => state.words);
   const lessons = useAppStore((state) => state.lessons);
+  const bossRounds = useAppStore((state) => state.bossRounds);
   const addTypedWords = useAppStore((state) => state.addTypedWords);
   const [typedWords, setTypedWords] = useState(() =>
     createWordFields(emptyTexts),
@@ -79,7 +80,7 @@ export default function HomeTab() {
       dueForReviewCount={
         words.filter((word) => isDueForReview(word, now)).length
       }
-      bossRound={bossRoundProgress(lessons)}
+      bossRound={bossRoundProgress(lessons, bossRounds)}
       words={typedWords}
       minimumWords={minimumWords}
       maxWords={maxWordsPerLesson}

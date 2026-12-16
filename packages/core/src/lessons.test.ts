@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { BossRound } from './boss';
 import type { Lesson } from './lesson';
 import {
   bossRoundProgress,
@@ -29,17 +30,48 @@ const finished = { completedAt: '2026-11-20T10:00:00.000Z' };
 
 describe('bossRoundProgress', () => {
   it('counts the finished lessons towards the 5 of a boss round', () => {
-    expect(bossRoundProgress([])).toEqual({ lessonsDone: 0, lessonsTotal: 5 });
+    expect(bossRoundProgress([], [])).toEqual({
+      lessonsDone: 0,
+      lessonsTotal: 5,
+    });
     expect(
-      bossRoundProgress([lesson(1, finished), lesson(2), lesson(3, finished)]),
+      bossRoundProgress(
+        [lesson(1, finished), lesson(2), lesson(3, finished)],
+        [],
+      ),
     ).toEqual({ lessonsDone: 2, lessonsTotal: 5 });
   });
 
-  it('stops at 5 until the boss round exists', () => {
+  it('stops at 5 until the boss round is played', () => {
     const lessons = [1, 2, 3, 4, 5, 6, 7].map((number) =>
       lesson(number, finished),
     );
-    expect(bossRoundProgress(lessons).lessonsDone).toBe(5);
+    expect(bossRoundProgress(lessons, []).lessonsDone).toBe(5);
+  });
+
+  it('starts again at 0 after a passed round, but not after a failed one', () => {
+    const lessons = [1, 2, 3, 4, 5].map((number) => lesson(number, finished));
+    const round = (passed: boolean, finishedAt: string): BossRound => ({
+      id: `boss-${finishedAt}`,
+      lessonIds: [],
+      passed,
+      xpEarned: 0,
+      finishedAt,
+    });
+    expect(
+      bossRoundProgress(lessons, [round(false, '2026-11-21T10:00:00.000Z')])
+        .lessonsDone,
+    ).toBe(5);
+    expect(
+      bossRoundProgress(lessons, [round(true, '2026-11-21T10:00:00.000Z')])
+        .lessonsDone,
+    ).toBe(0);
+    expect(
+      bossRoundProgress(
+        [...lessons, lesson(6, { completedAt: '2026-11-22T10:00:00.000Z' })],
+        [round(true, '2026-11-21T10:00:00.000Z')],
+      ).lessonsDone,
+    ).toBe(1);
   });
 });
 

@@ -76,3 +76,11 @@ export const reviewLogTable = sqliteTable('review_log', {
   stageAfter: integer('stage_after').$type<ReviewStage>().notNull(),
   reviewedAt: text('reviewed_at').notNull(),
 });
+
+export const bossRoundTable = sqliteTable('boss_round', {
+  id: text('id').primaryKey(),
+  lessonIds: text('lesson_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  passed: integer('passed', { mode: 'boolean' }).notNull(),
+  xpEarned: integer('xp_earned').notNull(),
+  finishedAt: text('finished_at').notNull(),
+});

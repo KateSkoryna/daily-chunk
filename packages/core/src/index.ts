@@ -40,6 +40,7 @@ export type { ReviewDay, ReviewSession, ReviewTask } from './review';
 export { createReviewLog } from './review-log';
 export type { ReviewLog, ReviewSource } from './review-log';
 export type {
+  BossRoundStorage,
   LessonStorage,
   ProfileStorage,
   ReviewLogStorage,
@@ -78,6 +79,9 @@ export type {
   NormalisedWord,
   NormaliseRequest,
   NormaliseResponse,
+  BossSentence,
+  BossSentencesRequest,
+  BossSentencesResponse,
   PronunciationRequest,
   PronunciationResponse,
   PronunciationVerdict,
@@ -213,3 +217,29 @@ export type {
   WordBankStatus,
   WordBankTab,
 } from './word-bank';
+export {
+  answerBossItem,
+  bossHearts,
+  bossHeartsLeft,
+  bossItemCounts,
+  bossParts,
+  bossResult,
+  bossRoundLessons,
+  bossRoundWords,
+  bossXpPerItem,
+  createBossRound,
+  createBossSession,
+  currentBossItem,
+  isBossFinished,
+  isBossRoundReady,
+} from './boss';
+export type {
+  BossAnswer,
+  BossItem,
+  BossPart,
+  BossResult,
+  BossRound,
+  BossSession,
+  BossSessionOptions,
+  BossWordResult,
+} from './boss';

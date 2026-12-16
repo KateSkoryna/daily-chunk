@@ -1,5 +1,6 @@
 import { currentLesson, lessonTaskTypes, totalXp } from '@daily-chunk/core';
 import type {
+  BossRound,
   Lesson,
   Profile,
   ReviewLog,
@@ -18,6 +19,7 @@ function createFakeStorage(
     words?: Word[];
     lessons?: Lesson[];
     reviewLogs?: ReviewLog[];
+    bossRounds?: BossRound[];
   } = {},
 ) {
   let profile = initial.profile;
@@ -27,6 +29,9 @@ function createFakeStorage(
   );
   const reviewLogs = new Map(
     (initial.reviewLogs ?? []).map((log) => [log.id, log]),
+  );
+  const bossRounds = new Map(
+    (initial.bossRounds ?? []).map((round) => [round.id, round]),
   );
   const storage: Storage = {
     profile: {
@@ -57,6 +62,12 @@ function createFakeStorage(
       list: async () => [...reviewLogs.values()],
       saveMany: async (next) => {
         next.forEach((log) => reviewLogs.set(log.id, log));
+      },
+    },
+    bossRounds: {
+      list: async () => [...bossRounds.values()],
+      save: async (round) => {
+        bossRounds.set(round.id, round);
       },
     },
   };
@@ -578,6 +589,22 @@ describe('app store', () => {
     expect(store.getState().reviewLogs).toEqual([]);
     store.getState().leaveSectionReward();
     expect(store.getState().reviewLogs).toEqual(logs);
+  });
+
+  it('loads the saved boss rounds on a later start', async () => {
+    const round: BossRound = {
+      id: 'boss-2026-12-01T10:00:00.000Z',
+      lessonIds: ['lesson-1'],
+      passed: true,
+      xpEarned: 120,
+      finishedAt: '2026-12-01T10:00:00.000Z',
+    };
+    const created = createStoreWith({ bossRounds: [round] });
+
+    expect(created.store.getState().bossRounds).toEqual([]);
+    await created.store.getState().load('en');
+
+    expect(created.store.getState().bossRounds).toEqual([round]);
   });
 
   it('loads the saved review logs on a later start', async () => {

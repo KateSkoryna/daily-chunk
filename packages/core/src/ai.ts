@@ -101,6 +101,16 @@ export type TranslationCheckResponse = {
   correction: TranslationCorrection | null;
 };
 
+export type BossSentence = {
+  wordId: string;
+  prompt: string;
+  answer: string;
+  trap: string;
+};
+
+export type BossSentencesRequest = AiRequest & { words: Word[] };
+export type BossSentencesResponse = { sentences: BossSentence[] };
+
 export type PronunciationVerdict = 'clear' | 'almost' | 'unclear';
 
 export type PronunciationRequest = AiRequest & {
@@ -130,6 +140,9 @@ export type AiService = {
   checkTranslation: (
     request: TranslationCheckRequest,
   ) => Promise<TranslationCheckResponse>;
+  generateBossSentences: (
+    request: BossSentencesRequest,
+  ) => Promise<BossSentencesResponse>;
   scorePronunciation: (
     request: PronunciationRequest,
   ) => Promise<PronunciationResponse>;
