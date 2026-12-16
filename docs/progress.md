@@ -1136,26 +1136,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status      | Branch                    |
-| ------------------------------------------- | ----------- | ------------------------- |
-| 4.1 Review history in storage               | DONE        | `feat/review-history`     |
-| 4.2 Review screen                           | DONE        | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE        | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE        | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE        | `feat/boss-core`          |
-| 4.6 Boss round screen                       | TODO        | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | TODO        | `feat/boss-unlock`        |
-| 4.8 Score tab                               | TODO        | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO        | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO        | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO        | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO        | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO        | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO        | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO        | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO        | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO        | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO        | `chore/phase-4-review`    |
+| Step                                        | Status | Branch                    |
+| ------------------------------------------- | ------ | ------------------------- |
+| 4.1 Review history in storage               | DONE   | `feat/review-history`     |
+| 4.2 Review screen                           | DONE   | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE   | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE   | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE   | `feat/boss-core`          |
+| 4.6 Boss round screen                       | TODO   | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | TODO   | `feat/boss-unlock`        |
+| 4.8 Score tab                               | TODO   | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO   | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO   | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO   | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO   | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO   | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO   | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO   | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO   | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO   | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO   | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
