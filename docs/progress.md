@@ -1142,7 +1142,7 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 | 4.2 Review screen                           | DONE        | `feat/review-screen`      |
 | 4.3 SegmentedTabs and ProgressPips          | DONE        | `feat/segmented-tabs`     |
 | 4.4 Word bank screen                        | DONE        | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | IN-PROGRESS | `feat/boss-core`          |
+| 4.5 Boss round rules in core                | DONE        | `feat/boss-core`          |
 | 4.6 Boss round screen                       | TODO        | `feat/boss-screen`        |
 | 4.7 Boss round on Home and Lessons          | TODO        | `feat/boss-unlock`        |
 | 4.8 Score tab                               | TODO        | `feat/score-screen`       |
