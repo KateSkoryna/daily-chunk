@@ -27,10 +27,6 @@ a{text-decoration:none}
 <span style="font-family: 'IBM Plex Sans', sans-serif; font-weight: 600; font-size: 17px; line-height: 24px">der Bahnhof · die Fahrkarte · verspätet · das Gleis</span>
 <span style="font-family: 'Bungee', sans-serif; font-size: 18px">START ▶</span>
 </a>
-<div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; box-sizing: border-box; border: 2px dashed #FF3D8B; color: #FF3D8B">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11 V7 a4 4 0 0 1 8 0 V11"></path></svg>
-<span style="flex: 1; display: flex; flex-direction: column; line-height: 1"><span style="font-size: 22px; letter-spacing: 2px">BOSS ROUND 3</span><span style="font-size: 18px; color: #A9A3C2">UNLOCKS AFTER LESSON 15 · 4/5</span></span>
-</div>
 <sc-for list="{{past}}" as="l" hint-placeholder-count="4">
 <a href="Done.dc.html" aria-label="{{l.aria}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; box-sizing: border-box; background: #1B1636; border: 2px solid #5A4E96; color: #F3EFE6">
 <span style="width: 44px; flex: none; text-align: center; font-family: 'Bungee', sans-serif; font-size: 20px; color: #2EE6D6">{{l.n}}</span>
@@ -56,7 +52,6 @@ renderVals() {
 const past = [
 ['13', 'der Kühlschrank · die Pfanne · kochen', 'YESTERDAY · 6 WORDS', '88%'],
 ['12', 'die Wohnung · der Vermieter · die Kaution', 'TUE · 5 WORDS', '74%'],
-['B2', 'BOSS ROUND 2 · lessons 6–10', 'MON · CLEARED', '91%'],
 ['11', 'das Gehalt · die Bewerbung · der Lebenslauf', 'SUN · 4 WORDS', '95%']
 ];
 return { past: past.map((p) => ({ n: p[0], words: p[1], meta: p[2], score: p[3], scoreColor: parseInt(p[3], 10) >= 80 ? '#2EE6D6' : '#FFB547', aria: 'Lesson ' + p[0] + ', ' + p[3] })) };
