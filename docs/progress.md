@@ -1138,26 +1138,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status         | Branch                    |
-| ------------------------------------------- | -------------- | ------------------------- |
-| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
-| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE           | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE           | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE           | `feat/boss-core`          |
-| 4.6 Boss round screen                       | WAITING-REVIEW | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | TODO           | `feat/boss-unlock`        |
-| 4.8 Score tab                               | TODO           | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO           | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO           | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO           | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO           | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO           | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO           | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO           | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO           | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
+| Step                                        | Status  | Branch                    |
+| ------------------------------------------- | ------- | ------------------------- |
+| 4.1 Review history in storage               | DONE    | `feat/review-history`     |
+| 4.2 Review screen                           | DONE    | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE    | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE    | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE    | `feat/boss-core`          |
+| 4.6 Boss round screen                       | DONE    | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | DROPPED | `feat/boss-unlock`        |
+| 4.8 Score tab                               | TODO    | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO    | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO    | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO    | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO    | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO    | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO    | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO    | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO    | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO    | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO    | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1270,3 +1270,7 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - Review: 0 blocking, 3 medium, 7 low. Fixed: finishing the round twice saved it twice (the round is now taken out of the store before the first save); a flash of the "not ready" screen between the last answer and the result; a blank `/boss` when the round could not be prepared (new `BossLoadFailedScreen` with Try again; stories `Screens/Boss load failed`); a late AI answer filling the store after leaving (request token, and the round is dropped when the page is left); an answer for the wrong item (the store takes the item index); the unused string `boss.xpEarned`; more store tests. Left as is: the word "German" in `boss.typePrompt` and `boss.typeField` (v1 has one target language; the owner may want a `{{language}}` parameter later); `e2e/boss.mjs` counts the XP it expects (240 + 4 x 100 + 90); `/dev/seed-lessons` ships in the public build (see above).
 - Not checked: the screen on an Android device; the Russian text lengths on 320px.
 - Owner: write the three `[COPY: …]` lines; read the Russian strings under `boss.*` and `leaveBoss.*`; decide if `/dev/seed-lessons` may stay in the public build. On the A54: play a round.
+
+### 4.7 Boss round on Home and Lessons (branch `feat/boss-unlock`)
+
+- Dropped (owner, 2026-12-17): the boss round is reached from Home and the Boss page, so the Lessons tab gets no boss card. Home's bar and Start link came with 4.6; the `/boss` menu entry comes with 4.16. `plan.md` step 4.7 and the Lessons row of the screen table are updated, and the locked boss card and the past boss round row are removed from `design/screens/Lessons.dc.html`. Step 4.8 now depends on 4.6.

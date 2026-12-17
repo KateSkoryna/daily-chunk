@@ -222,7 +222,7 @@ Expo Router file routes. Tab screens live in `app/(tabs)/`; the lesson flow is a
 | `Notifications.dc.html` | Push & home widgets                      | (native)             | 2 push templates, small widgets (word, streak), medium widget (today)                                                          |
 | `Menu.dc.html`          | Burger menu (open)                       | drawer               | 312px drawer, dim overlay, profile row, 7 items with badges, log out, version                                                  |
 | `Account.dc.html`       | My account                               | `/account`           | profile card, native language, level, daily goal radio (3/5/10/15), plan, export, recordings, delete account                   |
-| `Lessons.dc.html`       | Tab · Lessons                            | `/(tabs)/lessons`    | today card (START ▶), boss locked card, past lessons list with score colour                                                    |
+| `Lessons.dc.html`       | Tab · Lessons                            | `/(tabs)/lessons`    | today card (START ▶), past lessons list with score colour                                                                      |
 | `Score.dc.html`         | Tab · Score                              | `/(tabs)/score`      | rank card, progress to next rank, 8-rank ladder, 3 badges                                                                      |
 | `Stats.dc.html`         | Tab · Stats                              | `/(tabs)/stats`      | WEEK/MONTH tabs, bar chart, article accuracy bars, 3 summary tiles                                                             |
 | `Logo.dc.html`          | Logo · 3 directions                      | —                    | reference only; build app icon + `Logo` component from direction B                                                             |
@@ -591,27 +591,20 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
   - Result view: passed or failed line (owner writes the copy), XP, button Home; failed → Retry.
   - Store: `startBossRound`, `answerBossItem`, `finishBossRound` (save `BossRound`, SRS + logs with `source: 'boss'`). Not ready → the screen shows how many lessons are left.
   - Route `app/boss.tsx`; menu item opens it.
-- **Not in scope:** Home and Lessons tab entry points (4.7).
+- **Not in scope:** Home entry point (done in this step with the Boss page).
 - **Done when:**
   - stories `Screens/Boss`: TypeIt, PickOne, Build (the design state), WrongAnswer (a heart lost), Passed, Failed; `Screens/Boss list`: Default, NotReady, FirstRound, RoundFromBefore
   - `e2e/boss.mjs`: finish the demo lesson 5 times (helper), open `/boss`, answer every item right → Passed, XP on Home grows by the shown amount; a second run answering wrong 3 times → Failed; reload keeps the passed round (boss counter on Home back to 0/5)
 
-#### 4.7 Boss round on Home and Lessons
+#### 4.7 Boss round on Home and Lessons (dropped)
 
-- **Branch:** `feat/boss-unlock`
-- **Goal:** the user finds the boss round when it is ready (P4-5).
-- **Depends on:** 4.6
-- **Scope:** Home's boss row: "Boss round ready" + button to `/boss` at 5/5; the locked boss card on the Lessons tab (`Lessons.dc.html`) unlocks at 5/5 and opens `/boss`; counts from `bossRoundProgress`.
-- **Not in scope:** new boss rules.
-- **Done when:**
-  - stories: `Screens/Home` BossReady, `Screens/Lessons` BossReady and BossLocked
-  - `e2e/boss.mjs` (extended): before 5 lessons the Lessons boss card is locked; at 5 both entry points open `/boss`; after a pass Home shows 0/5
+- **Owner decision (2026-12-17):** the boss round is reached from Home and from the Boss page only. The Lessons tab has no boss card and past boss rounds are not listed there. Home's boss bar and Start link were built in 4.6; the menu entry for `/boss` comes with 4.16. Nothing is left to build; `Lessons.dc.html` no longer has the locked card or the past-round row.
 
 #### 4.8 Score tab
 
 - **Branch:** `feat/score-screen`
 - **Goal:** the Score tab shows rank, progress to the next rank, the 8-rank ladder and 3 badges like `Score.dc.html`.
-- **Depends on:** 4.7
+- **Depends on:** 4.6
 - **Scope:**
   - Core `ranks.ts`: 8 ranks, one per 10 finished lessons (0, 10 … 70); `rankFor(lessonCount)` returns index, lessons to next; badge rules per P4-6 in `badges.ts`.
   - Rank names and badge labels in i18n (EN from the design; RU: agent writes, marked "the Russian is mine" in progress).
