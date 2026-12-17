@@ -1,4 +1,5 @@
 import {
+  bossRoundBlocks,
   bossRoundProgress,
   isDueForReview,
   lessonProgress,
@@ -126,6 +127,13 @@ export default function HomeTab() {
       }
       onOpenReview={() => router.push('/review/session')}
       onOpenBossRound={() => router.push('/boss')}
+      onStartBossRound={() =>
+        router.push(
+          bossRoundBlocks(lessons, bossRounds).length > 1
+            ? '/boss'
+            : '/boss/session',
+        )
+      }
       onCheckWords={checkWords}
     />
   );

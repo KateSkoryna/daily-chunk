@@ -45,19 +45,32 @@ export function finishedLessons(lessons: Lesson[]): Lesson[] {
 
 export const lessonsPerBossRound = 5;
 
-export function finishedSinceLastBossPass(
+export function lessonsAwaitingBossRound(
   lessons: Lesson[],
   bossRounds: BossRound[],
 ): Lesson[] {
-  const lastPassedAt = bossRounds
-    .filter((round) => round.passed)
-    .reduce(
-      (latest, round) =>
-        round.finishedAt > latest ? round.finishedAt : latest,
-      '',
-    );
-  return finishedLessons(lessons).filter(
-    (lesson) => (lesson.completedAt ?? '') > lastPassedAt,
+  const lessonIdsInPassedRounds = new Set(
+    bossRounds
+      .filter((round) => round.passed && !round.isRepeat)
+      .flatMap((round) => round.lessonIds),
+  );
+  return finishedLessons(lessons)
+    .filter((lesson) => !lessonIdsInPassedRounds.has(lesson.id))
+    .reverse();
+}
+
+export function bossRoundBlocks(
+  lessons: Lesson[],
+  bossRounds: BossRound[],
+): Lesson[][] {
+  const awaiting = lessonsAwaitingBossRound(lessons, bossRounds);
+  return Array.from(
+    { length: Math.floor(awaiting.length / lessonsPerBossRound) },
+    (_, index) =>
+      awaiting.slice(
+        index * lessonsPerBossRound,
+        (index + 1) * lessonsPerBossRound,
+      ),
   );
 }
 
@@ -70,17 +83,21 @@ export function bossRoundProgress(
 } {
   return {
     lessonsDone: Math.min(
-      finishedSinceLastBossPass(lessons, bossRounds).length,
+      lessonsAwaitingBossRound(lessons, bossRounds).length,
       lessonsPerBossRound,
     ),
     lessonsTotal: lessonsPerBossRound,
   };
 }
 
-export function totalXp(lessons: Lesson[]): number {
-  return lessons
+export function totalXp(
+  lessons: Lesson[],
+  bossRounds: BossRound[] = [],
+): number {
+  const lessonsXp = lessons
     .filter((lesson) => !isUnfinished(lesson))
     .reduce((total, lesson) => total + lesson.xpEarned, 0);
+  return bossRounds.reduce((total, round) => total + round.xpEarned, lessonsXp);
 }
 
 export function wordIdsInUnfinishedLessons(lessons: Lesson[]): Set<string> {

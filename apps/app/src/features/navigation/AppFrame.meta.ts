@@ -19,7 +19,7 @@ export const appFrameMeta = {
     composedOf: [
       'ScreenHeader',
       'TopBar',
-      'LogoBadge',
+      'LogoWordmark',
       'HeaderStats',
       'TabBar',
     ],

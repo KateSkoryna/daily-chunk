@@ -69,6 +69,7 @@ const pathsWithHeader = [
   '/review/session',
   '/account',
   '/boss',
+  '/boss/session',
   '/settings',
 ];
 
@@ -83,6 +84,7 @@ function Pages() {
   const { openMenu } = useMenu();
   const profile = useAppStore((state) => state.profile);
   const lessons = useAppStore((state) => state.lessons);
+  const bossRounds = useAppStore((state) => state.bossRounds);
   const tabGuard = useRef<((tab: MainTabKey) => void) | null>(null);
   const setTabGuard = useCallback(
     (guard: ((tab: MainTabKey) => void) | null) => {
@@ -102,7 +104,7 @@ function Pages() {
           pathsWithHeader.includes(pathname)
             ? {
                 stats: profile && {
-                  xp: totalXp(lessons),
+                  xp: totalXp(lessons, bossRounds),
                   streak: profile.currentStreak,
                 },
                 onOpenMenu: openMenu,
@@ -161,6 +163,17 @@ function PagesWithMenu() {
           .getState()
           .addFinishedLessons(4)
           .then(() => router.replace('/'));
+      },
+    },
+    {
+      key: 'seed-old-boss-rounds',
+      label: t('menu.seedOldBossRounds'),
+      icon: 'check',
+      onPress: () => {
+        void appStore
+          .getState()
+          .seedOldBossRounds()
+          .then(() => router.replace('/boss'));
       },
     },
   ];

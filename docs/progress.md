@@ -35,6 +35,8 @@ Statuses: `TODO` · `IN-PROGRESS` · `DONE` · `WAITING-REVIEW` (built and verif
   - `npx nx run-many -t lint typecheck` → exit 0, 3 projects
   - `npx prettier --check .` → exit 0; `DESIGN.md` and `design/` unchanged
   - second `npx nx run-many -t typecheck` → "read the output from the cache … 3 out of 3 tasks"
+- Owner requests during the review (2026-12-16): the end of a round is animated like the end of a section (`/boss` result: block word drops, title and XP count up, score row falls in; a failed round has no block word). The shared motions moved from `SectionDoneScreen` into `RewardMotion` (meta, stories). The three lives squares are removed from the result screen. The word on the block letters is BRAVO! for a passed round (`BlockWord` has a `word` prop, `done` by default; BRAVO! is drawn up to `max-w-content` wide so it is bigger on a desktop); the passed title is "Congratulations!" ("Поздравляем!"). `DESIGN.md` BlockWord row updated with the owner's OK.
+- Owner request (2026-12-16): the Boss round page shows the history, built like the Review and Lessons pages. `/boss` is now a list (`BossListScreen`): a "Next round" card (Start the round, or the lessons-left bar) and "Past rounds" as `LessonCard`s, newest first, each with a check or a cross, the date and "Passed · 2 mistakes of 3 lives"; opened: Right, Mistakes, XP. The round plays on `/boss/session` (the old "not ready" screen is replaced by the list). A saved round now stores `correctCount`, `mistakes` and `total` (migration `0009_boss_round_mistakes`, nullable columns; a repeated round is recognised by the id prefix `boss-repeat-`, so no extra column is needed); rounds saved before show only the result and XP. `DESIGN.md` boss row updated. Owner request (2026-12-17): each past round shows the `Lives` squares for its mistakes, and each opened card has Play this round again (`/boss/session?round=<id>`, the same lessons, no limit). A repeat saves a round with `isRepeat`, gives XP like any round and is ignored by the 5-lesson counter. Decision to confirm: a repeat gives XP, so rounds can be farmed. Later the same day: the past rounds are flat rows (`BossRoundRow`: check or cross, date, "Passed · 2 mistakes of 3 lives", XP, `Lives` squares, Retake) and nothing opens; the Boss page shows the same `BossRoundProgress` bar as Home; Home has a cyan bordered "Start the round" link with a ringing filled `bell` (new icon) that starts the round at once; Quit returns to the previous page; a dev menu item "Fill mistakes of old boss rounds" estimates the mistakes of rounds saved before they were stored (passed: 0 mistakes, failed: 3; an estimate, dev only). Header: `LogoWordmark` (Daily, badge, Chunk, glitch, `tracking-wordmark`); Home: no big title, a two-row first-person quote from Chunk. Rule change (owner, 2026-12-17): finished lessons are grouped in finishing order and every full group of five that is not passed is its own round (21 lessons: four rounds ready, the 21st lesson counts toward the next); Home Start starts the round, or opens `/boss` when more than one round is ready. The Boss page: the progress bar on top without its link, "Not finished" with a `BossRoundPending` row per ready round (lock, number, lessons, Start with a still bell), newest first, "Finished" with `BossRoundRow`s (number, date, lessons, XP, lives, Retake with the `retry` icon). Stories `Screens/Boss list`; e2e plays a failed and a passed round and checks both in the list. `/dev/seed-lessons` no longer ships in the public build: it redirects to Home unless the build was made with `EXPO_PUBLIC_ENABLE_SEED=1`; only the new `export:web:e2e` target sets it and the `e2e` target depends on it (CI deploys the plain `export:web`).
 - Review: 0 blocking findings, 3 minor notes (`.gitignore` reorder, `noEmit`/`isolatedModules` may overlap Expo's tsconfig in 0.2, caret versions pinned by lockfile); no change needed.
 - Owner actions: none.
 
@@ -1136,26 +1138,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status | Branch                    |
-| ------------------------------------------- | ------ | ------------------------- |
-| 4.1 Review history in storage               | DONE   | `feat/review-history`     |
-| 4.2 Review screen                           | DONE   | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE   | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE   | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE   | `feat/boss-core`          |
-| 4.6 Boss round screen                       | TODO   | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | TODO   | `feat/boss-unlock`        |
-| 4.8 Score tab                               | TODO   | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO   | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO   | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO   | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO   | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO   | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO   | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO   | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO   | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO   | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO   | `chore/phase-4-review`    |
+| Step                                        | Status         | Branch                    |
+| ------------------------------------------- | -------------- | ------------------------- |
+| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
+| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE           | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE           | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE           | `feat/boss-core`          |
+| 4.6 Boss round screen                       | WAITING-REVIEW | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | TODO           | `feat/boss-unlock`        |
+| 4.8 Score tab                               | TODO           | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO           | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO           | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO           | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO           | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO           | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO           | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO           | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO           | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1249,3 +1251,22 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - Added on owner request (2026-12-16): a dev menu item "Add 4 finished lessons (dev)" (only in development builds) so the boss round can be tried: store action `addFinishedLessons`, pure `seedFinishedLessons` in `src/state/seed-finished-lessons.ts` (3 tests), EN and RU strings `menu.addFinishedLessons`. It adds lessons only; the Boss round screen comes in 4.6, so for now Home shows the counter at 5/5 (after the 1 finished lesson you already have).
 - Not in scope, left for later steps: the screen (4.6), Home and Lessons showing "Boss round ready" (4.7), saving a finished round and answers into the store and SRS (4.6).
 - Owner: nothing to look at in the app yet. Read the 5 mock boss sentences in `apps/app/src/mocks/boss-sentences.ts`; the German is mine.
+
+### 4.6 Boss round screen (branch `feat/boss-screen`)
+
+- Owner decision (2026-12-16): the lives are small squares as in `Test.dc.html`, not a heart icon. New component `Lives`; `plan.md` 4.6 and `DESIGN.md` rows changed to match.
+- Result: `/boss` plays a full round. Quit and the lives, the title, the 3-part stepper ("A · Type it 3/10", round XP), then Type it (translation shown, type the German word with its article), Pick 1 of 3 (the German word shown, tap the translation) and Build (tap tiles to add, tap a placed tile to remove, one trap tile). After each answer a right or wrong line; wrong costs a life; 0 lives or the last item leads to the result. Result: passed or failed line, lives, XP and score; a failed round offers Try again. Before 5 finished lessons `/boss` shows how many lessons are left. Quit and the bottom bar ask first (`LeaveDialog scope="boss"`).
+- Code: store `startBossRound`, `answerBossItem`, `finishBossRound` (saves the `BossRound`, schedules the answered words and writes review logs with `source: 'boss'`), `leaveBossRound`; `totalXp(lessons, bossRounds)` now includes the XP of every round, so the header XP grows by the shown amount; components `Lives`, `ResultLine` (also used by `ReviewTaskScreen` now), `BossScreen`, `BossTypeTask`, `BossPickTask`, `BossBuildTask`, `BossResultScreen`, `BossNotReadyScreen`; route `app/boss.tsx`.
+- Differs from the design: the title and stepper label are in one stepper (not one label under each segment); the XP of the round is shown instead of the total score.
+- Copy marked `[COPY: …]` for the owner to write (EN and RU): `boss.passed`, `boss.failed`, `boss.notReady`. The other new strings (`boss.*`, `leaveBoss.*`) and all Russian are mine.
+- Added for the e2e: a page `/dev/seed-lessons` with the button "Add 4 finished lessons" (same store action as the dev menu item), next to `/dev/storage-check`. It only touches the visitor's own local data. It ships in the public build like the other `/dev` pages (see the open question in the Phase 3 report); the e2e needs it because only the demo words match the demo lesson content, so five real lessons cannot be played one after another.
+- Evidence:
+  - stories (EN and RU, all passed): `Screens/Boss` (TypeIt, PickOne, Build, WrongAnswer, RightAnswerOnLastItem), `Screens/Boss result` (Passed, Failed), `Screens/Boss not ready` (NotReady, OneLessonLeft), the three parts (`Screens/Boss type it`, `Screens/Boss pick one`, `Screens/Boss build`), `Components/Lives`, `Components/ResultLine`, `Components/LeaveDialog` Boss.
+  - app tests: `app-store.test.ts` boss round (not ready before 5, start, answers cost a life, passed round with logs, schedule and XP, failed round keeps the counter, counter restarts after a pass, no seeding before load); core `lessons.test.ts` XP with rounds.
+  - `e2e/boss.mjs` (added to the `e2e` script): one real lesson, `/boss` says 4 more lessons, seed 4, Home 5/5 opens `/boss`, Quit asks, 3 wrong answers fail the round, Try again, 9 right answers pass it (90 XP), Home XP is 640 + 90, after a reload the counter is 0/5. Last line: `boss e2e passed` (3 runs in a row).
+  - looked at 390x844 in EN: Build and Pick parts.
+  - app tests after the review: an answer for another item is ignored, finish pressed twice saves once, finish without a round is refused, leaving drops a round that is still loading, the answered words are scheduled.
+  - prettier, lint, typecheck, check-meta: exit 0. `npm run test:ci`: see the last run below.
+- Review: 0 blocking, 3 medium, 7 low. Fixed: finishing the round twice saved it twice (the round is now taken out of the store before the first save); a flash of the "not ready" screen between the last answer and the result; a blank `/boss` when the round could not be prepared (new `BossLoadFailedScreen` with Try again; stories `Screens/Boss load failed`); a late AI answer filling the store after leaving (request token, and the round is dropped when the page is left); an answer for the wrong item (the store takes the item index); the unused string `boss.xpEarned`; more store tests. Left as is: the word "German" in `boss.typePrompt` and `boss.typeField` (v1 has one target language; the owner may want a `{{language}}` parameter later); `e2e/boss.mjs` counts the XP it expects (240 + 4 x 100 + 90); `/dev/seed-lessons` ships in the public build (see above).
+- Not checked: the screen on an Android device; the Russian text lengths on 320px.
+- Owner: write the three `[COPY: …]` lines; read the Russian strings under `boss.*` and `leaveBoss.*`; decide if `/dev/seed-lessons` may stay in the public build. On the A54: play a round.

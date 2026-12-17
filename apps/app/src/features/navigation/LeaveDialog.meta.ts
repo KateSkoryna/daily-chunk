@@ -4,11 +4,11 @@ export const leaveDialogMeta = {
   name: 'LeaveDialog',
   category: 'organism',
   description:
-    'The question that appears when someone leaves a lesson, a section with answers in it, the daily review or the Confirm words screen: leave, or keep going. It owns no state; the layout or route says when it is open and what leaving does.',
+    'The question that appears when someone leaves a lesson, a section with answers in it, the daily review, the boss round or the Confirm words screen: leave, or keep going. It owns no state; the layout or route says when it is open and what leaving does.',
   spec: 'DESIGN.md §9.3 (alert-dialog), plan.md step 3.1',
   props: {
     scope:
-      'What is being left: lesson, a half-done section, the daily review, or words not yet in a lesson',
+      'What is being left: lesson, a half-done section, the daily review, a boss round, or words not yet in a lesson',
     isOpen: 'Whether the dialog is shown',
     onLeave: 'Called when "Leave" is pressed',
     onClose:
@@ -22,11 +22,12 @@ export const leaveDialogMeta = {
     review:
       'Quit or the bottom bar in the daily review: answered cards are saved',
     words: 'The bottom bar on Confirm words: the words are saved',
+    boss: 'Quit or the bottom bar in a boss round: the lives and answers of the round are lost',
   },
   states: ['closed', 'open'],
   relationships: {
     composedOf: ['AlertDialog', 'Button', 'Text'],
-    usedIn: ['Lesson layout', 'Review route', 'Confirm route'],
+    usedIn: ['Lesson layout', 'Review route', 'Boss route', 'Confirm route'],
     alternatives: {
       Drawer: 'A list of places to go, not a question',
     },

@@ -17,6 +17,7 @@ const textKeys = {
   section: { title: 'leaveSection.title', body: 'leaveSection.body' },
   review: { title: 'leaveReview.title', body: 'leaveReview.body' },
   words: { title: 'leaveWords.title', body: 'leaveWords.body' },
+  boss: { title: 'leaveBoss.title', body: 'leaveBoss.body' },
 } as const;
 
 type LeaveDialogProps = {

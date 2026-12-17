@@ -10,7 +10,10 @@
     "noWordsRecognised": "Слова не распознаны. Пока Чанк знает только несколько: Bahnhof, Fahrkarte, verspätet, Gleis.",
     "wordsTaken": "Уже в незаконченном уроке: {{words}}.",
     "checkFailed": "Чанк споткнулся. Попробуй ещё раз.",
-    "chunkLine": "Чанк не ищет артикли. Артикли равняются на Чанка. Принеси мне слова на сегодня.",
+    "chunkEncouragement": "Слова поддержки от Чанка",
+    "chunkLine": "Здорово, партнёр! Какими судьбами на моей территории сегодня?",
+    "chunkJoke": "Как я всегда говорю: слово в день, и грамматика обходит тебя стороной. Дай мне парочку, и я выжгу их в твоей памяти клеймом.",
+    "bossRoundReady": "Босс-раунд готов",
     "bossRound_one": "Босс-раунд через {{count}} урок",
     "bossRound_few": "Босс-раунд через {{count}} урока",
     "bossRound_many": "Босс-раунд через {{count}} уроков",
@@ -182,6 +185,8 @@
     "chunkLineClean": "Когда Чанк говорит «ü», точки умляута встают по стойке смирно. Сегодня {{score}}."
   },
   "app": {
+    "nameFirst": "Daily",
+    "nameLast": "Chunk",
     "name": "Daily Chunk"
   },
   "done": {
@@ -288,7 +293,8 @@
     "help": "Помощь и отзывы",
     "resetSections": "Сбросить разделы (dev)",
     "finishLesson": "Закончить урок (dev)",
-    "addFinishedLessons": "Добавить 4 законченных урока (dev)"
+    "addFinishedLessons": "Добавить 4 законченных урока (dev)",
+    "seedOldBossRounds": "Заполнить ошибки старых босс-раундов (dev)"
   },
   "leaveSection": {
     "title": "Точно выйти из раздела?",
@@ -299,6 +305,49 @@
     "body": "Урок сохранится. Ответы в этом разделе пропадут.",
     "stay": "Продолжить",
     "leave": "Выйти"
+  },
+  "boss": {
+    "startButton": "Начать",
+    "retake": "Пересдать",
+    "start": "Начать раунд",
+    "noPast": "Босс-раундов пока нет.",
+    "lessonsOfRound_one": "Урок {{numbers}}",
+    "lessonsOfRound_few": "Уроки {{numbers}}",
+    "lessonsOfRound_many": "Уроки {{numbers}}",
+    "lessonsOfRound_other": "Уроки {{numbers}}",
+    "roundNumber": "Босс-раунд {{number}}",
+    "resultPassed": "Пройден",
+    "resultFailed": "Не пройден",
+    "title": "Босс-раунд",
+    "lives": "Осталось жизней: {{left}} из {{total}}",
+    "xp": "{{count}} XP",
+    "partLabel": "{{letter}} · {{name}} {{done}}/{{total}}",
+    "parts": {
+      "type": "Впиши",
+      "pick": "Выбери 1 из 3",
+      "build": "Собери"
+    },
+    "typePrompt": "Впиши немецкое слово",
+    "pickPrompt": "Выбери перевод",
+    "buildPrompt": "Собери предложение",
+    "buildHint": "Нажми на плитку, чтобы добавить её, и ещё раз, чтобы убрать. Одна лишняя плитка — ловушка.",
+    "typeField": "Немецкое слово",
+    "pickGroup": "Переводы",
+    "check": "Проверить",
+    "next": "Дальше",
+    "seeResult": "Смотреть результат",
+    "right": "Верно.",
+    "wrong": "Мимо. Верный ответ: {{answer}}",
+    "passed": "Поздравляем!",
+    "dropBravo": "Поздравляем! Нажми, чтобы уронить последний блок",
+    "failed": "[COPY: босс-раунд не пройден]",
+    "score": "Верно {{correct}} из {{total}}",
+    "retry": "Ещё раз",
+    "loadFailed": "Босс-раунд не загрузился. Попробуй ещё раз."
+  },
+  "leaveBoss": {
+    "title": "Выйти из босс-раунда?",
+    "body": "Точно? Жизни и ответы в этом раунде пропадут."
   },
   "leaveReview": {
     "title": "Выйти из повторения?",

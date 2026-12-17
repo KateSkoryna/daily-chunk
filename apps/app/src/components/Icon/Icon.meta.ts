@@ -16,7 +16,7 @@ export const iconMeta = {
   },
   variants: {
     stroke: 'Every icon except play, pause and stop',
-    filled: 'Play, pause and stop only',
+    filled: 'Play, pause, stop and bell only',
   },
   states: ['default'],
   relationships: {

@@ -22,7 +22,10 @@ export const homeScreenMeta = {
     onWordsChange: 'Called with the new list of field texts',
     onWordsLeftOut: 'Called with how many words did not fit under the limit',
     onOpenReview: 'Called by the due for review link',
-    onOpenBossRound: 'Called by the Boss round progress',
+    onOpenBossRound:
+      'Called by the Boss round progress bar; opens the Boss page',
+    onStartBossRound:
+      'Called by the Start the round link under the bar at 5/5; starts the round at once, or the route opens the Boss page when more than one round is ready',
     onCheckWords: 'Called by the primary button',
   },
   states: [
@@ -35,7 +38,6 @@ export const homeScreenMeta = {
   relationships: {
     composedOf: [
       'Screen',
-      'GlitchTitle',
       'TutorQuote',
       'LessonResume',
       'LessonStepper',

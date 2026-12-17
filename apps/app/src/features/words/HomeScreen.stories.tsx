@@ -60,6 +60,7 @@ const meta = {
     onWordsLeftOut: fn(),
     onOpenReview: fn(),
     onOpenBossRound: fn(),
+    onStartBossRound: fn(),
     onCheckWords: fn(),
   },
   argTypes: {
@@ -110,7 +111,9 @@ export const Default: Story = {
         { exact: false },
       ),
     ).toBeTruthy();
-    expect(canvas.getByText(t('home.chunkLine'))).toBeTruthy();
+    expect(
+      canvas.getByText(t('home.chunkLine'), { exact: false }),
+    ).toBeTruthy();
     expect(canvas.getByText(t('home.addWords'))).toBeTruthy();
     expect(toRem(check.getBoundingClientRect().height)).toBe(4);
     expect(
@@ -247,7 +250,9 @@ export const UnfinishedLesson: Story = {
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
     const canvas = within(canvasElement);
-    const quote = await canvas.findByText(t('home.chunkLine'));
+    const quote = await canvas.findByText(t('home.chunkLine'), {
+      exact: false,
+    });
     const finish = canvas.getByRole('button', {
       name: t('lessons.continueLessonLink'),
     });
@@ -269,5 +274,23 @@ export const UnfinishedLesson: Story = {
         name: t('lessons.moreUnfinished', { count: 2 }),
       }),
     ).toBeTruthy();
+  },
+};
+
+export const BossReady: Story = {
+  args: { bossRound: { lessonsDone: 5, lessonsTotal: 5 } },
+  parameters: { controls: { disable: true } },
+  play: async ({ canvasElement, args, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('button', {
+        name: new RegExp(t('home.bossRoundReady')),
+      }),
+    ).toBeTruthy();
+    await userEvent.click(canvas.getByRole('link', { name: t('boss.start') }));
+    expect(args.onStartBossRound).toHaveBeenCalledTimes(1);
+    expect(args.onOpenBossRound).not.toHaveBeenCalled();
   },
 };

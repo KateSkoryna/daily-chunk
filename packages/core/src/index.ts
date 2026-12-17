@@ -188,7 +188,10 @@ export type { GapFillChoices } from './gap-fill';
 export { firstTranslationDifference, translateResult } from './translate';
 export type { TranslationDifference } from './translate';
 export {
+  bossRoundBlocks,
   bossRoundProgress,
+  lessonsAwaitingBossRound,
+  lessonsPerBossRound,
   currentLesson,
   finishedLessons,
   isUnfinished,
@@ -225,7 +228,13 @@ export {
   bossParts,
   bossResult,
   bossRoundLessons,
+  bossRepeatIdPrefix,
+  bossRoundNumbers,
+  formatNumberRuns,
+  lessonNumbers,
+  roundLessonNumbers,
   bossRoundWords,
+  repeatedRoundLessons,
   bossXpPerItem,
   createBossRound,
   createBossSession,

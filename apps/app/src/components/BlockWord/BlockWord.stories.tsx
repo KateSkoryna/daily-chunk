@@ -5,7 +5,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { metaToMarkdown } from '../../lib/meta-to-markdown';
 import { textFor, WithText } from '../../lib/story-text';
 import { BlockWord } from './BlockWord';
-import { blockCount } from './block-letters';
+import { blockWords } from './block-letters';
 import { blockWordMeta } from './BlockWord.meta';
 
 const meta = {
@@ -14,9 +14,10 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     docs: { description: { component: metaToMarkdown(blockWordMeta) } },
-    controls: { include: ['isLanded', 'isLeaving'] },
+    controls: { include: ['word', 'isLanded', 'isLeaving'] },
   },
   args: {
+    word: 'done',
     isLanded: true,
     isLeaving: false,
     isMotionReduced: true,
@@ -51,7 +52,7 @@ export const Default: Story = {
       name: textFor(globals)('sectionDone.drop'),
     });
 
-    expect(canvas.getAllByTestId('block')).toHaveLength(blockCount);
+    expect(canvas.getAllByTestId('block')).toHaveLength(blockWords.done.count);
     for (const block of canvas.getAllByTestId('block')) {
       const { width, height } = block.getBoundingClientRect();
       expect(width).toBeGreaterThan(8);
@@ -70,5 +71,15 @@ export const Building: Story = {
     expect(
       await canvas.findByText(textFor(globals)('sectionDone.hint')),
     ).toBeTruthy();
+  },
+};
+
+export const Bravo: Story = {
+  args: { word: 'bravo' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findAllByTestId('block');
+    expect(canvas.getAllByTestId('block')).toHaveLength(blockWords.bravo.count);
   },
 };

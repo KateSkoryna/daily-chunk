@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderStats } from '../../components/HeaderStats/HeaderStats';
-import { LogoBadge } from '../../components/LogoBadge/LogoBadge';
+import { LogoWordmark } from '../../components/LogoWordmark/LogoWordmark';
 import { ScreenEdgesContext } from '../../components/Screen/screen-edges';
 import { ScreenHeader } from '../../components/Screen/ScreenHeader';
 import { TabBar } from '../../components/TabBar/TabBar';
@@ -46,7 +46,7 @@ function AppFrame({
                 onPress={header.onOpenMenu}
               />
             }
-            center={<LogoBadge accessibilityLabel={t('app.name')} />}
+            center={<LogoWordmark />}
             right={
               header.stats ? (
                 <HeaderStats

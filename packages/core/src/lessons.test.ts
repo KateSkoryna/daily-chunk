@@ -49,11 +49,25 @@ describe('bossRoundProgress', () => {
     expect(bossRoundProgress(lessons, []).lessonsDone).toBe(5);
   });
 
-  it('starts again at 0 after a passed round, but not after a failed one', () => {
+  it('does not start again after a passed repeat of an old round', () => {
+    const lessons = [1, 2, 3, 4, 5].map((number) => lesson(number, finished));
+    const repeat: BossRound = {
+      id: 'boss-repeat',
+      lessonIds: [],
+      passed: true,
+      xpEarned: 0,
+      finishedAt: '2026-11-21T10:00:00.000Z',
+      isRepeat: true,
+    };
+
+    expect(bossRoundProgress(lessons, [repeat]).lessonsDone).toBe(5);
+  });
+
+  it('leaves the lessons of a passed round out, but not of a failed one', () => {
     const lessons = [1, 2, 3, 4, 5].map((number) => lesson(number, finished));
     const round = (passed: boolean, finishedAt: string): BossRound => ({
       id: `boss-${finishedAt}`,
-      lessonIds: [],
+      lessonIds: lessons.map((found) => found.id),
       passed,
       xpEarned: 0,
       finishedAt,
@@ -72,6 +86,25 @@ describe('bossRoundProgress', () => {
         [round(true, '2026-11-21T10:00:00.000Z')],
       ).lessonsDone,
     ).toBe(1);
+  });
+});
+
+describe('totalXp with boss rounds', () => {
+  it('adds the XP of every boss round, passed or failed', () => {
+    const round = (xpEarned: number, passed: boolean): BossRound => ({
+      id: `boss-${xpEarned}`,
+      lessonIds: [],
+      passed,
+      xpEarned,
+      finishedAt: '2026-11-21T10:00:00.000Z',
+    });
+
+    expect(
+      totalXp(
+        [lesson(1, { ...finished, xpEarned: 100 })],
+        [round(120, true), round(30, false)],
+      ),
+    ).toBe(250);
   });
 });
 

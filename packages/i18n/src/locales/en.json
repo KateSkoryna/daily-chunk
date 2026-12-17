@@ -8,7 +8,10 @@
     "noWordsRecognised": "No words recognised. Chunk only knows a few for now: Bahnhof, Fahrkarte, verspätet, Gleis.",
     "wordsTaken": "Already in an unfinished lesson: {{words}}.",
     "checkFailed": "Chunk tripped over something. Try again.",
-    "chunkLine": "Chunk doesn't look up articles. Articles look up to Chunk. Bring me today's words.",
+    "chunkEncouragement": "Chunk's words of encouragement",
+    "chunkLine": "Howdy, partner! What kind of trouble rides you onto my range today?",
+    "chunkJoke": "Like I always say, a word a day keeps the grammar away. Hand me a few and I will brand them into your memory.",
+    "bossRoundReady": "Boss round is ready",
     "bossRound_one": "Boss round in {{count}} lesson",
     "bossRound_other": "Boss round in {{count}} lessons",
     "checkWords": "Check my words",
@@ -168,6 +171,8 @@
     "chunkLineClean": "When Chunk says \"ü\", the umlaut dots stand at attention. {{score}} today."
   },
   "app": {
+    "nameFirst": "Daily",
+    "nameLast": "Chunk",
     "name": "Daily Chunk"
   },
   "done": {
@@ -272,7 +277,8 @@
     "help": "Help & feedback",
     "resetSections": "Undo all sections (dev)",
     "finishLesson": "Finish open lesson (dev)",
-    "addFinishedLessons": "Add 4 finished lessons (dev)"
+    "addFinishedLessons": "Add 4 finished lessons (dev)",
+    "seedOldBossRounds": "Fill mistakes of old boss rounds (dev)"
   },
   "leaveSection": {
     "title": "Leave this section?",
@@ -283,6 +289,47 @@
     "body": "Your lesson is saved. Answers in this section will be lost.",
     "stay": "Keep going",
     "leave": "Leave"
+  },
+  "boss": {
+    "startButton": "Start",
+    "retake": "Retake",
+    "start": "Start the round",
+    "noPast": "No boss rounds yet.",
+    "lessonsOfRound_one": "Lesson {{numbers}}",
+    "lessonsOfRound_other": "Lessons {{numbers}}",
+    "roundNumber": "Boss round {{number}}",
+    "resultPassed": "Passed",
+    "resultFailed": "Failed",
+    "title": "Boss round",
+    "lives": "{{left}} of {{total}} lives left",
+    "xp": "{{count}} XP",
+    "partLabel": "{{letter}} · {{name}} {{done}}/{{total}}",
+    "parts": {
+      "type": "Type it",
+      "pick": "Pick 1 of 3",
+      "build": "Build"
+    },
+    "typePrompt": "Type the German word",
+    "pickPrompt": "Pick the translation",
+    "buildPrompt": "Build the sentence",
+    "buildHint": "Tap a tile to add it, tap it again to remove it. One extra tile is a trap.",
+    "typeField": "The German word",
+    "pickGroup": "Translations",
+    "check": "Check",
+    "next": "Next",
+    "seeResult": "See the result",
+    "right": "Right.",
+    "wrong": "Not quite. The right answer: {{answer}}",
+    "passed": "Congratulations!",
+    "dropBravo": "Congratulations! Tap to drop the last block",
+    "failed": "[COPY: boss round failed]",
+    "score": "{{correct}} of {{total}} right",
+    "retry": "Try again",
+    "loadFailed": "The boss round did not load. Try again."
+  },
+  "leaveBoss": {
+    "title": "Leave the boss round?",
+    "body": "Are you sure? Your lives and answers in this round will be lost."
   },
   "leaveReview": {
     "title": "Quit the review?",
