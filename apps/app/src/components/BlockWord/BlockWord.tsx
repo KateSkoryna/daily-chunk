@@ -5,12 +5,7 @@ import { rewardDurations, slamMilliseconds } from '../../lib/reward-durations';
 import { cn } from '../../lib/utils';
 import { PressableFocus } from '../PressableFocus/PressableFocus';
 import { Text } from '../ui/text';
-import {
-  blockCount,
-  blockFallStep,
-  blockOrder,
-  blockRows,
-} from './block-letters';
+import { blockWords, type BlockWordName } from './block-letters';
 
 const useNativeDriver = Platform.OS !== 'web';
 const hoverDistance = 30;
@@ -23,6 +18,7 @@ const leaveGap = 6;
 const leaveDistance = 260;
 
 type BlockWordProps = {
+  word?: BlockWordName;
   isLanded: boolean;
   isLeaving: boolean;
   isMotionReduced: boolean;
@@ -35,7 +31,13 @@ type BlockWordProps = {
 type BlockProps = Pick<
   BlockWordProps,
   'isLanded' | 'isLeaving' | 'isMotionReduced'
-> & { order: number; row: number; step: number; size: number };
+> & {
+  order: number;
+  count: number;
+  row: number;
+  step: number;
+  size: number;
+};
 
 function tween(
   value: Animated.Value,
@@ -53,6 +55,7 @@ function tween(
 
 const Block = memo(function Block({
   order,
+  count,
   row,
   step,
   size,
@@ -60,7 +63,7 @@ const Block = memo(function Block({
   isLeaving,
   isMotionReduced,
 }: BlockProps) {
-  const isLast = order === blockCount - 1;
+  const isLast = order === count - 1;
   const isHovering = isLast && !isLanded;
   const [offset] = useState(() => new Animated.Value(isLanded ? 0 : 1));
   const [hop] = useState(() => new Animated.Value(0));
@@ -233,6 +236,7 @@ const Block = memo(function Block({
 });
 
 function BlockWord({
+  word = 'done',
   isLanded,
   isLeaving,
   isMotionReduced,
@@ -242,6 +246,7 @@ function BlockWord({
   onPress,
 }: BlockWordProps) {
   const [blockSize, setBlockSize] = useState(0);
+  const { rows, count, order, step } = blockWords[word];
 
   return (
     <PressableFocus
@@ -255,9 +260,12 @@ function BlockWord({
       <View
         aria-hidden
         importantForAccessibility="no-hide-descendants"
-        className="w-full max-w-button-max gap-0.5 self-center"
+        className={cn(
+          'w-full gap-0.5 self-center',
+          word === 'bravo' ? 'max-w-content' : 'max-w-button-max',
+        )}
       >
-        {blockRows.map((row, rowIndex) => (
+        {rows.map((row, rowIndex) => (
           <View key={rowIndex} className="flex-row gap-0.5">
             {row.map((isBlock, column) => (
               <View
@@ -274,9 +282,10 @@ function BlockWord({
               >
                 {isBlock ? (
                   <Block
-                    order={blockOrder(rowIndex, column)}
+                    order={order(rowIndex, column)}
+                    count={count}
                     row={rowIndex}
-                    step={blockFallStep(rowIndex, column)}
+                    step={step(rowIndex, column)}
                     size={blockSize}
                     isLanded={isLanded}
                     isLeaving={isLeaving}

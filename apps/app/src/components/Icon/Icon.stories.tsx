@@ -39,7 +39,7 @@ const meta = {
     name: {
       control: 'select',
       options: iconNames,
-      description: 'Which icon to draw. The set is fixed (25 icons).',
+      description: 'Which icon to draw. The set is fixed (26 icons).',
     },
     label: {
       control: 'text',
@@ -146,7 +146,7 @@ export const Gallery: Story = {
       expect(toRem(icon.getBoundingClientRect().width)).toBe(1.5);
       expect(toRem(icon.getBoundingClientRect().height)).toBe(1.5);
     }
-    expect(filledNames).toEqual(['pause', 'play', 'stop']);
+    expect(filledNames).toEqual(['bell', 'pause', 'play', 'stop']);
   },
 };
 

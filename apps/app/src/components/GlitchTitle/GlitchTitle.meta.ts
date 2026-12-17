@@ -7,12 +7,18 @@ export const glitchTitleMeta = {
     'A big display title with a pink copy shifted right and a cyan copy shifted left behind it. It is drawn as three layers, because one text shadow cannot be drawn twice on a phone. Only the front layer is read by a screen reader.',
   spec: 'DESIGN.md §5.2 (display-xl), §8 spacing (glitch)',
   props: {
-    variant: 'display-xl (Home title, default) or display-l',
+    variant:
+      'display-xl (Home title, default), display-l, display-btn or display-btn-sm (the words next to the badge in the header, wide screens and phones)',
+    className:
+      'Optional text classes applied to all three layers, such as uppercase',
     children: 'The title text, already translated',
   },
   variants: {
     'display-xl': 'The Home title size',
     'display-l': 'A section or lesson title size',
+    'display-btn': 'A small size for words next to the badge on wide screens',
+    'display-btn-sm':
+      'The smallest size, for words next to the badge on phones',
   },
   states: ['default'],
   relationships: {

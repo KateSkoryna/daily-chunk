@@ -109,6 +109,9 @@ module.exports = {
         flashcard: '22.5rem',
         star: '12.5rem',
       },
+      letterSpacing: {
+        wordmark: '0.25rem',
+      },
       maxWidth: {
         content: '45rem',
         page: '75rem',
