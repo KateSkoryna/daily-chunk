@@ -1,4 +1,10 @@
-import { currentLesson, lessonTaskTypes, totalXp } from '@daily-chunk/core';
+import {
+  bossRoundProgress,
+  currentBossItem,
+  currentLesson,
+  lessonTaskTypes,
+  totalXp,
+} from '@daily-chunk/core';
 import type {
   BossRound,
   Lesson,
@@ -11,7 +17,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createMockAiService } from '../src/ai/mock-ai-service';
 import { translateSentences } from '../src/mocks/lesson-tasks';
+import { demoWords } from '../src/mocks/words';
 import { createAppStore } from '../src/state/app-store';
+import { seedFinishedLessons } from '../src/state/seed-finished-lessons';
 
 function createFakeStorage(
   initial: {
@@ -1044,5 +1052,258 @@ describe('app store', () => {
       store.getState().words.find((word) => word.id === 'word-de-bahnhof'),
     ).toMatchObject({ reviewStage: 2 });
     expect(store.getState().reviewLogs).toHaveLength(5);
+  });
+
+  it('refuses to add finished lessons before the lessons are loaded', async () => {
+    const { store } = createStoreWith();
+
+    await expect(store.getState().addFinishedLessons(4)).rejects.toThrow(
+      'not loaded',
+    );
+  });
+
+  describe('boss round', () => {
+    const now = new Date('2026-11-01T10:00:00.000Z');
+    const readyStore = (finishedCount = 5) =>
+      createStoreWith({
+        words: demoWords,
+        lessons: seedFinishedLessons([], demoWords, finishedCount, now),
+      });
+
+    it('does not start before 5 lessons are finished', async () => {
+      const { store } = readyStore(4);
+      await store.getState().load('en');
+
+      expect(await store.getState().startBossRound()).toBe(false);
+      expect(store.getState().bossSession).toBeUndefined();
+    });
+
+    it('starts a round with items for the words of the 5 lessons', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+
+      expect(await store.getState().startBossRound()).toBe(true);
+      const session = store.getState().bossSession;
+
+      expect(session?.items.map((item) => item.part)).toContain('build');
+      expect(session?.answers).toEqual([]);
+    });
+
+    it('records answers and costs a life for a wrong one', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+      await store.getState().startBossRound();
+      const first = currentBossItem(store.getState().bossSession!)!;
+
+      store.getState().answerBossItem(first.answer, 0);
+      store.getState().answerBossItem('nonsense', 1);
+
+      expect(
+        store.getState().bossSession?.answers.map((a) => a.wasCorrect),
+      ).toEqual([true, false]);
+    });
+
+    it('saves a passed round, logs and schedules the words, and adds the XP', async () => {
+      const { store, storage } = readyStore();
+      await store.getState().load('en');
+      const xpBefore = totalXp(
+        store.getState().lessons,
+        store.getState().bossRounds,
+      );
+      await store.getState().startBossRound();
+      for (
+        let item = currentBossItem(store.getState().bossSession!);
+        item;
+        item = currentBossItem(store.getState().bossSession!)
+      ) {
+        store
+          .getState()
+          .answerBossItem(
+            item.answer,
+            store.getState().bossSession!.answers.length,
+          );
+      }
+
+      const { result, round } = await store.getState().finishBossRound();
+
+      expect(result.passed).toBe(true);
+      expect(round).toMatchObject({ passed: true, xpEarned: result.xpEarned });
+      expect(await storage.bossRounds.list()).toEqual([round]);
+      expect(store.getState().bossRounds).toEqual([round]);
+      expect(store.getState().bossSession).toBeUndefined();
+      const savedWords = await storage.words.list();
+      const answeredIds = result.words.map((answered) => answered.wordId);
+      expect(
+        savedWords
+          .filter((word) => answeredIds.includes(word.id))
+          .every((word) => word.reviewStage === 1 && word.nextReviewAt),
+      ).toBe(true);
+      const logs = (await storage.reviewLogs.list()).filter(
+        (log) => log.source === 'boss',
+      );
+      expect(logs.length).toBe(result.words.length);
+      expect(logs.every((log) => log.wasCorrect)).toBe(true);
+      expect(
+        totalXp(store.getState().lessons, store.getState().bossRounds),
+      ).toBe(xpBefore + result.xpEarned);
+    });
+
+    it('ignores an answer for an item that is not the current one', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+      await store.getState().startBossRound();
+
+      store.getState().answerBossItem('nonsense', 1);
+      store.getState().answerBossItem('nonsense', 0);
+      store.getState().answerBossItem('nonsense', 0);
+
+      expect(store.getState().bossSession?.answers).toHaveLength(1);
+    });
+
+    it('plays a past round again as often as wanted without touching the counter', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+      await store.getState().startBossRound();
+      store.getState().answerBossItem('nonsense', 0);
+      store.getState().answerBossItem('nonsense', 1);
+      store.getState().answerBossItem('nonsense', 2);
+      const { round: failed } = await store.getState().finishBossRound();
+      const progressBefore = bossRoundProgress(
+        store.getState().lessons,
+        store.getState().bossRounds,
+      );
+
+      for (let play = 0; play < 2; play += 1) {
+        expect(await store.getState().startBossRound(failed.id)).toBe(true);
+        for (
+          let item = currentBossItem(store.getState().bossSession!);
+          item;
+          item = currentBossItem(store.getState().bossSession!)
+        ) {
+          store
+            .getState()
+            .answerBossItem(
+              item.answer,
+              store.getState().bossSession!.answers.length,
+            );
+        }
+        const { round } = await store.getState().finishBossRound();
+        expect(round).toMatchObject({
+          passed: true,
+          isRepeat: true,
+          lessonIds: failed.lessonIds,
+        });
+      }
+
+      expect(store.getState().bossRounds).toHaveLength(3);
+      expect(
+        bossRoundProgress(
+          store.getState().lessons,
+          store.getState().bossRounds,
+        ),
+      ).toEqual(progressBefore);
+    });
+
+    it('does not start for an unknown round id when it is not ready', async () => {
+      const { store } = readyStore(4);
+      await store.getState().load('en');
+
+      expect(await store.getState().startBossRound('missing-round')).toBe(
+        false,
+      );
+    });
+
+    it('fills the mistakes of a round saved before they were stored', async () => {
+      const oldRound: BossRound = {
+        id: 'boss-2026-11-20T10:00:00.000Z',
+        lessonIds: ['lesson-1'],
+        passed: true,
+        xpEarned: 90,
+        finishedAt: '2026-11-20T10:00:00.000Z',
+      };
+      const { store, storage } = createStoreWith({ bossRounds: [oldRound] });
+      await store.getState().load('en');
+
+      await store.getState().seedOldBossRounds();
+
+      const expected = { ...oldRound, correctCount: 9, mistakes: 0, total: 9 };
+      expect(store.getState().bossRounds).toEqual([expected]);
+      expect(await storage.bossRounds.list()).toEqual([expected]);
+    });
+
+    it('saves the round once when finish is pressed twice', async () => {
+      const { store, storage } = readyStore();
+      await store.getState().load('en');
+      await store.getState().startBossRound();
+      store.getState().answerBossItem('nonsense', 0);
+
+      const finishes = await Promise.allSettled([
+        store.getState().finishBossRound(),
+        store.getState().finishBossRound(),
+      ]);
+
+      expect(finishes.map((finish) => finish.status).sort()).toEqual([
+        'fulfilled',
+        'rejected',
+      ]);
+      expect(await storage.bossRounds.list()).toHaveLength(1);
+    });
+
+    it('refuses to finish when there is no round', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+
+      await expect(store.getState().finishBossRound()).rejects.toThrow(
+        'no boss round',
+      );
+    });
+
+    it('drops the round when it is left, also while it is still loading', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+
+      const starting = store.getState().startBossRound();
+      store.getState().leaveBossRound();
+
+      expect(await starting).toBe(false);
+      expect(store.getState().bossSession).toBeUndefined();
+    });
+
+    it('saves a failed round after 3 wrong answers and keeps the counter', async () => {
+      const { store, storage } = readyStore();
+      await store.getState().load('en');
+      await store.getState().startBossRound();
+      for (let wrong = 0; wrong < 3; wrong += 1) {
+        store.getState().answerBossItem('nonsense', wrong);
+      }
+
+      const { result, round } = await store.getState().finishBossRound();
+
+      expect(result).toMatchObject({ passed: false, heartsLeft: 0 });
+      expect(round.passed).toBe(false);
+      expect(await storage.bossRounds.list()).toEqual([round]);
+      expect(await store.getState().startBossRound()).toBe(true);
+    });
+
+    it('starts again from 0 lessons after a passed round', async () => {
+      const { store } = readyStore();
+      await store.getState().load('en');
+      await store.getState().startBossRound();
+      for (
+        let item = currentBossItem(store.getState().bossSession!);
+        item;
+        item = currentBossItem(store.getState().bossSession!)
+      ) {
+        store
+          .getState()
+          .answerBossItem(
+            item.answer,
+            store.getState().bossSession!.answers.length,
+          );
+      }
+      await store.getState().finishBossRound();
+
+      expect(await store.getState().startBossRound()).toBe(false);
+    });
   });
 });

@@ -22,7 +22,7 @@ export const reviewTaskScreenMeta = {
   },
   states: ['unanswered', 'correct', 'wrong', 'last card'],
   relationships: {
-    composedOf: ['Screen', 'TopBar', 'Icon', 'Button', 'Text'],
+    composedOf: ['Screen', 'TopBar', 'ResultLine', 'Button', 'Text'],
     pairsWith: ['ReviewWordOrderTask', 'ReviewGapFillTask'],
     usedIn: ['/review/session'],
   },

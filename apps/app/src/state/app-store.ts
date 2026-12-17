@@ -1,11 +1,18 @@
 import {
   addWordsToLesson,
+  answerBossItem as answerBossRoundItem,
   areAllSectionsFinished,
+  bossResult,
+  bossRoundLessons,
+  repeatedRoundLessons,
+  createBossRound,
+  createBossSession,
   createInitialProfile,
   createReviewLog,
   createWordFromNormalised,
   currentLesson,
   finishedSections,
+  isBossRoundReady,
   isNewWord,
   isUnfinished,
   lessonAccuracy,
@@ -21,7 +28,9 @@ import {
   wordsForLesson,
   type AiService,
   type AnswerExercise,
+  type BossResult,
   type BossRound,
+  type BossSession,
   type CrosswordPuzzle,
   type GapSentence,
   type Lesson,
@@ -36,9 +45,11 @@ import {
   type Word,
 } from '@daily-chunk/core';
 import type { AppLanguage } from '@daily-chunk/i18n';
+import { getTargetLanguagePack } from '@daily-chunk/languages';
 import { createStore } from 'zustand/vanilla';
 
 import { localDate } from '../lib/local-date';
+import { seedBossRoundDetails } from './seed-boss-round-details';
 import { seedFinishedLessons } from './seed-finished-lessons';
 
 export type PluralInput = { typed: string; savedWordId: string };
@@ -76,6 +87,7 @@ export type AppState = {
   lessons: Lesson[];
   reviewLogs: ReviewLog[];
   bossRounds: BossRound[];
+  bossSession: BossSession | undefined;
   stories: Record<string, StoryResponse>;
   answerExercises: Record<string, AnswerExercise[]>;
   crosswords: Record<string, CrosswordPuzzle>;
@@ -91,6 +103,7 @@ export type AppState = {
   openLesson: (lessonId: string) => Promise<void>;
   resetLessonProgress: () => Promise<void>;
   addFinishedLessons: (count: number) => Promise<void>;
+  seedOldBossRounds: () => Promise<void>;
   startLesson: () => Promise<Lesson>;
   finishSection: (
     task: LessonTaskType,
@@ -98,6 +111,13 @@ export type AppState = {
   ) => Promise<SectionReward | LessonTaskType>;
   leaveSectionReward: (onlyOf?: LessonTaskType) => void;
   answerReview: (wordId: string, wasCorrect: boolean) => Promise<void>;
+  startBossRound: (
+    repeatedRoundId?: string,
+    blockLessonId?: string,
+  ) => Promise<boolean>;
+  answerBossItem: (given: string, itemIndex: number) => void;
+  finishBossRound: () => Promise<{ result: BossResult; round: BossRound }>;
+  leaveBossRound: () => void;
   loadStory: (lessonId: string) => Promise<void>;
   loadAnswerExercises: (lessonId: string) => Promise<void>;
   loadCrossword: (lessonId: string) => Promise<void>;
@@ -122,6 +142,8 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
   const pendingGapSentences = new Map<string, Promise<void>>();
   const pendingTranslationPrompts = new Map<string, Promise<void>>();
 
+  let bossRequest = 0;
+  let bossSource: { lessonIds: string[]; isRepeat: boolean } | undefined;
   let finishedLesson: FinishedLesson | undefined;
   let pendingFinish: Promise<unknown> = Promise.resolve();
 
@@ -226,6 +248,7 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       lessons: [],
       reviewLogs: [],
       bossRounds: [],
+      bossSession: undefined,
       stories: {},
       answerExercises: {},
       crosswords: {},
@@ -381,6 +404,102 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         }));
       },
 
+      startBossRound: async (repeatedRoundId, blockLessonId) => {
+        bossRequest += 1;
+        const request = bossRequest;
+        set({ bossSession: undefined });
+        const { profile, lessons, bossRounds, words } = get();
+        const repeatedRound = bossRounds.find(
+          (round) => round.id === repeatedRoundId,
+        );
+        if (
+          !profile ||
+          (repeatedRound === undefined &&
+            !isBossRoundReady(lessons, bossRounds))
+        ) {
+          return false;
+        }
+        const roundLessons = repeatedRound
+          ? repeatedRoundLessons(lessons, repeatedRound)
+          : bossRoundLessons(lessons, bossRounds, blockLessonId);
+        const roundWordIds = new Set(
+          roundLessons.flatMap((lesson) => lesson.wordIds),
+        );
+        const roundWords = words.filter((word) => roundWordIds.has(word.id));
+        const { sentences } = await ai.generateBossSentences({
+          languages: profile.languages,
+          words: roundWords,
+        });
+        if (request !== bossRequest) return false;
+        const bossSession = createBossSession(roundWords, sentences, {
+          nativeLanguage: profile.languages.nativeLanguage,
+          pack: getTargetLanguagePack(profile.languages.targetLanguage),
+          seed: now().toISOString(),
+        });
+        bossSource = {
+          lessonIds: roundLessons.map((lesson) => lesson.id),
+          isRepeat: repeatedRound !== undefined,
+        };
+        set({ bossSession });
+        return true;
+      },
+
+      answerBossItem: (given, itemIndex) => {
+        set((state) =>
+          state.bossSession && state.bossSession.answers.length === itemIndex
+            ? { bossSession: answerBossRoundItem(state.bossSession, given) }
+            : {},
+        );
+      },
+
+      finishBossRound: async () => {
+        const { bossSession, words } = get();
+        if (!bossSession || !bossSource)
+          throw new Error('There is no boss round to finish');
+        set({ bossSession: undefined });
+        const finishedAt = now();
+        const result = bossResult(bossSession);
+        const round = createBossRound(
+          result,
+          bossSource.lessonIds,
+          finishedAt,
+          bossSession.items.length,
+          bossSource.isRepeat,
+        );
+        const answeredWords: Word[] = [];
+        const logs: ReviewLog[] = [];
+        for (const { wordId, wasCorrect } of result.words) {
+          const word = words.find((saved) => saved.id === wordId);
+          if (!word) continue;
+          answeredWords.push({
+            ...word,
+            ...scheduleAfterAnswer(word.reviewStage, wasCorrect, finishedAt),
+            updatedAt: finishedAt.toISOString(),
+          });
+          logs.push(createReviewLog(word, wasCorrect, 'boss', finishedAt));
+        }
+        const storage = await getStorage();
+        await storage.words.saveMany(answeredWords);
+        await storage.reviewLogs.saveMany(logs);
+        await storage.bossRounds.save(round);
+        set((state) => ({
+          words: state.words.map(
+            (saved) =>
+              answeredWords.find((answered) => answered.id === saved.id) ??
+              saved,
+          ),
+          reviewLogs: [...state.reviewLogs, ...logs],
+          bossRounds: [...state.bossRounds, round],
+        }));
+        return { result, round };
+      },
+
+      leaveBossRound: () => {
+        bossRequest += 1;
+        bossSource = undefined;
+        set({ bossSession: undefined });
+      },
+
       resetLessonProgress: async () => {
         await get().pauseLesson();
         const request = pendingFinish
@@ -402,6 +521,9 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       },
 
       addFinishedLessons: async (count) => {
+        if (get().status !== 'ready') {
+          throw new Error('The lessons are not loaded yet');
+        }
         await get().pauseLesson();
         const request = pendingFinish
           .catch(() => undefined)
@@ -414,6 +536,16 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
           });
         pendingFinish = request;
         return request;
+      },
+
+      seedOldBossRounds: async () => {
+        if (get().status !== 'ready') {
+          throw new Error('The rounds are not loaded yet');
+        }
+        const storage = await getStorage();
+        const seeded = get().bossRounds.map(seedBossRoundDetails);
+        for (const round of seeded) await storage.bossRounds.save(round);
+        set({ bossRounds: seeded });
       },
 
       openLesson: async (lessonId) => {

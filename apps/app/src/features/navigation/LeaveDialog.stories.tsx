@@ -40,7 +40,7 @@ const meta = {
   argTypes: {
     scope: {
       control: 'select',
-      options: ['lesson', 'section', 'review', 'words'],
+      options: ['lesson', 'section', 'review', 'words', 'boss'],
       description: 'What is being left',
     },
     isOpen: {
@@ -105,6 +105,17 @@ export const Words: Story = {
 
     expect(within(dialog).getByText(t('leaveWords.title'))).toBeTruthy();
     expect(within(dialog).getByText(t('leaveWords.body'))).toBeTruthy();
+  },
+};
+
+export const Boss: Story = {
+  args: { scope: 'boss' },
+  play: async ({ globals }) => {
+    const t = textFor(globals);
+    const dialog = await within(document.body).findByRole('alertdialog');
+
+    expect(within(dialog).getByText(t('leaveBoss.title'))).toBeTruthy();
+    expect(within(dialog).getByText(t('leaveBoss.body'))).toBeTruthy();
   },
 };
 

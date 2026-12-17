@@ -2,8 +2,7 @@ import { useTranslation } from '@daily-chunk/i18n';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
-import { LessonStepper } from '../../components/LessonStepper/LessonStepper';
+import { BossRoundProgress } from '../../components/BossRoundProgress/BossRoundProgress';
 import { filledWords, type WordField } from '../../lib/word-fields';
 import { Notice } from '../../components/Notice/Notice';
 import { PressableFocus } from '../../components/PressableFocus/PressableFocus';
@@ -26,6 +25,7 @@ type HomeScreenProps = {
   onWordsLeftOut: (count: number) => void;
   onOpenReview: () => void;
   onOpenBossRound: () => void;
+  onStartBossRound: () => void;
   onCheckWords: () => void;
 };
 
@@ -41,29 +41,27 @@ function HomeScreen({
   onWordsLeftOut,
   onOpenReview,
   onOpenBossRound,
+  onStartBossRound,
   onCheckWords,
 }: HomeScreenProps) {
   const { t } = useTranslation();
   const wordCount = filledWords(words).length;
   const { lessonsDone, lessonsTotal } = bossRound;
-  const lessonsLeft = lessonsTotal - lessonsDone;
 
   return (
-    <Screen className="gap-3">
-      <GlitchTitle>{t('app.name')}</GlitchTitle>
-      <TutorQuote size="compact" tabLabel={t('tutor.says')}>
+    <Screen className="gap-3 tablet:gap-6">
+      <TutorQuote size="compact" tabLabel={t('home.chunkEncouragement')}>
         {t('home.chunkLine')}
+        {'\n\n'}
+        {t('home.chunkJoke')}
       </TutorQuote>
       {lessonResume}
-      <PressableFocus accessibilityRole="button" onPress={onOpenBossRound}>
-        <LessonStepper
-          variant="progress"
-          total={lessonsTotal}
-          current={lessonsDone}
-          label={t('home.bossRound', { count: lessonsLeft })}
-          xpLabel={`${lessonsDone}/${lessonsTotal}`}
-        />
-      </PressableFocus>
+      <BossRoundProgress
+        lessonsDone={lessonsDone}
+        lessonsTotal={lessonsTotal}
+        onOpen={onOpenBossRound}
+        onStart={onStartBossRound}
+      />
       <View className="gap-2">
         <SectionLabel>{t('home.addWords')}</SectionLabel>
         <WordFields

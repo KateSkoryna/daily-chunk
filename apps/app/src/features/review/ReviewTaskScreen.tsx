@@ -3,12 +3,11 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
-import { Icon } from '../../components/Icon/Icon';
+import { ResultLine } from '../../components/ResultLine/ResultLine';
 import { Screen } from '../../components/Screen/Screen';
 import { TopBar } from '../../components/TopBar/TopBar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
-import { cn } from '../../lib/utils';
 
 type ReviewResult = 'correct' | 'wrong';
 
@@ -49,26 +48,12 @@ function ReviewFeedback({
       : t('review.correctNext', { count: nextReviewDays });
 
   return (
-    <View
-      role="status"
-      accessibilityLiveRegion="polite"
-      className="flex-row items-center gap-2"
+    <ResultLine
+      status={result}
+      iconLabel={t(isCorrect ? 'answer.correct' : 'answer.wrong')}
     >
-      <Icon
-        name={isCorrect ? 'check' : 'cross'}
-        label={t(isCorrect ? 'answer.correct' : 'answer.wrong')}
-        className={isCorrect ? 'text-success' : 'text-highlight'}
-      />
-      <Text
-        variant="label"
-        className={cn(
-          'flex-1 uppercase',
-          isCorrect ? 'text-success' : 'text-highlight',
-        )}
-      >
-        {text}
-      </Text>
-    </View>
+      {text}
+    </ResultLine>
   );
 }
 
