@@ -83,4 +83,7 @@ export const bossRoundTable = sqliteTable('boss_round', {
   passed: integer('passed', { mode: 'boolean' }).notNull(),
   xpEarned: integer('xp_earned').notNull(),
   finishedAt: text('finished_at').notNull(),
+  correctCount: integer('correct_count'),
+  mistakes: integer('mistakes'),
+  total: integer('total'),
 });

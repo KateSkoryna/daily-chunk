@@ -64,6 +64,13 @@
       "when": 1797416339356,
       "tag": "0008_create_boss_round",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797416400000,
+      "tag": "0009_boss_round_mistakes",
+      "breakpoints": true
     }
   ]
 }

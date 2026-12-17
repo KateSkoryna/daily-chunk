@@ -8,7 +8,7 @@ import { answerTiles, answerWords, type AnswerTile } from './answer-task';
 import type { Lesson } from './lesson';
 import {
   bossRoundProgress,
-  finishedSinceLastBossPass,
+  bossRoundBlocks,
   lessonsPerBossRound,
 } from './lessons';
 import { shuffleOptions } from './quiz';
@@ -34,6 +34,10 @@ export type BossRound = {
   passed: boolean;
   xpEarned: number;
   finishedAt: string;
+  correctCount?: number;
+  mistakes?: number;
+  total?: number;
+  isRepeat?: boolean;
 };
 
 type BossItemBase = { wordId: string; prompt: string; answer: string };
@@ -79,10 +83,62 @@ export function isBossRoundReady(
 export function bossRoundLessons(
   lessons: Lesson[],
   bossRounds: BossRound[],
+  blockLessonId?: string,
 ): Lesson[] {
-  return finishedSinceLastBossPass(lessons, bossRounds)
-    .slice(0, lessonsPerBossRound)
-    .reverse();
+  const blocks = bossRoundBlocks(lessons, bossRounds);
+  const chosen = blockLessonId
+    ? blocks.find((block) =>
+        block.some((lesson) => lesson.id === blockLessonId),
+      )
+    : undefined;
+  return chosen ?? blocks[0] ?? [];
+}
+
+export function lessonNumbers(lessons: Lesson[]): number[] {
+  return lessons.map((lesson) => lesson.number).sort((a, b) => a - b);
+}
+
+export function roundLessonNumbers(
+  lessons: Lesson[],
+  round: BossRound,
+): number[] {
+  return lessonNumbers(repeatedRoundLessons(lessons, round));
+}
+
+export function formatNumberRuns(numbers: number[]): string {
+  const runs: string[] = [];
+  let index = 0;
+  while (index < numbers.length) {
+    let end = index;
+    while (numbers[end + 1] === numbers[end]! + 1) end += 1;
+    runs.push(
+      end === index ? `${numbers[index]}` : `${numbers[index]}–${numbers[end]}`,
+    );
+    index = end + 1;
+  }
+  return runs.join(', ');
+}
+
+export function bossRoundNumbers(rounds: BossRound[]): Map<string, number> {
+  const numberBySet = new Map<string, number>();
+  const numbers = new Map<string, number>();
+  const oldestFirst = [...rounds].sort((first, second) =>
+    first.finishedAt.localeCompare(second.finishedAt),
+  );
+  for (const round of oldestFirst) {
+    const setKey = [...round.lessonIds].sort().join(',');
+    if (!numberBySet.has(setKey)) numberBySet.set(setKey, numberBySet.size + 1);
+    numbers.set(round.id, numberBySet.get(setKey) ?? 0);
+  }
+  return numbers;
+}
+
+export function repeatedRoundLessons(
+  lessons: Lesson[],
+  round: BossRound,
+): Lesson[] {
+  const lessonIds = new Set(round.lessonIds);
+  return lessons.filter((lesson) => lessonIds.has(lesson.id));
 }
 
 export function bossRoundWords(
@@ -251,17 +307,26 @@ export function bossResult(session: BossSession): BossResult {
   };
 }
 
+export const bossIdPrefix = 'boss-';
+export const bossRepeatIdPrefix = 'boss-repeat-';
+
 export function createBossRound(
   result: BossResult,
   lessonIds: string[],
   finishedAt: Date,
+  total: number,
+  isRepeat = false,
 ): BossRound {
   const finishedAtText = finishedAt.toISOString();
   return {
-    id: `boss-${finishedAtText}`,
+    id: `${isRepeat ? bossRepeatIdPrefix : bossIdPrefix}${finishedAtText}`,
     lessonIds,
     passed: result.passed,
     xpEarned: result.xpEarned,
     finishedAt: finishedAtText,
+    correctCount: result.correctCount,
+    mistakes: bossHearts - result.heartsLeft,
+    total,
+    ...(isRepeat ? { isRepeat } : {}),
   };
 }

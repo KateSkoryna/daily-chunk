@@ -6,6 +6,10 @@ import {
   answerBossItem,
   bossHeartsLeft,
   bossResult,
+  bossRoundNumbers,
+  formatNumberRuns,
+  roundLessonNumbers,
+  bossRoundLessons,
   bossRoundWords,
   createBossRound,
   createBossSession,
@@ -16,6 +20,7 @@ import {
   type BossSession,
 } from './boss';
 import type { Lesson } from './lesson';
+import { bossRoundBlocks } from './lessons';
 import type { Word } from './word';
 
 const options = {
@@ -92,7 +97,7 @@ describe('isBossRoundReady', () => {
     Array.from({ length: count }, (_, index) => lesson(index + 1, []));
   const passedRound: BossRound = {
     id: 'boss-1',
-    lessonIds: [],
+    lessonIds: ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5'],
     passed: true,
     xpEarned: 0,
     finishedAt: '2026-11-30T10:00:00.000Z',
@@ -109,7 +114,7 @@ describe('isBossRoundReady', () => {
     );
   });
 
-  it('counts again from 0 after a passed round', () => {
+  it('counts only the lessons that are not in a passed round', () => {
     expect(isBossRoundReady(lessons(5), [passedRound])).toBe(false);
     expect(
       isBossRoundReady(
@@ -123,6 +128,27 @@ describe('isBossRoundReady', () => {
         [passedRound],
       ),
     ).toBe(true);
+  });
+
+  it('makes a round for every full five, however many wait', () => {
+    expect(
+      bossRoundBlocks(lessons(21), []).map((block) =>
+        block.map((found) => found.number),
+      ),
+    ).toEqual([
+      [1, 2, 3, 4, 5],
+      [6, 7, 8, 9, 10],
+      [11, 12, 13, 14, 15],
+      [16, 17, 18, 19, 20],
+    ]);
+  });
+
+  it('leaves a played group out and keeps the others', () => {
+    expect(
+      bossRoundBlocks(lessons(12), [passedRound]).map((block) =>
+        block.map((found) => found.number),
+      ),
+    ).toEqual([[6, 7, 8, 9, 10]]);
   });
 });
 
@@ -140,16 +166,16 @@ describe('bossRoundWords', () => {
     lesson(7, ['g'], false),
   ];
 
-  it('takes words only from the last 5 finished lessons', () => {
+  it('takes words only from the oldest full five finished lessons', () => {
     expect(bossRoundWords(lessons, [], words).map((found) => found.id)).toEqual(
-      ['b', 'c', 'd', 'e', 'f'],
+      ['a', 'b', 'c', 'd', 'e'],
     );
   });
 
-  it('leaves out lessons finished before the last passed round', () => {
+  it('skips lessons that are in a passed round', () => {
     const passed: BossRound = {
       id: 'boss-1',
-      lessonIds: [],
+      lessonIds: ['lesson-1', 'lesson-2', 'lesson-3'],
       passed: true,
       xpEarned: 0,
       finishedAt: '2026-11-13T12:00:00.000Z',
@@ -157,7 +183,17 @@ describe('bossRoundWords', () => {
 
     expect(
       bossRoundWords(lessons, [passed], words).map((found) => found.id),
-    ).toEqual(['d', 'e', 'f']);
+    ).toEqual([]);
+  });
+
+  it('takes the group that holds the chosen lesson', () => {
+    const many = Array.from({ length: 10 }, (_, index) =>
+      lesson(index + 1, [`w${index + 1}`]),
+    );
+
+    expect(
+      bossRoundLessons(many, [], 'lesson-7').map((found) => found.number),
+    ).toEqual([6, 7, 8, 9, 10]);
   });
 });
 
@@ -358,6 +394,7 @@ describe('bossResult', () => {
       bossResult(current),
       ['lesson-1'],
       new Date('2026-12-01T10:00:00.000Z'),
+      current.items.length,
     );
 
     expect(round).toEqual({
@@ -366,6 +403,54 @@ describe('bossResult', () => {
       passed: false,
       xpEarned: 10,
       finishedAt: '2026-12-01T10:00:00.000Z',
+      correctCount: 1,
+      mistakes: 0,
+      total: current.items.length,
     });
+  });
+});
+
+describe('bossRoundNumbers', () => {
+  function round(
+    id: string,
+    lessonIds: string[],
+    finishedAt: string,
+  ): BossRound {
+    return { id, lessonIds, passed: true, xpEarned: 0, finishedAt };
+  }
+
+  it('gives attempts and retakes of the same lessons one number', () => {
+    const numbers = bossRoundNumbers([
+      round('c', ['l6', 'l7'], '2026-12-05T10:00:00.000Z'),
+      round('a', ['l2', 'l1'], '2026-12-01T10:00:00.000Z'),
+      round('b', ['l1', 'l2'], '2026-12-02T10:00:00.000Z'),
+    ]);
+
+    expect(numbers.get('a')).toBe(1);
+    expect(numbers.get('b')).toBe(1);
+    expect(numbers.get('c')).toBe(2);
+  });
+});
+
+describe('lesson numbers of a round', () => {
+  const lessons = [1, 2, 3, 4, 5, 6, 7].map((number) => lesson(number, []));
+
+  it('lists the lessons a round was made of, smallest first', () => {
+    const round: BossRound = {
+      id: 'a',
+      lessonIds: ['lesson-7', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-6'],
+      passed: true,
+      xpEarned: 0,
+      finishedAt: '2026-12-01T10:00:00.000Z',
+    };
+
+    expect(roundLessonNumbers(lessons, round)).toEqual([2, 3, 4, 6, 7]);
+  });
+
+  it('joins neighbours into ranges and leaves the gaps visible', () => {
+    expect(formatNumberRuns([2, 3, 4, 6, 7])).toBe('2–4, 6–7');
+    expect(formatNumberRuns([1, 2, 3, 4, 5])).toBe('1–5');
+    expect(formatNumberRuns([2, 5, 9])).toBe('2, 5, 9');
+    expect(formatNumberRuns([])).toBe('');
   });
 });
