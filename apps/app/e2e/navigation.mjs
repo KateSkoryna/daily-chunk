@@ -11,7 +11,7 @@ const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
 const tabs = [
   { name: 'Home', path: '/' },
   { name: 'Lessons', path: '/lessons' },
-  { name: 'Score', path: '/score' },
+  { name: 'Score', path: '/score', heading: 'Your rank' },
   { name: 'Stats', path: '/stats' },
 ];
 const drawerItems = [
@@ -53,7 +53,7 @@ try {
     await (
       tab.path === '/'
         ? page.getByRole('textbox', { name: 'Word 1' })
-        : page.getByRole('heading', { name: tab.name })
+        : page.getByRole('heading', { name: tab.heading ?? tab.name })
     ).waitFor();
     assert.equal(
       await tabBar

@@ -499,5 +499,53 @@
       "neut": "средний род",
       "plural": "множественное число"
     }
+  },
+  "score": {
+    "title": "Твой ранг",
+    "rankOf": "Ранг {{rank}} из {{total}}",
+    "progress_one": "{{count}} урок · осталось {{left}}",
+    "progress_few": "{{count}} урока · осталось {{left}}",
+    "progress_many": "{{count}} уроков · осталось {{left}}",
+    "progress_other": "{{count}} урока · осталось {{left}}",
+    "progressTop_one": "{{count}} урок",
+    "progressTop_few": "{{count}} урока",
+    "progressTop_many": "{{count}} уроков",
+    "progressTop_other": "{{count}} урока",
+    "nextRank": "Дальше: {{name}}",
+    "topRank": "Высший ранг",
+    "ladderTitle": "Ранги · 1 за 10 уроков",
+    "ladderLabel": "Лестница рангов",
+    "youTag": "◀ Ты",
+    "toGo": "ещё {{number}}",
+    "earnedTag": "Получен",
+    "rankStarLabel": "Ранг {{rank}}",
+    "badgeEarned": "Получен",
+    "badgeNotEarned": "Ещё не получен",
+    "badges": {
+      "streak": "7 дней подряд",
+      "articleAce": "Ас артиклей",
+      "bossDown": "2 босса позади"
+    },
+    "badgeRules": {
+      "streak": "Занимайся 7 дней подряд",
+      "articleAce": "50 ответов с артиклем в Повторении или Боссе, 90% верно",
+      "bossDown": "Пройди 2 босс-раунда"
+    },
+    "ranks": {
+      "1": "Новобранец",
+      "2": "Техасский рейнджер",
+      "3": "Сержант Боль",
+      "4": "Лейтенант Мачо-ней",
+      "5": "Капитан Великолепный",
+      "6": "Майор Беда",
+      "7": "Шериф Без-пощады",
+      "8": "Шеф Чанк"
+    },
+    "badgeProgress": {
+      "streak": "{{current}} из {{total}} дней",
+      "articleAce": "{{current}} из {{total}} ответов",
+      "bossDown": "{{current}} из {{total}} боссов"
+    },
+    "badgesTitle": "Награды"
   }
 }

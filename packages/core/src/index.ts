@@ -252,3 +252,15 @@ export type {
   BossSessionOptions,
   BossWordResult,
 } from './boss';
+export {
+  articleAceAccuracyPercent,
+  articleAceAnswers,
+  badgeIds,
+  badgeStatuses,
+  bossDownRounds,
+  earnedBadges,
+  streakBadgeDays,
+} from './badges';
+export type { BadgeId, BadgeStatus } from './badges';
+export { lessonsPerRank, rankCount, rankFor, rankStart } from './ranks';
+export type { RankProgress } from './ranks';
