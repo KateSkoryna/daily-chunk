@@ -1138,26 +1138,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status  | Branch                    |
-| ------------------------------------------- | ------- | ------------------------- |
-| 4.1 Review history in storage               | DONE    | `feat/review-history`     |
-| 4.2 Review screen                           | DONE    | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE    | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE    | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE    | `feat/boss-core`          |
-| 4.6 Boss round screen                       | DONE    | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | DROPPED | `feat/boss-unlock`        |
-| 4.8 Score tab                               | TODO    | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO    | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO    | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO    | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO    | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO    | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO    | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO    | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO    | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO    | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO    | `chore/phase-4-review`    |
+| Step                                        | Status         | Branch                    |
+| ------------------------------------------- | -------------- | ------------------------- |
+| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
+| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE           | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE           | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE           | `feat/boss-core`          |
+| 4.6 Boss round screen                       | DONE           | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | DROPPED        | `feat/boss-unlock`        |
+| 4.8 Score tab                               | WAITING-REVIEW | `feat/score-screen`       |
+| 4.9 Stats tab                               | TODO           | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO           | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO           | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO           | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO           | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO           | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO           | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO           | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1274,3 +1274,14 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 ### 4.7 Boss round on Home and Lessons (branch `feat/boss-unlock`)
 
 - Dropped (owner, 2026-12-17): the boss round is reached from Home and the Boss page, so the Lessons tab gets no boss card. Home's bar and Start link came with 4.6; the `/boss` menu entry comes with 4.16. `plan.md` step 4.7 and the Lessons row of the screen table are updated, and the locked boss card and the past boss round row are removed from `design/screens/Lessons.dc.html`. Step 4.8 now depends on 4.6.
+
+### 4.8 Score tab (branch `feat/score-screen`)
+
+- Result: the Score tab shows the rank (star with a Roman numeral, "Rank 2 of 8", the name, a 10-segment bar with "13 lessons · 7 to go" and "Next: Sergeant Painful"), the ladder of eight ranks and three badge tiles. The rank follows the finished lessons, one rank per 10; at rank 8 the bar is full and says "Top rank". The XP and streak stay in the shared header (`AppFrame`).
+- Core: `ranks.ts` (`rankFor`, `rankStart`, `lessonsPerRank`, `rankCount`) and `badges.ts` (`earnedBadges`: 7-day streak from `longestStreak`; Article ace = 50 Review or Boss answers on words with an article, 90% right, kept once reached because it is checked over the history in order; Boss 2 down = 2 passed boss rounds, retakes do not count).
+- App: `RankStar`, `RankLadder`, `BadgeTile` (each with meta and stories), `ScoreScreen` (`features/score`), the route `app/(tabs)/score.tsx` replaces the placeholder, i18n `score.*` (EN from the design; the Russian is mine, including the rank names). `DESIGN.md` §9.3 got rows for `RankStar`, `RankLadder`, `BadgeTile` and `ScoreScreen` with the owner's approval (2026-12-17); an unearned badge is a grey square without shadow and a muted name (owner's choice, not in the design file).
+- Differs from the design file: the lessons count sits above the bar (the `LessonStepper` label), not below; the rank star is the `LogoBadge` star without the shadow star; badge squares use `chart-2`, `chart-4`, `chart-3`.
+- Tests: core `ranks.test.ts` (0, 9, 10, 13, 75, 200 lessons) and `badges.test.ts` (each badge earned and not earned, only Review and Boss answers on words with an article count, kept once earned, retakes and failed rounds do not count); app `roman-numeral.test.ts`; stories `Components/RankStar`, `Components/RankLadder` (Middle, Start, Top), `Components/BadgeTile` (Earned, NotEarned), `Screens/Score` (Default, Rookie, AllBadges, TopRank), each run in EN and RU; `e2e/score.mjs` (added to the `e2e` script): after one demo lesson Score shows "Rank 1 of 8", "1 lesson · 9 to go", the ladder with 8 rows and "9 to go" for rank 2, no badge earned, and the same after a reload.
+- Review: 0 blocking, 0 medium, 3 low. Fixed: the import order in `ScoreScreen`; `plan.md` P4-6 now says retakes do not count for Boss 2 down. Left as is: Article ace is checked against the words in the store, so it could only be lost if words could be deleted (no such action exists); persisting earned badges is a possible later change. `npm run test:ci`: first run failed in `e2e/navigation.mjs` (it looked for the old placeholder heading "Score"); the test now expects "Your rank"; second run exit 0.
+- Owner changes after the first hand-back (2026-12-17): more space between the sections (`gap-6`); the ladder runs from rank 8 (top) down to rank 1 so the person climbs up; the badge tiles got an icon (`flame` new in the icon set, `book`, `boss`; a lock while not earned), a progress bar and a line like "3 of 7 days", plus a "Badges" section label. Core `badgeStatuses` gives each badge `{ isEarned, current, total }`; the count stays one below the goal until the badge is earned (Article ace also needs 90%). `DESIGN.md` §9.3 and §12 updated.
+- Owner: read the Russian strings under `score.*` (new: `badgesTitle`, `badgeProgress.*`); `ARTICLE ACE` counts words that have a gender (nouns and plurals).
