@@ -469,5 +469,49 @@
       "neut": "neuter",
       "plural": "plural"
     }
+  },
+  "score": {
+    "title": "Your rank",
+    "rankOf": "Rank {{rank}} of {{total}}",
+    "progress_one": "{{count}} lesson · {{left}} to go",
+    "progress_other": "{{count}} lessons · {{left}} to go",
+    "progressTop_one": "{{count}} lesson",
+    "progressTop_other": "{{count}} lessons",
+    "nextRank": "Next: {{name}}",
+    "topRank": "Top rank",
+    "ladderTitle": "The ranks · 1 per 10 lessons",
+    "ladderLabel": "Rank ladder",
+    "youTag": "◀ You",
+    "toGo": "{{number}} to go",
+    "earnedTag": "Earned",
+    "rankStarLabel": "Rank {{rank}}",
+    "badgeEarned": "Earned",
+    "badgeNotEarned": "Not earned yet",
+    "badges": {
+      "streak": "7-day streak",
+      "articleAce": "Article ace",
+      "bossDown": "Boss 2 down"
+    },
+    "badgeRules": {
+      "streak": "Study 7 days in a row",
+      "articleAce": "50 article answers in Review or Boss, 90% right",
+      "bossDown": "Pass 2 boss rounds"
+    },
+    "ranks": {
+      "1": "Rookie Recruit",
+      "2": "Texas Ranger",
+      "3": "Sergeant Painful",
+      "4": "Lieutenant Macho-ney",
+      "5": "Captain Marvelous",
+      "6": "Major Trouble",
+      "7": "Sheriff No-Mercy",
+      "8": "Chief Chunk"
+    },
+    "badgeProgress": {
+      "streak": "{{current}} of {{total}} days",
+      "articleAce": "{{current}} of {{total}} answers",
+      "bossDown": "{{current}} of {{total}} bosses"
+    },
+    "badgesTitle": "Badges"
   }
 }
