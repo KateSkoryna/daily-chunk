@@ -35,6 +35,11 @@ export const iconShapes = {
       'M7 4 H17 V10 a5 5 0 0 1 -10 0 Z M7 6 H4 V8 a3 3 0 0 0 3 3 M17 6 H20 V8 a3 3 0 0 1 -3 3 M12 15 V19 M8 20 H16',
     ],
   },
+  flame: {
+    paths: [
+      'M12 3 C13 7 18 9 18 15 a6 6 0 0 1 -12 0 C6 12 8 10 9 8 C10 10 11 10 12 11 C12.5 8 12 5 12 3 Z',
+    ],
+  },
   retry: { paths: ['M20 12 a8 8 0 1 1 -2.5 -5.8', 'M20 4 V9 H15'] },
   chart: { paths: ['M5 20 V13 M11 20 V6 M17 20 V10 M2 21 H22'] },
   account: {
