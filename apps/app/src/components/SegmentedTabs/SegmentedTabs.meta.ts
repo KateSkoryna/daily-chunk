@@ -11,6 +11,7 @@ export const segmentedTabsMeta = {
     value: 'The selected tab (controlled), the value of one SegmentedTabs.Tab',
     onValueChange: 'Called with the value of the tab that was chosen',
     label: 'The accessible name of the tab list, already translated',
+    size: 'default (full row) or small (compact buttons for the corner of a card; the touch area is widened by 8 beyond what you see)',
     children: 'SegmentedTabs.Tab items, two to four of them',
     className: 'Extra classes; layout only',
   },
@@ -26,7 +27,7 @@ export const segmentedTabsMeta = {
   },
   tokens: {
     color: ['border', 'popover', 'primary', 'muted-foreground', 'ring'],
-    typography: ['ui'],
+    typography: ['ui', 'caption'],
     spacing: ['1', '2'],
     other: ['touch'],
   },

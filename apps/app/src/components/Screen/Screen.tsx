@@ -22,6 +22,7 @@ function Screen({ children, className, ...props }: ScreenProps) {
       <Scanlines />
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
         className="flex-1"
         contentContainerClassName="grow"
       >

@@ -264,3 +264,20 @@ export {
 export type { BadgeId, BadgeStatus } from './badges';
 export { lessonsPerRank, rankCount, rankFor, rankStart } from './ranks';
 export type { RankProgress } from './ranks';
+export {
+  accuracyByPartOfSpeech,
+  accuracyBySection,
+  articleAccuracy,
+  articleGenders,
+  daysPerWeek,
+  learnedPerDay,
+  learnedPerMonth,
+  learnedPerWeek,
+  strongest,
+  weakest,
+  wordsAnsweredIn,
+  wordsByPartOfSpeech,
+  monthsPerYear,
+  weekStart,
+} from './stats';
+export type { Accuracy, LearnedBar, StatsPeriod } from './stats';
