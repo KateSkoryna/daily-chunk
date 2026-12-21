@@ -26,7 +26,15 @@ const longLabels: Option[] = [
   { value: 'learned', label: (t) => t('wordBank.longLearned') },
 ];
 
-function Demo({ options, first }: { options: Option[]; first: string }) {
+function Demo({
+  options,
+  first,
+  size,
+}: {
+  options: Option[];
+  first: string;
+  size?: 'default' | 'small';
+}) {
   const [value, setValue] = useState(first);
 
   return (
@@ -37,6 +45,7 @@ function Demo({ options, first }: { options: Option[]; first: string }) {
             value={value}
             onValueChange={setValue}
             label={t('wordBank.statusLabel')}
+            size={size}
           >
             {options.map((option) => (
               <SegmentedTabs.Tab key={option.value} value={option.value}>
@@ -130,5 +139,25 @@ export const LongLabels: Story = {
       );
     }
     expect(tabs[0]!.scrollWidth).toBeLessThanOrEqual(tabs[0]!.clientWidth + 1);
+  },
+};
+
+export const Small: Story = {
+  render: () => <Demo options={threeStatuses} first="learning" size="small" />,
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+    const learned = await canvas.findByRole('tab', {
+      name: t('wordBank.statusLearned'),
+    });
+
+    expect(learned.getAttribute('aria-selected')).toBe('false');
+    await userEvent.click(learned);
+    expect(learned.getAttribute('aria-selected')).toBe('true');
+    expect(
+      canvas
+        .getByRole('tab', { name: t('wordBank.statusLearning') })
+        .getAttribute('aria-selected'),
+    ).toBe('false');
   },
 };
