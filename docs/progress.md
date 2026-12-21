@@ -1138,26 +1138,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status         | Branch                    |
-| ------------------------------------------- | -------------- | ------------------------- |
-| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
-| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE           | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE           | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE           | `feat/boss-core`          |
-| 4.6 Boss round screen                       | DONE           | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | DROPPED        | `feat/boss-unlock`        |
-| 4.8 Score tab                               | WAITING-REVIEW | `feat/score-screen`       |
-| 4.9 Stats tab                               | TODO           | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO           | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO           | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO           | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO           | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO           | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO           | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO           | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
+| Step                                        | Status        | Branch                    |
+| ------------------------------------------- | ------------- | ------------------------- |
+| 4.1 Review history in storage               | DONE          | `feat/review-history`     |
+| 4.2 Review screen                           | DONE          | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE          | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE          | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE          | `feat/boss-core`          |
+| 4.6 Boss round screen                       | DONE          | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | DROPPED       | `feat/boss-unlock`        |
+| 4.8 Score tab                               | DONE          | `feat/score-screen`       |
+| 4.9 Stats tab                               | WAITING-OWNER | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | TODO          | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO          | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO          | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO          | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO          | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO          | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO          | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO          | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO          | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1285,3 +1285,11 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - Review: 0 blocking, 0 medium, 3 low. Fixed: the import order in `ScoreScreen`; `plan.md` P4-6 now says retakes do not count for Boss 2 down. Left as is: Article ace is checked against the words in the store, so it could only be lost if words could be deleted (no such action exists); persisting earned badges is a possible later change. `npm run test:ci`: first run failed in `e2e/navigation.mjs` (it looked for the old placeholder heading "Score"); the test now expects "Your rank"; second run exit 0.
 - Owner changes after the first hand-back (2026-12-17): more space between the sections (`gap-6`); the ladder runs from rank 8 (top) down to rank 1 so the person climbs up; the badge tiles got an icon (`flame` new in the icon set, `book`, `boss`; a lock while not earned), a progress bar and a line like "3 of 7 days", plus a "Badges" section label. Core `badgeStatuses` gives each badge `{ isEarned, current, total }`; the count stays one below the goal until the badge is earned (Article ace also needs 90%). `DESIGN.md` §9.3 and §12 updated.
 - Owner: read the Russian strings under `score.*` (new: `badgesTitle`, `badgeProgress.*`); `ARTICLE ACE` counts words that have a gender (nouns and plurals).
+
+### 4.9 Stats tab (branch `feat/stats-screen`)
+
+- Status: WAITING-REVIEW. The owner asked for the commit and PR on 2026-12-21.
+- Owner decisions (2026-12-18), after several rounds of "too crowded / too complex": one page, no scroll, no report tabs, detail pages or Sort menu. Final layout: row 1 = "Words learned" (small Week / Month / Year switch, period written out, `BarChart`) next to the word total (`RankedBars`, most words first); row 2 = two panels side by side, "Success" and "Challenge", each with three columns (part, article, task); row 3 = tiles Practice, Learned, Speech.
+- Later the same session the owner asked for: a `?` popup on every panel (`InfoPopover`), "Success" and "Challenge" side by side with three columns each, a week/month chart whose labels sit at the bottom of the card, and a hidden scroll bar on all screens.
+- PRACTICE minutes need time tracking (a separate storage step); until then the tile shows a dash. SPEECH waits for Phase 6.
+- Known limit: in the half-width Success and Challenge panels long names are cut or wrapped.
