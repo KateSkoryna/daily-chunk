@@ -73,7 +73,7 @@
     "export:web": "expo export --platform web",
     "export:web:e2e": "EXPO_PUBLIC_ENABLE_SEED=1 expo export --platform web --clear",
     "db:generate": "drizzle-kit generate",
-    "e2e": "node e2e/navigation.mjs && node e2e/storage.mjs && node e2e/home.mjs && node e2e/flashcards.mjs && node e2e/crossword.mjs && node e2e/listen.mjs && node e2e/read.mjs && node e2e/answer.mjs && node e2e/gap-fill.mjs && node e2e/translate.mjs && node e2e/lesson-end.mjs && node e2e/review.mjs && node e2e/word-bank.mjs && node e2e/boss.mjs && node e2e/score.mjs",
+    "e2e": "node e2e/navigation.mjs && node e2e/storage.mjs && node e2e/home.mjs && node e2e/flashcards.mjs && node e2e/crossword.mjs && node e2e/listen.mjs && node e2e/read.mjs && node e2e/answer.mjs && node e2e/gap-fill.mjs && node e2e/translate.mjs && node e2e/lesson-end.mjs && node e2e/review.mjs && node e2e/word-bank.mjs && node e2e/boss.mjs && node e2e/score.mjs && node e2e/stats.mjs",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static"
