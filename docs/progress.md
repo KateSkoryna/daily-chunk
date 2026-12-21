@@ -1138,26 +1138,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status        | Branch                    |
-| ------------------------------------------- | ------------- | ------------------------- |
-| 4.1 Review history in storage               | DONE          | `feat/review-history`     |
-| 4.2 Review screen                           | DONE          | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE          | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE          | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE          | `feat/boss-core`          |
-| 4.6 Boss round screen                       | DONE          | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | DROPPED       | `feat/boss-unlock`        |
-| 4.8 Score tab                               | DONE          | `feat/score-screen`       |
-| 4.9 Stats tab                               | WAITING-OWNER | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | TODO          | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO          | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO          | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO          | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO          | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO          | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO          | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO          | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO          | `chore/phase-4-review`    |
+| Step                                        | Status  | Branch                    |
+| ------------------------------------------- | ------- | ------------------------- |
+| 4.1 Review history in storage               | DONE    | `feat/review-history`     |
+| 4.2 Review screen                           | DONE    | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE    | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE    | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE    | `feat/boss-core`          |
+| 4.6 Boss round screen                       | DONE    | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | DROPPED | `feat/boss-unlock`        |
+| 4.8 Score tab                               | DONE    | `feat/score-screen`       |
+| 4.9 Stats tab                               | DONE    | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | DONE    | `feat/profile-settings`   |
+| 4.11 Settings screen                        | TODO    | `feat/settings-screen`    |
+| 4.12 Onboarding                             | TODO    | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO    | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | TODO    | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | TODO    | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | TODO    | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO    | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO    | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1288,8 +1288,20 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
 ### 4.9 Stats tab (branch `feat/stats-screen`)
 
-- Status: WAITING-REVIEW. The owner asked for the commit and PR on 2026-12-21.
+- Status: DONE. Merged as PR #76 (2026-12-21).
 - Owner decisions (2026-12-18), after several rounds of "too crowded / too complex": one page, no scroll, no report tabs, detail pages or Sort menu. Final layout: row 1 = "Words learned" (small Week / Month / Year switch, period written out, `BarChart`) next to the word total (`RankedBars`, most words first); row 2 = two panels side by side, "Success" and "Challenge", each with three columns (part, article, task); row 3 = tiles Practice, Learned, Speech.
 - Later the same session the owner asked for: a `?` popup on every panel (`InfoPopover`), "Success" and "Challenge" side by side with three columns each, a week/month chart whose labels sit at the bottom of the card, and a hidden scroll bar on all screens.
 - PRACTICE minutes need time tracking (a separate storage step); until then the tile shows a dash. SPEECH waits for Phase 6.
 - Known limit: in the half-width Success and Challenge panels long names are cut or wrapped.
+
+### 4.10 Profile settings in storage and Switch (branch `feat/profile-settings`)
+
+- Status: DONE. Approved by the owner.
+- Owner decisions (2026-12-21): square `Switch`, 64×36 with a 24px knob. The track stays dark; off, the border and knob use the `input` colour; on, both are `muted-foreground` and the knob slides to the right in `duration-drawer`. `DESIGN.md` rows updated.
+- Built: `Profile` fields `dailyGoal`, `weakSkills`, `digestTime`, `wordOfTheMoment`, `onboardedAt` with their defaults; migration `0010_add_profile_settings`; store action `updateProfile` (waits for a finished lesson to settle first); `Switch` (`ui/switch.tsx`, `@rn-primitives/switch`) with meta and stories `Components/Switch` (Default, which is the Off state, On, Disabled).
+- Done when:
+  - store test `keeps a changed setting in storage for the next store` (`apps/app/tests/app-store.test.ts`): passes.
+  - migration on an older database: `fills the defaults and keeps the words and lessons of an older database` (`apps/app/tests/run-migrations.test.ts`) runs the real SQL of migrations 0000-0009, inserts a profile, a word and a lesson, then migrates: defaults filled, word and lesson kept. Passes. Not tried in a browser profile.
+  - stories `Components/Switch` with `play` tests for role and checked state: pass in EN and RU.
+- Review: 1 medium (`updateProfile` could overwrite a just finished lesson's streak), 2 low (English "on"/"off" read out on phones; `checked` control missing), 2 nits. Fixed. Not checked: the screen reader on a phone, and whether Space also scrolls the page on web (check on the Settings screen, 4.11).
+- After the owner's colour and motion changes: format, lint, typecheck, check-meta, `npm test` and `npm run test:ci` pass. Web e2e was not rerun (no app screen uses the `Switch` yet).
