@@ -211,3 +211,43 @@ describe('runMigrations', () => {
     expect(columns('word')).toContain('lemma');
   });
 });
+
+describe('profile settings migration', () => {
+  it('fills the defaults and keeps the words and lessons of an older database', async () => {
+    const { sqlite, database } = createDatabase();
+    await runMigrations(database, appMigrations(10));
+    for (const table of ['profile', 'word', 'lesson']) {
+      const required = sqlite
+        .prepare(`PRAGMA table_info(${table})`)
+        .all()
+        .filter((column) => column.notnull && column.dflt_value === null)
+        .map((column) => String(column.name));
+      sqlite
+        .prepare(
+          `INSERT INTO ${table} (${required.join(', ')}) VALUES (${required.map(() => '?').join(', ')})`,
+        )
+        .run(...required.map((column) => `old-${column}`));
+    }
+
+    await runMigrations(database, appMigrations(journal.entries.length));
+
+    expect(
+      sqlite
+        .prepare(
+          'SELECT daily_goal, weak_skills, digest_time, word_of_the_moment, onboarded_at FROM profile',
+        )
+        .get(),
+    ).toMatchObject({
+      daily_goal: 5,
+      weak_skills: '[]',
+      digest_time: '08:30',
+      word_of_the_moment: 1,
+      onboarded_at: null,
+    });
+    for (const table of ['word', 'lesson']) {
+      expect(
+        sqlite.prepare(`SELECT count(*) AS total FROM ${table}`).get(),
+      ).toMatchObject({ total: 1 });
+    }
+  });
+});

@@ -26,7 +26,8 @@
     "dueForReview_other": "Start review · {{count}} words due ›"
   },
   "settings": {
-    "appLanguage": "App language"
+    "appLanguage": "App language",
+    "wordOfTheMoment": "Word of the moment"
   },
   "language": {
     "en": "English",

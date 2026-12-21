@@ -34,7 +34,8 @@
     "dueForReview_other": "Начать повторение · {{count}} слова ›"
   },
   "settings": {
-    "appLanguage": "Язык приложения"
+    "appLanguage": "Язык приложения",
+    "wordOfTheMoment": "Слово момента"
   },
   "language": {
     "en": "English",

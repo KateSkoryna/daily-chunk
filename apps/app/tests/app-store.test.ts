@@ -130,6 +130,21 @@ describe('app store', () => {
     ]);
   });
 
+  it('keeps a changed setting in storage for the next store', async () => {
+    const first = createStoreWith();
+    await first.store.getState().load('en');
+
+    await first.store.getState().updateProfile({ dailyGoal: 10 });
+
+    const second = createAppStore({
+      getStorage: async () => first.storage,
+      ai: createMockAiService(),
+      now: () => new Date('2026-11-21T10:00:00.000Z'),
+    });
+    await second.getState().load('en');
+    expect(second.getState().profile?.dailyGoal).toBe(10);
+  });
+
   it('loads only once', async () => {
     const getStorage = vi.fn(async () => createFakeStorage().storage);
     const store = createAppStore({
@@ -532,6 +547,18 @@ describe('app store', () => {
     }
     return created;
   }
+
+  it('keeps the streak of a just finished lesson when a setting changes', async () => {
+    const { store, storage } = await finishLesson();
+
+    await store.getState().updateProfile({ dailyGoal: 10 });
+
+    expect(await storage.profile.get()).toMatchObject({
+      dailyGoal: 10,
+      currentStreak: 1,
+    });
+    expect(store.getState().profile?.currentStreak).toBe(1);
+  });
 
   it('saves the finished lesson, its XP and its words before the reward is left', async () => {
     const { store, storage, savedLessons, savedWords } = await finishLesson();

@@ -281,3 +281,10 @@ export {
   weekStart,
 } from './stats';
 export type { Accuracy, LearnedBar, StatsPeriod } from './stats';
+export {
+  dailyGoals,
+  defaultDailyGoal,
+  defaultDigestTime,
+  skills,
+} from './profile';
+export type { DailyGoal, Skill } from './profile';

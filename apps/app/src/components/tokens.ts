@@ -65,6 +65,7 @@ export const spacingTokens = [
   '5',
   '6',
   '8',
+  '9',
   '12',
   '14',
   '16',
