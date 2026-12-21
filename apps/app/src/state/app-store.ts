@@ -73,6 +73,20 @@ export type SectionReward = {
     | undefined;
 };
 
+export type ProfileChanges = Partial<
+  Pick<
+    Profile,
+    | 'appLanguage'
+    | 'languages'
+    | 'level'
+    | 'dailyGoal'
+    | 'weakSkills'
+    | 'digestTime'
+    | 'wordOfTheMoment'
+    | 'onboardedAt'
+  >
+>;
+
 type FinishedLesson = {
   lesson: Lesson;
   profile: Profile;
@@ -98,6 +112,7 @@ export type AppState = {
   takenWordIds: string[];
   sectionReward: SectionReward | undefined;
   load: (appLanguage: AppLanguage) => Promise<void>;
+  updateProfile: (changes: ProfileChanges) => Promise<void>;
   addTypedWords: (typedText: string) => Promise<number>;
   pauseLesson: () => Promise<void>;
   openLesson: (lessonId: string) => Promise<void>;
@@ -284,6 +299,20 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
         } catch {
           set({ status: 'error' });
         }
+      },
+
+      updateProfile: async (changes) => {
+        await settleFinishedSections();
+        const { profile } = get();
+        if (!profile) return;
+        const updated = {
+          ...profile,
+          ...changes,
+          updatedAt: now().toISOString(),
+        };
+        set({ profile: updated });
+        const storage = await getStorage();
+        await storage.profile.save(updated);
       },
 
       addTypedWords: async (typedText) => {
