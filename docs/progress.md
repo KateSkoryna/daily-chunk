@@ -1156,8 +1156,8 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 | 4.13b Export words (CSV and PDF)            | LATER          | `feat/export-words`       |
 | 4.14 Easier / Harder on the lesson overview | LATER          | `feat/level-nudge`        |
 | 4.15 Hint after the second lesson of a day  | LATER          | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO           | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
+| 4.16 Menu                                   | WAITING-REVIEW | `feat/menu`               |
+| 4.17 Phase 4 report                         | DROPPED        | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1332,3 +1332,17 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 - Review: first pass found no blockers; fixed the missing Word bank check and stale plan text. The layout changed after that (owner's split of Account and Settings), so a second review ran on the final code; see below.
 - Also changed: the `design-guards` meta check test timeout went from 30 s to 120 s; it timed out in a full local run and in Docker once the number of components grew, and passes alone.
 - Not checked: the screen reader and the layout on a real phone; the effect of level, skills and sex on lessons (no AI uses them until Phase 5).
+
+### 4.16 Menu (branch `feat/menu`)
+
+- Status: WAITING-REVIEW.
+- Owner decision (2026-12-27): no separate Phase 4 report (4.17 dropped); this step ends Phase 4.
+- Built: the menu now has a profile row under the title (the `Avatar`, the name or `[Your name]`, the rank; it opens the account page), a count badge on "Daily review" (1 when words are due) and "Boss round" (the number of rounds ready); nothing on Word bank (owner 2026-12-27), and a version line at the bottom (`Constants.expoConfig.version`, "Version 1.0.0"). `Drawer` got `header` and `footer` slots and `Drawer.Profile`; `MainMenu` takes `profile` and `versionLabel`; the root layout fills them from the store. New shared `Avatar` (small and default sizes; `AccountCard` uses it). Deleted the placeholder route and components: `app/[page].tsx`, `PlaceholderScreen`, `TabPlaceholder`, `page-titles.ts`, and the `placeholder.comingSoon` string. Log out arrives with sign-in (Phase 5); "Help & feedback" still opens Settings until a help page exists.
+- Done when:
+  - stories `Components/Drawer` WithProfileAndVersion, `Components/MainMenu` WithProfileAndVersion, `Components/Avatar`: pass in EN and RU.
+  - web e2e `navigation`: every tab and menu item opens its page, the profile row opens `/account`, the version line is shown; `word-bank`: after a finished demo lesson the "Word bank" row shows 3: see the result line below.
+  - `grep -r "PlaceholderScreen\|TabPlaceholder" apps/app/src apps/app/app` finds nothing.
+- Owner checks on the A54 (instead of a phase report): run the Home, Lessons, Score, Stats, Review, Word bank, Boss, Account and Settings screens once; the menu on a phone (profile row, badges, version line, Android back button closes it); the layout of Account and Settings with long Russian text; typing in the Name field on the keyboard. Copy still marked `[COPY: …]` or a placeholder in the app: `[Your name]` and `[Your email]` on Account and in the menu (until sign-in, step 5.3).
+- Checks on the final code: prettier, lint, typecheck, check-meta, `npm test` (973 app tests, 274 core, 16 i18n), all 18 web e2e scripts, and `npm run test:ci` (Docker, Ubuntu): all pass. Also fixed: `e2e/serve-dist.mjs` now finds `review/index.html` (it only worked through the deleted `[page].html`), and three `design-guards` tests got a 120 s limit. One Docker run failed because two old Playwright containers were still running; after stopping them it passed.
+- Not checked: a real phone and screen readers.
+- `DESIGN.md`: rows for `Avatar` and the Drawer profile, footer and badges added, and the round `avatar` radius row made square (owner approved 2026-12-27).
