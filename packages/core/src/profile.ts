@@ -20,6 +20,10 @@ export const wordsPerLessonOptions = [4, 6, 8, 10] as const;
 export type WordsPerLesson = (typeof wordsPerLessonOptions)[number];
 export const defaultWordsPerLesson: WordsPerLesson = 6;
 
+export const sexes = ['female', 'male', 'diverse'] as const;
+export type Sex = (typeof sexes)[number] | 'unspecified';
+export const defaultSex: Sex = 'unspecified';
+
 export const digestSchedules = ['daily', 'weekdays'] as const;
 export type DigestSchedule = (typeof digestSchedules)[number];
 export const defaultDigestSchedule: DigestSchedule = 'daily';
@@ -27,6 +31,8 @@ export const defaultDigestSchedule: DigestSchedule = 'daily';
 export type Profile = {
   id: string;
   languages: LanguagePair;
+  name: string;
+  sex: Sex;
   appLanguage: AppLanguage;
   level: Level;
   dailyGoal: DailyGoal;
@@ -34,6 +40,7 @@ export type Profile = {
   weakSkills: Skill[];
   digestTime: string;
   digestSchedule: DigestSchedule;
+  notificationsEnabled: boolean;
   wordOfTheMoment: boolean;
   wordChecksPerDay: WordChecksPerDay;
   onboardedAt: string | null;

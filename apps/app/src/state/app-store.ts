@@ -77,6 +77,9 @@ export type SectionReward = {
 export type ProfileChanges = Partial<
   Pick<
     Profile,
+    | 'name'
+    | 'sex'
+    | 'notificationsEnabled'
     | 'appLanguage'
     | 'languages'
     | 'level'

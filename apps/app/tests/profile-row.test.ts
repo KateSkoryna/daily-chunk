@@ -8,6 +8,17 @@ describe('profile row', () => {
     expect(toProfile(toProfileRow(demoProfile))).toEqual(demoProfile);
   });
 
+  it('keeps a name, a sex and the notifications switch that are not the defaults', () => {
+    const changed = {
+      ...demoProfile,
+      name: 'Kate',
+      sex: 'diverse' as const,
+      notificationsEnabled: false,
+    };
+
+    expect(toProfile(toProfileRow(changed))).toEqual(changed);
+  });
+
   it('keeps a missing last study date as null', () => {
     const newProfile = { ...demoProfile, lastStudyDate: null };
 

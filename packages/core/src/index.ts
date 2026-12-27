@@ -282,6 +282,8 @@ export {
   defaultDailyGoal,
   defaultDigestSchedule,
   defaultDigestTime,
+  defaultSex,
+  sexes,
   defaultWordsPerLesson,
   wordsPerLessonOptions,
   defaultWordChecksPerDay,
@@ -292,6 +294,7 @@ export {
 export type {
   DailyGoal,
   DigestSchedule,
+  Sex,
   Skill,
   WordChecksPerDay,
   WordsPerLesson,

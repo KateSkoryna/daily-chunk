@@ -155,6 +155,9 @@ describe('app store', () => {
       wordOfTheMoment: true,
       wordChecksPerDay: 1,
       appLanguage: 'ru',
+      name: 'Kate',
+      sex: 'female',
+      notificationsEnabled: false,
     });
 
     const second = createAppStore({
@@ -169,6 +172,9 @@ describe('app store', () => {
       wordOfTheMoment: true,
       wordChecksPerDay: 1,
       appLanguage: 'ru',
+      name: 'Kate',
+      sex: 'female',
+      notificationsEnabled: false,
     });
   });
 
