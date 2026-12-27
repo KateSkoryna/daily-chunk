@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from 'playwright';
 
+import { finishDemoLesson } from './finish-demo-lesson.mjs';
 import { serveDist } from './serve-dist.mjs';
 
 const distFolder = fileURLToPath(new URL('../dist', import.meta.url));
@@ -14,7 +15,12 @@ const russian = JSON.parse(
 );
 
 const server = await serveDist(distFolder);
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: [
+    '--use-fake-device-for-media-stream',
+    '--use-fake-ui-for-media-stream',
+  ],
+});
 const page = await browser.newPage({ locale: 'en-US' });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
@@ -24,11 +30,62 @@ const reloadAfterSaving = async () => {
   await page.waitForTimeout(800);
   await page.reload();
 };
+const wordBankText = async () => {
+  await page.goto(`${server.url}/word-bank`);
+  await page.getByRole('tab', { name: 'All', exact: true }).click();
+  return page.getByRole('listitem').locator('visible=true').allInnerTexts();
+};
+const tabIn = (list, name) =>
+  page
+    .getByRole('tablist', { name: list })
+    .getByRole('tab', { name, exact: true });
 const digestButton = (time) =>
   page.getByRole('button', { name: `Digest time, ${time}` });
 
 try {
+  step('finish a demo lesson so the Word bank has words');
+  await finishDemoLesson(page, server.url);
   await page.goto(`${server.url}/settings`);
+
+  step(
+    'take native language RU: the Word bank shows Russian; EN shows English',
+  );
+  await tabIn('Native language', 'RU').click();
+  await page.waitForTimeout(800);
+  assert.match((await wordBankText()).join(' '), /вокзал/);
+  await page.goto(`${server.url}/settings`);
+  await tabIn('Native language', 'EN').click();
+  await reloadAfterSaving();
+  assert.equal(
+    await tabIn('Native language', 'EN').getAttribute('aria-selected'),
+    'true',
+  );
+  assert.match((await wordBankText()).join(' '), /station/);
+  await page.goto(`${server.url}/settings`);
+
+  step('the language you learn is German');
+  await page
+    .getByRole('button', { name: 'Language you learn, Deutsch' })
+    .waitFor();
+
+  step('pick a daily goal of 10; a reload keeps it');
+  await tabIn('Daily goal', '10').click();
+  await reloadAfterSaving();
+  assert.equal(
+    await tabIn('Daily goal', '10').getAttribute('aria-selected'),
+    'true',
+  );
+
+  step('turn notifications off: the digest rows disappear and stay hidden');
+  await page.getByRole('switch', { name: 'Notifications' }).click();
+  await reloadAfterSaving();
+  await page.getByRole('switch', { name: 'Notifications' }).waitFor();
+  assert.equal(
+    await page.getByRole('button', { name: /^Digest time/ }).count(),
+    0,
+  );
+  await page.getByRole('switch', { name: 'Notifications' }).click();
+  await digestButton('08:30').waitFor();
 
   step('take 8 words per lesson; a reload keeps it');
   await page.getByRole('button', { name: 'Words per lesson, 6 words' }).click();
@@ -68,7 +125,7 @@ try {
   await page.getByRole('button', { name: 'Times a day, Once a day' }).waitFor();
 
   step('switch the app to Russian: the tab labels change; a reload keeps it');
-  await page.getByRole('tab', { name: 'RU', exact: true }).click();
+  await tabIn('App language', 'RU').click();
   const homeTab = () =>
     page.getByRole('tab', { name: russian.nav.home }).locator('visible=true');
   await homeTab().waitFor();

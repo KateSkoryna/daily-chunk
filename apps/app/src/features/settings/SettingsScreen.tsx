@@ -1,29 +1,29 @@
 import {
+  dailyGoals,
   digestSchedules,
   wordChecksPerDayOptions,
   wordsPerLessonOptions,
+  type DailyGoal,
   type DigestSchedule,
   type WordChecksPerDay,
   type WordsPerLesson,
 } from '@daily-chunk/core';
 import { useTranslation, type AppLanguage } from '@daily-chunk/i18n';
-import { useRef } from 'react';
-import { View } from 'react-native';
-
-import { DropdownButton } from '../../components/DropdownButton/DropdownButton';
+import {
+  supportedNativeLanguages,
+  supportedTargetLanguages,
+  type NativeLanguage,
+  type TargetLanguage,
+} from '@daily-chunk/languages';
 import { GlitchTitle } from '../../components/GlitchTitle/GlitchTitle';
 import { ListGroup } from '../../components/ListGroup/ListGroup';
 import { OptionList } from '../../components/OptionList/OptionList';
 import { Screen } from '../../components/Screen/Screen';
 import { SectionLabel } from '../../components/SectionLabel/SectionLabel';
 import { SegmentedTabs } from '../../components/SegmentedTabs/SegmentedTabs';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  type PopoverTriggerRef,
-} from '../../components/ui/popover';
-import { Text } from '../../components/ui/text';
+import { SettingDropdown } from '../../components/SettingDropdown/SettingDropdown';
+import { SettingText } from '../../components/SettingText/SettingText';
+import { Switch } from '../../components/ui/switch';
 import { digestTimes } from './digest-times';
 
 const wordChecksChoices: WordChecks[] = [0, ...wordChecksPerDayOptions];
@@ -32,6 +32,14 @@ const switcherLanguages = ['ru', 'en'] as const satisfies AppLanguage[];
 type WordChecks = 0 | WordChecksPerDay;
 
 type SettingsScreenProps = {
+  dailyGoal: DailyGoal;
+  onDailyGoalChange: (dailyGoal: DailyGoal) => void;
+  notificationsEnabled: boolean;
+  onNotificationsEnabledChange: (notificationsEnabled: boolean) => void;
+  targetLanguage: TargetLanguage;
+  onTargetLanguageChange: (targetLanguage: TargetLanguage) => void;
+  nativeLanguage: NativeLanguage;
+  onNativeLanguageChange: (nativeLanguage: NativeLanguage) => void;
   wordsPerLesson: WordsPerLesson;
   onWordsPerLessonChange: (wordsPerLesson: WordsPerLesson) => void;
   digestSchedule: DigestSchedule;
@@ -44,18 +52,15 @@ type SettingsScreenProps = {
   onAppLanguageChange: (appLanguage: AppLanguage) => void;
 };
 
-function SettingText({ title, hint }: { title: string; hint: string }) {
-  return (
-    <View>
-      <Text variant="ui" className="text-foreground">
-        {title}
-      </Text>
-      <Text variant="caption">{hint}</Text>
-    </View>
-  );
-}
-
 function SettingsScreen({
+  dailyGoal,
+  onDailyGoalChange,
+  notificationsEnabled,
+  onNotificationsEnabledChange,
+  targetLanguage,
+  onTargetLanguageChange,
+  nativeLanguage,
+  onNativeLanguageChange,
   wordsPerLesson,
   onWordsPerLessonChange,
   digestSchedule,
@@ -68,10 +73,6 @@ function SettingsScreen({
   onAppLanguageChange,
 }: SettingsScreenProps) {
   const { t } = useTranslation();
-  const wordsTrigger = useRef<PopoverTriggerRef>(null);
-  const scheduleTrigger = useRef<PopoverTriggerRef>(null);
-  const timeTrigger = useRef<PopoverTriggerRef>(null);
-  const checksTrigger = useRef<PopoverTriggerRef>(null);
 
   const wordsSummary = t('settings.wordsPerLessonValue', {
     count: wordsPerLesson,
@@ -87,19 +88,14 @@ function SettingsScreen({
         <ListGroup.Row
           key="words-per-lesson"
           right={
-            <Popover>
-              <PopoverTrigger ref={wordsTrigger} asChild>
-                <DropdownButton
-                  className="w-40"
-                  value={wordsSummary}
-                  accessibilityLabel={t('settings.wordsPerLessonLabel', {
-                    value: wordsSummary,
-                  })}
-                />
-              </PopoverTrigger>
-              <PopoverContent
-                accessibilityLabel={t('settings.wordsPerLessonTitle')}
-              >
+            <SettingDropdown
+              value={wordsSummary}
+              accessibilityLabel={t('settings.wordsPerLessonLabel', {
+                value: wordsSummary,
+              })}
+              menuLabel={t('settings.wordsPerLessonTitle')}
+            >
+              {(closeMenu) => (
                 <OptionList
                   accessibilityLabel={t('settings.wordsPerLessonTitle')}
                   options={wordsPerLessonOptions.map((count) => ({
@@ -107,13 +103,13 @@ function SettingsScreen({
                     label: t('settings.wordsPerLessonValue', { count }),
                   }))}
                   value={String(wordsPerLesson)}
-                  onSelect={(count) => {
-                    onWordsPerLessonChange(Number(count) as WordsPerLesson);
-                    wordsTrigger.current?.close();
+                  onSelect={(picked) => {
+                    onWordsPerLessonChange(Number(picked) as WordsPerLesson);
+                    closeMenu();
                   }}
                 />
-              </PopoverContent>
-            </Popover>
+              )}
+            </SettingDropdown>
           }
         >
           <SettingText
@@ -121,122 +117,209 @@ function SettingsScreen({
             hint={t('settings.wordsPerLessonHint')}
           />
         </ListGroup.Row>
+        <ListGroup.Row
+          key="daily-goal"
+          right={
+            <SegmentedTabs
+              label={t('settings.goalTitle')}
+              value={String(dailyGoal)}
+              onValueChange={(value) =>
+                onDailyGoalChange(Number(value) as DailyGoal)
+              }
+            >
+              {dailyGoals.map((goal) => (
+                <SegmentedTabs.Tab key={goal} value={String(goal)}>
+                  {String(goal)}
+                </SegmentedTabs.Tab>
+              ))}
+            </SegmentedTabs>
+          }
+        >
+          <SettingText
+            title={t('settings.goalTitle')}
+            hint={t('settings.goalHint')}
+          />
+        </ListGroup.Row>
       </ListGroup>
       <SectionLabel>{t('settings.notificationsSection')}</SectionLabel>
       <ListGroup>
         <ListGroup.Row
-          key="digest-days"
+          key="notifications"
           right={
-            <Popover>
-              <PopoverTrigger ref={scheduleTrigger} asChild>
-                <DropdownButton
-                  className="w-40"
-                  value={scheduleSummary}
-                  accessibilityLabel={t('settings.digestDays', {
-                    value: scheduleSummary,
-                  })}
-                />
-              </PopoverTrigger>
-              <PopoverContent
-                accessibilityLabel={t('settings.digestDaysTitle')}
+            <Switch
+              checked={notificationsEnabled}
+              onCheckedChange={onNotificationsEnabledChange}
+              label={t('settings.notificationsTitle')}
+            />
+          }
+        >
+          <SettingText
+            title={t('settings.notificationsTitle')}
+            hint={t('settings.notificationsHint')}
+          />
+        </ListGroup.Row>
+        {notificationsEnabled ? (
+          <ListGroup.Row
+            key="digest-days"
+            right={
+              <SettingDropdown
+                value={scheduleSummary}
+                accessibilityLabel={t('settings.digestDays', {
+                  value: scheduleSummary,
+                })}
+                menuLabel={t('settings.digestDaysTitle')}
               >
-                <OptionList
-                  accessibilityLabel={t('settings.digestDaysTitle')}
-                  options={digestSchedules.map((schedule) => ({
-                    value: schedule,
-                    label: t(`settings.digestSchedule.${schedule}`),
-                  }))}
-                  value={digestSchedule}
-                  onSelect={(schedule) => {
-                    onDigestScheduleChange(schedule);
-                    scheduleTrigger.current?.close();
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-          }
-        >
-          <SettingText
-            title={t('settings.digestDaysTitle')}
-            hint={t('settings.digestDaysHint')}
-          />
-        </ListGroup.Row>
-        <ListGroup.Row
-          key="digest-time"
-          right={
-            <Popover>
-              <PopoverTrigger ref={timeTrigger} asChild>
-                <DropdownButton
-                  className="w-40"
-                  value={digestTime}
-                  accessibilityLabel={t('settings.digestTime', {
-                    time: digestTime,
-                  })}
-                />
-              </PopoverTrigger>
-              <PopoverContent
-                accessibilityLabel={t('settings.digestTimeTitle')}
+                {(closeMenu) => (
+                  <OptionList
+                    accessibilityLabel={t('settings.digestDaysTitle')}
+                    options={digestSchedules.map((schedule) => ({
+                      value: schedule,
+                      label: t(`settings.digestSchedule.${schedule}`),
+                    }))}
+                    value={digestSchedule}
+                    onSelect={(picked) => {
+                      onDigestScheduleChange(picked);
+                      closeMenu();
+                    }}
+                  />
+                )}
+              </SettingDropdown>
+            }
+          >
+            <SettingText
+              title={t('settings.digestDaysTitle')}
+              hint={t('settings.digestDaysHint')}
+            />
+          </ListGroup.Row>
+        ) : null}
+        {notificationsEnabled ? (
+          <ListGroup.Row
+            key="digest-time"
+            right={
+              <SettingDropdown
+                value={digestTime}
+                accessibilityLabel={t('settings.digestTime', {
+                  time: digestTime,
+                })}
+                menuLabel={t('settings.digestTimeTitle')}
               >
-                <OptionList
-                  accessibilityLabel={t('settings.digestTimeTitle')}
-                  options={digestTimes.map((time) => ({
-                    value: time,
-                    label: time,
-                  }))}
-                  value={digestTime}
-                  onSelect={(time) => {
-                    onDigestTimeChange(time);
-                    timeTrigger.current?.close();
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-          }
-        >
-          <SettingText
-            title={t('settings.digestTimeTitle')}
-            hint={t('settings.digestTimeHint')}
-          />
-        </ListGroup.Row>
-        <ListGroup.Row
-          key="word-check"
-          right={
-            <Popover>
-              <PopoverTrigger ref={checksTrigger} asChild>
-                <DropdownButton
-                  className="w-40"
-                  value={checksSummary}
-                  accessibilityLabel={t('settings.checksLabel', {
-                    value: checksSummary,
-                  })}
-                />
-              </PopoverTrigger>
-              <PopoverContent accessibilityLabel={t('settings.checksTitle')}>
-                <OptionList
-                  accessibilityLabel={t('settings.checksTitle')}
-                  options={wordChecksChoices.map((count) => ({
-                    value: String(count),
-                    label: t(`settings.checksPerDay.${count}`),
-                  }))}
-                  value={String(wordChecks)}
-                  onSelect={(count) => {
-                    onWordChecksChange(Number(count) as WordChecks);
-                    checksTrigger.current?.close();
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-          }
-        >
-          <SettingText
-            title={t('settings.wordCheck')}
-            hint={t('settings.wordCheckHint')}
-          />
-        </ListGroup.Row>
+                {(closeMenu) => (
+                  <OptionList
+                    accessibilityLabel={t('settings.digestTimeTitle')}
+                    options={digestTimes.map((time) => ({
+                      value: time,
+                      label: time,
+                    }))}
+                    value={digestTime}
+                    onSelect={(picked) => {
+                      onDigestTimeChange(picked);
+                      closeMenu();
+                    }}
+                  />
+                )}
+              </SettingDropdown>
+            }
+          >
+            <SettingText
+              title={t('settings.digestTimeTitle')}
+              hint={t('settings.digestTimeHint')}
+            />
+          </ListGroup.Row>
+        ) : null}
+        {notificationsEnabled ? (
+          <ListGroup.Row
+            key="word-check"
+            right={
+              <SettingDropdown
+                value={checksSummary}
+                accessibilityLabel={t('settings.checksLabel', {
+                  value: checksSummary,
+                })}
+                menuLabel={t('settings.checksTitle')}
+              >
+                {(closeMenu) => (
+                  <OptionList
+                    accessibilityLabel={t('settings.checksTitle')}
+                    options={wordChecksChoices.map((count) => ({
+                      value: String(count),
+                      label: t(`settings.checksPerDay.${count}`),
+                    }))}
+                    value={String(wordChecks)}
+                    onSelect={(picked) => {
+                      onWordChecksChange(Number(picked) as WordChecks);
+                      closeMenu();
+                    }}
+                  />
+                )}
+              </SettingDropdown>
+            }
+          >
+            <SettingText
+              title={t('settings.wordCheck')}
+              hint={t('settings.wordCheckHint')}
+            />
+          </ListGroup.Row>
+        ) : null}
       </ListGroup>
       <SectionLabel>{t('settings.languageSection')}</SectionLabel>
       <ListGroup>
         <ListGroup.Row
+          key="target-language"
+          right={
+            <SettingDropdown
+              value={t(`language.${targetLanguage}`)}
+              accessibilityLabel={t('settings.targetLanguageLabel', {
+                value: t(`language.${targetLanguage}`),
+              })}
+              menuLabel={t('settings.targetLanguageTitle')}
+            >
+              {(closeMenu) => (
+                <OptionList
+                  accessibilityLabel={t('settings.targetLanguageTitle')}
+                  options={supportedTargetLanguages.map((language) => ({
+                    value: language,
+                    label: t(`language.${language}`),
+                  }))}
+                  value={targetLanguage}
+                  onSelect={(picked) => {
+                    onTargetLanguageChange(picked);
+                    closeMenu();
+                  }}
+                />
+              )}
+            </SettingDropdown>
+          }
+        >
+          <SettingText
+            title={t('settings.targetLanguageTitle')}
+            hint={t('settings.targetLanguageHint')}
+          />
+        </ListGroup.Row>
+        <ListGroup.Row
+          key="native-language"
+          right={
+            <SegmentedTabs
+              label={t('settings.nativeLanguageTitle')}
+              value={nativeLanguage}
+              onValueChange={(value) =>
+                onNativeLanguageChange(value as NativeLanguage)
+              }
+            >
+              {supportedNativeLanguages.map((language) => (
+                <SegmentedTabs.Tab key={language} value={language}>
+                  {t(`languageShort.${language}`)}
+                </SegmentedTabs.Tab>
+              ))}
+            </SegmentedTabs>
+          }
+        >
+          <SettingText
+            title={t('settings.nativeLanguageTitle')}
+            hint={t('settings.nativeLanguageHint')}
+          />
+        </ListGroup.Row>
+        <ListGroup.Row
+          key="app-language"
           right={
             <SegmentedTabs
               label={t('settings.appLanguage')}
@@ -253,9 +336,10 @@ function SettingsScreen({
             </SegmentedTabs>
           }
         >
-          <Text variant="ui" className="text-foreground">
-            {t('settings.appLanguage')}
-          </Text>
+          <SettingText
+            title={t('settings.appLanguage')}
+            hint={t('settings.appLanguageHint')}
+          />
         </ListGroup.Row>
       </ListGroup>
     </Screen>

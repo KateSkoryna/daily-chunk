@@ -55,11 +55,46 @@
     "wordsPerLessonHint": "How many new words one lesson takes",
     "wordsPerLessonLabel": "Words per lesson, {{value}}",
     "wordsPerLessonValue_one": "{{count}} word",
-    "wordsPerLessonValue_other": "{{count}} words"
+    "wordsPerLessonValue_other": "{{count}} words",
+    "goalTitle": "Daily goal",
+    "goalHint": "New words a day",
+    "notificationsTitle": "Notifications",
+    "notificationsHint": "Turn all reminders on or off",
+    "targetLanguageTitle": "Language you learn",
+    "targetLanguageHint": "The language of the lessons",
+    "targetLanguageLabel": "Language you learn, {{value}}",
+    "nativeLanguageTitle": "Native language",
+    "nativeLanguageHint": "Translations are shown in this language",
+    "appLanguageHint": "The language of buttons and menus"
+  },
+  "account": {
+    "title": "My account",
+    "noInitial": "?",
+    "noName": "[Your name]",
+    "status": "{{rank}} · since {{since}}",
+    "learningSection": "02 / Learning",
+    "levelTitle": "Your level",
+    "levelHint": "Stories and sentences are written at this level",
+    "levelLabel": "Your level, {{value}}",
+    "noEmail": "[Your email]",
+    "profileSection": "01 / Profile",
+    "nameTitle": "Name",
+    "nameHint": "How Chunk calls you",
+    "namePlaceholder": "Your name",
+    "sexTitle": "Sex",
+    "sexHint": "Optional",
+    "sexLabel": "Sex, {{value}}",
+    "sex": {
+      "female": "Female",
+      "male": "Male",
+      "diverse": "Diverse",
+      "unspecified": "Not chosen"
+    }
   },
   "language": {
     "en": "English",
-    "ru": "Русский"
+    "ru": "Русский",
+    "de": "Deutsch"
   },
   "languageShort": {
     "en": "EN",

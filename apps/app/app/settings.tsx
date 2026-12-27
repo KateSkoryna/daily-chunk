@@ -10,6 +10,24 @@ export default function SettingsRoute() {
 
   return (
     <SettingsScreen
+      dailyGoal={profile.dailyGoal}
+      onDailyGoalChange={(dailyGoal) => void updateProfile({ dailyGoal })}
+      notificationsEnabled={profile.notificationsEnabled}
+      onNotificationsEnabledChange={(notificationsEnabled) =>
+        void updateProfile({ notificationsEnabled })
+      }
+      targetLanguage={profile.languages.targetLanguage}
+      onTargetLanguageChange={(targetLanguage) =>
+        void updateProfile({
+          languages: { ...profile.languages, targetLanguage },
+        })
+      }
+      nativeLanguage={profile.languages.nativeLanguage}
+      onNativeLanguageChange={(nativeLanguage) =>
+        void updateProfile({
+          languages: { ...profile.languages, nativeLanguage },
+        })
+      }
       wordsPerLesson={profile.wordsPerLesson}
       onWordsPerLessonChange={(wordsPerLesson) =>
         void updateProfile({ wordsPerLesson })
