@@ -2,7 +2,7 @@
 
 Written by the agent while running steps (plan.md §2d). The owner reads this to check results.
 
-Statuses: `TODO` · `IN-PROGRESS` · `DONE` · `WAITING-REVIEW` (built and verified, uncommitted, waiting for the owner's OK) · `WAITING-OWNER` (needs an owner action) · `BLOCKED` (question below)
+Statuses: `TODO` · `IN-PROGRESS` · `DONE` · `WAITING-REVIEW` (built and verified, uncommitted, waiting for the owner's OK) · `WAITING-OWNER` (needs an owner action) · `BLOCKED` (question below) · `LATER` (moved to plan.md section 8, the loop skips it)
 
 ## Phase 0: project setup
 
@@ -1138,26 +1138,26 @@ Status: all steps `DONE` except 3.14, which waits for the owner (the preview che
 
 Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 
-| Step                                        | Status  | Branch                    |
-| ------------------------------------------- | ------- | ------------------------- |
-| 4.1 Review history in storage               | DONE    | `feat/review-history`     |
-| 4.2 Review screen                           | DONE    | `feat/review-screen`      |
-| 4.3 SegmentedTabs and ProgressPips          | DONE    | `feat/segmented-tabs`     |
-| 4.4 Word bank screen                        | DONE    | `feat/word-bank-screen`   |
-| 4.5 Boss round rules in core                | DONE    | `feat/boss-core`          |
-| 4.6 Boss round screen                       | DONE    | `feat/boss-screen`        |
-| 4.7 Boss round on Home and Lessons          | DROPPED | `feat/boss-unlock`        |
-| 4.8 Score tab                               | DONE    | `feat/score-screen`       |
-| 4.9 Stats tab                               | DONE    | `feat/stats-screen`       |
-| 4.10 Profile settings and Switch            | DONE    | `feat/profile-settings`   |
-| 4.11 Settings screen                        | TODO    | `feat/settings-screen`    |
-| 4.12 Onboarding                             | TODO    | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO    | `feat/account-screen`     |
-| 4.13b Export words (CSV and PDF)            | TODO    | `feat/export-words`       |
-| 4.14 Easier / Harder on the lesson overview | TODO    | `feat/level-nudge`        |
-| 4.15 Hint after the second lesson of a day  | TODO    | `feat/second-lesson-hint` |
-| 4.16 Menu                                   | TODO    | `feat/menu`               |
-| 4.17 Phase 4 report                         | TODO    | `chore/phase-4-review`    |
+| Step                                        | Status         | Branch                    |
+| ------------------------------------------- | -------------- | ------------------------- |
+| 4.1 Review history in storage               | DONE           | `feat/review-history`     |
+| 4.2 Review screen                           | DONE           | `feat/review-screen`      |
+| 4.3 SegmentedTabs and ProgressPips          | DONE           | `feat/segmented-tabs`     |
+| 4.4 Word bank screen                        | DONE           | `feat/word-bank-screen`   |
+| 4.5 Boss round rules in core                | DONE           | `feat/boss-core`          |
+| 4.6 Boss round screen                       | DONE           | `feat/boss-screen`        |
+| 4.7 Boss round on Home and Lessons          | DROPPED        | `feat/boss-unlock`        |
+| 4.8 Score tab                               | DONE           | `feat/score-screen`       |
+| 4.9 Stats tab                               | DONE           | `feat/stats-screen`       |
+| 4.10 Profile settings and Switch            | DONE           | `feat/profile-settings`   |
+| 4.11 Settings screen                        | WAITING-REVIEW | `feat/settings-screen`    |
+| 4.12 Onboarding                             | LATER          | `feat/onboarding`         |
+| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
+| 4.13b Export words (CSV and PDF)            | LATER          | `feat/export-words`       |
+| 4.14 Easier / Harder on the lesson overview | LATER          | `feat/level-nudge`        |
+| 4.15 Hint after the second lesson of a day  | LATER          | `feat/second-lesson-hint` |
+| 4.16 Menu                                   | TODO           | `feat/menu`               |
+| 4.17 Phase 4 report                         | TODO           | `chore/phase-4-review`    |
 
 ### 4.1 Review history in storage (branch `feat/review-history`)
 
@@ -1305,3 +1305,16 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
   - stories `Components/Switch` with `play` tests for role and checked state: pass in EN and RU.
 - Review: 1 medium (`updateProfile` could overwrite a just finished lesson's streak), 2 low (English "on"/"off" read out on phones; `checked` control missing), 2 nits. Fixed. Not checked: the screen reader on a phone, and whether Space also scrolls the page on web (check on the Settings screen, 4.11).
 - After the owner's colour and motion changes: format, lint, typecheck, check-meta, `npm test` and `npm run test:ci` pass. Web e2e was not rerun (no app screen uses the `Switch` yet).
+
+### 4.11 Settings screen (branch `feat/settings-screen`)
+
+- Status: WAITING-REVIEW.
+- Owner decisions (2026-12-27, after several rounds): three sections, each row a label with a small explanation and a quiet dropdown on the right (`DropdownButton`, no accent colour): 01 Lessons (words per lesson: 4, 6, 8 or 10, default 6), 02 Notifications (digest days: Daily or Working days; digest time every 30 minutes 06:00-22:00; daily word check: Off, once, 2 or 3 times a day), 03 Language (RU | EN switcher, applied at once and saved). No day picker, no switch and no "comes later" hint. Words per lesson replaces the fixed `maxWordsPerLesson` (D21 in `plan.md` updated).
+- Built: profile fields `digestSchedule`, `wordChecksPerDay`, `wordsPerLesson`; migrations 0011-0015 (0011 and 0013 exist only because an earlier 0011 had already run in the owner's browser database); `startLesson` / `addWordsToLesson` take the limit; Home field and notice use `profile.wordsPerLesson`; saved `appLanguage` applied at startup before the first render and kept in sync; route `app/settings.tsx`; `SettingsScreen`, `DropdownButton` with metas and stories (`Screens/Settings`, `Components/DropdownButton`).
+- Done when:
+  - stories `Screens/Settings` (Default, WordChecksOff, DigestTimePicked, DigestOnWorkingDays, WordChecksPerDayPicked, WordChecksTurnedOff, WordsPerLessonPicked) and `Components/DropdownButton`: pass in EN and RU.
+  - tests: `keeps the notification and language settings in storage`, `takes only as many words as the profile says a lesson takes` (store), `startLesson` / `addWordsToLesson` with different limits (core), `digestTimes`, migrations 0010-0015 on an older database (defaults filled, `digest_days` gone, words and lessons kept): pass.
+  - web e2e `settings`: words per lesson, word check off, digest time, digest days, word check once a day and the RU switch each survive a reload; all 17 e2e scripts pass.
+- Review: second pass found no blockers. Fixed: stale plan text, repeated lines and tokens in the screen meta, `usedIn` lists, English strings in the `DropdownButton` stories, missing store, migration and `digestTimes` tests. Not fixed: the time list opens at 06:00 instead of scrolling to the saved time; the dev theme-check language toggle is overridden by the saved language; `settings.wordCheck` is used as the label of the `Switch` stories, which the app no longer uses.
+- Not checked: the screen reader and the layout on a real phone (long Russian values in the 10rem dropdown are cut to one line), Space key scrolling on web. `DESIGN.md` has no rows for `DropdownButton` or the Settings screen yet; they need the owner's approval.
+- Checks on the final code: prettier, lint, typecheck, check-meta, `npm test` (the `design-guards` meta check once timed out under load and passes alone), web e2e. `npm run test:ci` (Docker, Ubuntu): all pass (932 app tests, 272 core, 16 i18n).

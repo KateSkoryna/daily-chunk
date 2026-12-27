@@ -33,7 +33,7 @@ v1 is for the owner's daily use and as a portfolio piece. Test device: Samsung A
 | D3  | State / data               | Zustand for UI state. **Offline-first**: words, lessons and SRS in `expo-sqlite` through **Drizzle ORM** (typed schema, generated migrations). Web support is checked in step 0.4; fallback is IndexedDB on web behind the same `core` interface. Local-only until sign-in exists; then sync to Supabase, each row has `updatedAt`, newest change wins. Web check 0.4: passed, but web needs COOP/COEP headers and an async warm-up before Drizzle's sync driver (see `docs/learn/storage-on-web.md`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | D4  | Backend                    | **Supabase**: Postgres, row-level security, Edge Functions. Config in `supabase/`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | D4a | AI                         | **Gemini API**, called only from Edge Functions; key stored as a Supabase secret. Flash for normalising and checking, Flash for stories too (switch to Pro only if stories read badly). `packages/core` defines the request/response types, so the provider can be swapped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| D5  | Auth                       | **Guest first.** Google sign-in (Supabase) is optional and turns on sync of words, lessons and history. On first sign-in, local data uploads. The extension always needs sign-in.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D5  | Auth                       | **Guest first.** Sign-in (Google, through Supabase, PKCE) is optional and turns on sync of words, lessons and history. On first sign-in, local data uploads; if the account already has data, the two are merged by `updatedAt`. **Sessions (decided 2026-12-27):** phone keeps tokens in `expo-secure-store` and talks to Supabase directly; web uses an httpOnly, `Secure`, `SameSite=Lax` cookie set by our own server routes (EAS Hosting), so JavaScript never sees the token; web calls to Supabase and the AI functions go through those routes (CSRF: origin check). One small auth module hides which path runs. Every AI function checks the login and rate-limits per user; the Gemini key and the service-role key live only in Supabase secrets. Account deletion in the app and a privacy policy come before any store release. The extension always needs sign-in.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | D6  | Logo                       | Direction **B, Sheriff badge**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | D7  | App name                   | **Daily Chunk**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | D8  | Languages                  | Target German; native Russian, English. App language follows native by default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -49,7 +49,7 @@ v1 is for the owner's daily use and as a portfolio piece. Test device: Samsung A
 | D18 | Edge Function import proof | Moved from phase 0 to step 5.1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | D19 | Local backend              | The backend runs locally with the **Supabase CLI** (`npx supabase start`), which creates its own Docker containers, so Docker Desktop must be installed from phase 5 on; or in a Supabase cloud project. Decided in step 5.1. The app itself never runs in Docker: `npm start` on the laptop.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | D20 | Level and goals            | Decided 2026-11-23 with the owner. The profile holds `level` (CEFR A1–C2) and `weakSkills` (speaking, writing, listening, reading), asked once in onboarding (a new screen, phase 4; defaults B2, C1, none until then). One level per lesson, stored on the lesson (`lesson.level`); changing the level affects only new lessons. Words keep their own CEFR tag from the AI; a lesson is never split by word level, and the text level follows the profile, not the words. The system chooses the level; the user can nudge it one step easier or harder on the lesson overview, never any level. Later (needs lesson history): suggest harder after quizzes at 80% or better (owner, 2026-11-23), easier after two weak quizzes in a row. Weak skills weight the tasks toward output (Read aloud, writing), not away from reading. Repeating a lesson's words at another level is a replay (phase 4), not a new lesson with full XP. Every AI request carries `{ targetLanguage, nativeLanguage, level, weakSkills }`. Texts and quizzes (2026-11-25): the AI writes at the learner's level and may stretch up to two levels above it, never more (`highestTextLevel`: A1 gets up to B1, B2 up to C2); C1 and C2 learners get sophisticated vocabulary, idioms and colloquial phrases. The app checks the answer (`storyProblems`) and rejects it above the ceiling. |
-| D21 | Words per lesson           | Decided 2026-11-23 with the owner, simplified 2026-11-24. A lesson takes at most **6 words** (one named constant in `core`, `maxWordsPerLesson`, so it is easy to change; the owner does not like a fixed number and will revisit it). The Home field stops at 6; `startLesson` takes at most 6 words and only the room left in an open lesson; no splitting into several lessons. No daily limit; a short dry hint from Chunk after the second lesson of a day (phase 4). The Read section has one text with 5 multiple-choice questions; 4 of 5 (80%) counts toward moving up a level.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| D21 | Words per lesson           | Decided 2026-11-23 with the owner, simplified 2026-11-24. A lesson takes at most **6 words**. Changed 2026-12-27 (owner, step 4.11): the limit is a profile setting `wordsPerLesson` (4, 6, 8 or 10; default 6), set in Settings; `startLesson` and `addWordsToLesson` take it as an argument. The Home field stops at the limit; `startLesson` takes at most that many words and only the room left in an open lesson; no splitting into several lessons. No daily limit; a short dry hint from Chunk after the second lesson of a day (phase 4). The Read section has one text with 5 multiple-choice questions; 4 of 5 (80%) counts toward moving up a level.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## 2a. Languages: built to extend
 
@@ -469,9 +469,9 @@ Phase goal: on the A54 and on web, the owner can add 3+ words, confirm them, fin
 
 ### Phase 4: the other screens
 
-Phase goal: every screen in section 4 is reachable from the tab bar or the menu, works with local data, and keeps its data after a reload. No placeholder page is left (`app/[page].tsx` is deleted in 4.16).
+Phase goal: every screen in section 4 is reachable from the tab bar or the menu, works with local data, and keeps its data after a reload. No placeholder page is left (`app/[page].tsx` is deleted in 4.16). Changed 2026-12-27 (owner): onboarding, export, level nudge and the second-lesson hint moved to section 8 "Later"; the MVP (Phase 5) comes next.
 
-Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay `WAITING-OWNER`), and the phase report (4.17) is in `docs/progress.md`.
+Phase done when: steps 4.1–4.13 and 4.16 are `DONE` (owner checks may stay `WAITING-OWNER`), and the phase report (4.17) is in `docs/progress.md`.
 
 **Rules for every Phase 4 step** (on top of the Standard Done in section 2d):
 
@@ -495,10 +495,10 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 | P4-5  | Home after 5 finished lessons                 | The boss row reads "Boss round ready" with a button to `/boss`; a passed round takes its 5 lessons out of the count; the bar shows the lessons that do not fill a group yet. A new lesson can still start before the boss.                                                                                                                                                                                                                              |
 | P4-6  | Score badges                                  | 7-DAY STREAK: `longestStreak >= 7`. ARTICLE ACE: 50 article answers in Review or Boss with at least 90% correct. BOSS 2 DOWN: 2 passed boss rounds (retakes do not count). Earned badges never go away.                                                                                                                                                                                                                                                 |
 | P4-7  | Stats tiles SPEECH and PRACTICE               | Built later (Phase 6, with recording and practice time). Phase 4 shows only the LEARNED tile.                                                                                                                                                                                                                                                                                                                                                           |
-| P4-8  | Settings rows without a feature yet           | Daily digest time and word of the moment: work and are saved; the notifications themselves come in Phase 6 (the row shows a short "[COPY: comes later]" hint). Audio voice row: hidden until Phase 6.                                                                                                                                                                                                                                                   |
+| P4-8  | Settings rows without a feature yet           | Daily digest (Daily or Working days, and a time) and the daily word check (Off, once, 2 or 3 times a day): work and are saved; the notifications themselves come in Phase 6. Changed 2026-12-27 (owner): no "comes later" hint until they exist; no switch. Audio voice row: hidden until Phase 6.                                                                                                                                                      |
 | P4-9  | Chunk mode                                    | Removed. One tutor mode only; no Chunk mode section in Settings and no setting in the profile.                                                                                                                                                                                                                                                                                                                                                          |
 | P4-10 | Account "DATA" section                        | No delete account, no recordings, no plan row. One row: "Export words". The user picks CSV or PDF; CSV can be shared or saved, PDF can be shared, saved or printed (step 4.13b).                                                                                                                                                                                                                                                                        |
-| P4-11 | Onboarding content                            | Three short pages: level (A1–C2, default B2), daily goal (3/5/10/15 new words, default 5), weak skills (multi-select speaking, writing, listening, reading; none allowed). Shown once on first launch, skippable (defaults kept). Copy: owner writes it.                                                                                                                                                                                                |
+| P4-11 | Onboarding content (moved to Later)           | Three short pages: level (A1–C2, default B2), daily goal (3/5/10/15 new words, default 5), weak skills (multi-select speaking, writing, listening, reading; none allowed). Shown once on first launch, skippable (defaults kept). Copy: owner writes it.                                                                                                                                                                                                |
 | P4-12 | Wrong answer in Review and Boss               | Changed 2026-12-10: the word keeps its stage and comes back the next day; it does not fall back to stage 1. A new word (stage 0) answered wrong goes to stage 1.                                                                                                                                                                                                                                                                                        |
 
 #### 4.1 Review history in storage
@@ -652,13 +652,74 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
 - **Branch:** `feat/settings-screen`
 - **Goal:** `/settings` works like `Settings.dc.html` within P4-8, without the Chunk mode section (P4-9).
 - **Depends on:** 4.10
-- **Scope:** `SettingsScreen` with two sections, numbered 01 and 02: notifications (digest time row, word-of-the-moment `Switch`, both saved only) and language (app language row switches EN/RU at once and saves `appLanguage`; the voice row is hidden). Route `app/settings.tsx`; the menu's Settings item opens it; the Help item stays on Settings.
+- **Scope:** `SettingsScreen` with three sections, numbered 01 to 03: lessons (words per lesson: 4, 6, 8 or 10, default 6; the lesson start and the Home field use it), notifications (three rows, each a label with a short explanation and a dropdown: digest days (Daily or Working days), digest time, daily word check (Off, once, 2 or 3 times a day); all saved only) and language (app language RU / EN switcher switches EN/RU at once and saves `appLanguage`; the voice row is hidden). Route `app/settings.tsx`; the menu's Settings item opens it; the Help item stays on Settings.
 - **Not in scope:** real notifications, voice choice, Chunk mode.
 - **Done when:**
-  - stories `Screens/Settings`: Default (switch on), SwitchOff, Russian app language is covered by the RU run
-  - `e2e/settings.mjs`: turn word of the moment off → reload → still off; set the digest time → reload keeps it; switch app language to RU → the tab labels change to Russian → reload keeps RU
+  - stories `Screens/Settings`: Default, WordChecksOff, one story per dropdown; Russian app language is covered by the RU run
+  - `e2e/settings.mjs`: turn the daily word check off → reload → still off; set the digest days and time → reload keeps them; switch app language to RU → the tab labels change to Russian → reload keeps RU
 
-#### 4.12 Onboarding
+#### 4.13 Account screen
+
+- **Branch:** `feat/account-screen`
+- **Goal:** `/account` works like `Account.dc.html` within P4-10: profile card and learning profile (the DATA section moves to "Later" with the export).
+- **Depends on:** 4.11
+- **Scope:** `AccountScreen`: guest card (an initial in a square as in the design, reusing an existing component if one fits, "GUEST", rank from 4.8, "since" month from `profile.createdAt`); learning profile rows: native language (RU/EN, saves `languages.nativeLanguage`; translations already exist for both), German level (`OptionGrid` of `levels`, saves `profile.level`), daily goal `OptionGrid`, weak skills (multi-select), which replaces onboarding for now; the sign-in row is added in step 5.5. Route `app/account.tsx`; the menu item opens it.
+- **Not in scope:** sign-in, email, plan, recordings, delete account, the export (later).
+- **Done when:**
+  - stories `Screens/Account`: Default, GoalChanged
+  - `e2e/account.mjs`: switch native language to EN → Word bank shows English translations; goal 10 and level C1 survive a reload
+
+#### 4.16 Menu
+
+- **Branch:** `feat/menu`
+- **Goal:** the burger menu matches `Menu.dc.html`, and every item opens a real screen.
+- **Depends on:** 4.13
+- **Scope:** profile row at the top (guest name and rank), badges with counts on Review (due words) and Word bank (total), version line from the app config, Help & feedback item (opens Settings until a help page exists), no Log out for a guest. The dev-only "Undo all sections" item stays (development builds only, owner 2026-12-09) until the real AI works (step 5.4 removes it). Delete `app/[page].tsx`, `PlaceholderScreen`, `TabPlaceholder` and `page-titles.ts` if nothing uses them.
+- **Not in scope:** sign-in and log out (Phase 5).
+- **Done when:**
+  - stories `Components/Drawer` WithBadges and WithProfile
+  - `e2e/navigation.mjs` (updated): every menu item and every tab opens a screen that is not a placeholder; the Review badge shows the due count from 4.2
+  - `grep -r PlaceholderScreen apps/app/src apps/app/app` finds nothing
+
+#### 4.17 Phase 4 report
+
+- **Branch:** `chore/phase-4-review`
+- **Goal:** the owner can check Phase 4 in one place.
+- **Depends on:** 4.16
+- **Scope:** "Phase 4 report" in `docs/progress.md` (section 2d step 10): table of steps, the owner decisions as built, owner actions (A54 run of every new screen, the copy still marked `[COPY: …]`), questions.
+- **Done when:** the report lists every step with status and evidence link; `npx nx run @daily-chunk/app:e2e` passes on `main` plus this branch; `npm run test:ci` passes.
+- **Owner:** run every Phase 4 screen on the A54; write the missing copy.
+
+### Phase 5: backend and MVP release
+
+Phase goal: the owner, and then one test user, can sign in on web and phone, add words, get lessons generated by Gemini through Supabase, and have their data synced; the app is deployed. This is the MVP. Everything not needed for that is in section 8.
+
+| Step | Goal (SMART)                                                                                                                                                                                                                                                      | Done when                                                                                                                      |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 5.1  | Decide local (Supabase CLI, needs Docker Desktop) or cloud Supabase (D19); a test Edge Function that imports a `core` type through the Deno import map (D18). Write the auth design (D5: sessions, rate limit, secrets, deletion, merge) in `docs/learn/auth.md`. | `supabase functions serve` + `curl` returns the typed response; `deno check` passes; the owner OKs the note.                   |
+| 5.2  | Schema + row-level security migrations; CI runs them against local Supabase.                                                                                                                                                                                      | Migration test: a user can't read another user's rows.                                                                         |
+| 5.3  | `normalise` Edge Function (Gemini Flash) that checks the login and rate-limits per user, replacing its mock.                                                                                                                                                      | Contract test with recorded Gemini responses; a call without a login is refused; app uses it behind the same `core` interface. |
+| 5.4  | `story` + gap sentences + native sentences function. Remove the dev-only "Undo all sections" menu item (kept until real lessons exist, owner 2026-12-09).                                                                                                         | Same as 5.3.                                                                                                                   |
+| 5.5  | Google sign-in with PKCE: phone with `expo-secure-store`, web with the httpOnly cookie routes; sign-in row on Account; guest → account upload.                                                                                                                    | Sign in on web and on the phone; local words appear in Postgres; on web `document.cookie` does not show the token.             |
+| 5.6  | Sync (`updatedAt`, newest wins; the merge of a guest and an existing account).                                                                                                                                                                                    | Edit on web → appears on the phone after sync, and the reverse.                                                                |
+| 5.7  | Delete account in the app (removes the Postgres rows and the login, clears local data) and a privacy policy page.                                                                                                                                                 | Test: after deletion the user's rows and login are gone; the policy link is on Account.                                        |
+| 5.8  | MVP release: Edge Functions and secrets deployed, production web deploy on EAS Hosting, an EAS build for Android, one full flow on the real backend (sign in, add words, lesson, review, sync to the second device).                                              | The owner completes the full flow on the deployed web app and on the A54; progress report written.                             |
+
+## 7. Out of scope for the first version
+
+- Payments ("FREE · UPGRADE" row is a placeholder)
+- Export to CSV / PDF / Anki (see section 8)
+- Help & feedback content
+- Google Play and iOS releases
+- Visual snapshot tests (add once the UI is stable)
+
+## 8. Later (after the MVP)
+
+Moved here on 2026-12-27 (owner) so the MVP comes first. Each step keeps its text and gets a new branch number when it is scheduled; its `Depends on` line is from the old order.
+
+### Phase 4 steps
+
+#### Later: 4.12 Onboarding
 
 - **Branch:** `feat/onboarding`
 - **Goal:** on first launch the user sets level, daily goal and weak skills (D20, P4-11), once.
@@ -670,18 +731,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
   - stories `Screens/Onboarding`: Level, Goal, WeakSkills, NoneSelected
   - `e2e/onboarding.mjs`: a fresh browser opens onboarding, picks C1, goal 10, writing → lands on Home; reload goes straight to Home; the profile has the three values. Existing e2e scripts skip it (a helper sets `onboardedAt` or presses Skip) and still pass
 
-#### 4.13 Account screen
-
-- **Branch:** `feat/account-screen`
-- **Goal:** `/account` works like `Account.dc.html` within P4-10: profile card, learning profile, and a DATA section with one "Export words" row that opens the export (4.13b).
-- **Depends on:** 4.12
-- **Scope:** `AccountScreen`: guest card (an initial in a square as in the design, reusing an existing component if one fits, "GUEST", rank from 4.8, "since" month from `profile.createdAt`); learning profile rows: native language (RU/EN, saves `languages.nativeLanguage`; translations already exist for both), German level (opens the onboarding level page), daily goal `OptionGrid`; DATA section with one row "Export words" (until 4.13b it opens nothing and is disabled). Route `app/account.tsx`; the menu item opens it.
-- **Not in scope:** sign-in, email, plan, recordings, delete account, the export itself (4.13b).
-- **Done when:**
-  - stories `Screens/Account`: Default, GoalChanged
-  - `e2e/account.mjs`: switch native language to EN → Word bank shows English translations; goal 10 survives reload
-
-#### 4.13b Export words (CSV and PDF)
+#### Later: 4.13b Export words (CSV and PDF)
 
 - **Branch:** `feat/export-words`
 - **Goal:** from Account → Export words the user picks CSV or PDF, then shares or saves the file (CSV) or shares, saves or prints it (PDF) (P4-10).
@@ -699,7 +749,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
   - `e2e/export.mjs` (web): CSV downloads a file whose first line is the header and which has one line per saved word; PDF opens the print dialog (Playwright sees the `window.print` call)
 - **Owner:** on the A54, export CSV and PDF, open both from the share sheet, and print or "save as PDF" the PDF once.
 
-#### 4.14 Easier / Harder on the lesson overview
+#### Later: 4.14 Easier / Harder on the lesson overview
 
 - **Branch:** `feat/level-nudge`
 - **Goal:** the user can nudge one lesson's level one step easier or harder (D20).
@@ -711,7 +761,7 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
   - stories `Screens/LessonOverview`: Default, AtLowest, AtHighest, AfterStart (buttons hidden)
   - `e2e/lesson-level.mjs`: Harder on the overview shows C1, the lesson keeps C1 after a reload, the profile level is still B2
 
-#### 4.15 Hint after the second lesson of a day
+#### Later: 4.15 Hint after the second lesson of a day
 
 - **Branch:** `feat/second-lesson-hint`
 - **Goal:** after the second finished lesson of a local day, Chunk says one short dry line (D21).
@@ -723,54 +773,17 @@ Phase done when: steps 4.1–4.16 (with 4.13b) are `DONE` (owner checks may stay
   - story `Screens/LessonSummary` SecondLessonToday
   - `e2e/second-lesson.mjs`: two demo lessons the same day → the line shows on the second summary only
 
-#### 4.16 Menu
+### Backend extras
 
-- **Branch:** `feat/menu`
-- **Goal:** the burger menu matches `Menu.dc.html`, and every item opens a real screen.
-- **Depends on:** 4.15
-- **Scope:** profile row at the top (guest name and rank), badges with counts on Review (due words) and Word bank (total), version line from the app config, Help & feedback item (opens Settings until a help page exists), no Log out for a guest. The dev-only "Undo all sections" item stays (development builds only, owner 2026-12-09) until the real AI works (step 5.4 removes it). Delete `app/[page].tsx`, `PlaceholderScreen`, `TabPlaceholder` and `page-titles.ts` if nothing uses them.
-- **Not in scope:** sign-in and log out (Phase 5).
-- **Done when:**
-  - stories `Components/Drawer` WithBadges and WithProfile
-  - `e2e/navigation.mjs` (updated): every menu item and every tab opens a screen that is not a placeholder; the Review badge shows the due count from 4.2
-  - `grep -r PlaceholderScreen apps/app/src apps/app/app` finds nothing
+- **Translation check function** (was 5.5): same contract tests as 5.3.
+- **Pronunciation score function** (was 5.6): recording → Edge Function → Gemini returns transcript, score and words to fix; same tests as 5.3.
 
-#### 4.17 Phase 4 report
+### Other phases
 
-- **Branch:** `chore/phase-4-review`
-- **Goal:** the owner can check Phase 4 in one place.
-- **Depends on:** 4.16
-- **Scope:** "Phase 4 report" in `docs/progress.md` (section 2d step 10): table of steps, the owner decisions as built, owner actions (A54 run of every new screen, the copy still marked `[COPY: …]`), questions.
-- **Done when:** the report lists every step with status and evidence link; `npx nx run @daily-chunk/app:e2e` passes on `main` plus this branch; `npm run test:ci` passes.
-- **Owner:** run every Phase 4 screen on the A54; write the missing copy.
-
-### Phase 5: backend
-
-Phase goal: words are normalised and lessons generated by Gemini through Supabase, and a signed-in user's data syncs between web and phone.
-
-| Step | Goal (SMART)                                                                                                                                                  | Done when                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 5.1  | Decide local (Supabase CLI, needs Docker Desktop) or cloud Supabase (D19); a test Edge Function that imports a `core` type through the Deno import map (D18). | `supabase functions serve` + `curl` returns the typed response; `deno check` passes.        |
-| 5.2  | Schema + row-level security migrations; CI runs them against local Supabase.                                                                                  | Migration test: a user can't read another user's rows.                                      |
-| 5.3  | `normalise` Edge Function (Gemini Flash), replacing its mock.                                                                                                 | Contract test with recorded Gemini responses; app uses it behind the same `core` interface. |
-| 5.4  | `story` + gap sentences + native sentences function. Remove the dev-only "Undo all sections" menu item (kept until real lessons exist, owner 2026-12-09).     | Same as 5.3.                                                                                |
-| 5.5  | Translation check function.                                                                                                                                   | Same as 5.3.                                                                                |
-| 5.6  | Pronunciation score function.                                                                                                                                 | Same as 5.3.                                                                                |
-| 5.7  | Google sign-in, guest → account upload.                                                                                                                       | Sign in on web; local words appear in Postgres.                                             |
-| 5.8  | Sync (`updatedAt`, newest wins).                                                                                                                              | Edit on web → appears on the phone after sync, and the reverse.                             |
-
-### Phase 6: extension, device features, larger screens
+#### Phase 6: extension, device features, larger screens
 
 6.1 extension (WXT: save word + sentence + page link) · 6.2 Gemini TTS story audio + speed · 6.3 notifications (daily digest; word of the moment 3×/day 10:00–20:00) · 6.4 widgets (small, medium) · 6.5 tablet ≥600 and desktop ≥1024 layouts. Each step: SMART goal and Done when written into this file before the phase starts.
 
-### Phase 7: polish and QA
+#### Phase 7: polish and QA
 
 7.1 reduced motion (no flip, no XP count-up) · 7.2 contrast check (`line-strong` never for text) · 7.3 screen reader pass + ≥48px targets on every screen · 7.4 App language EN/RU switch check · 7.5 full flow once with native = RU and once with native = EN. Each step: Done when written before the phase starts.
-
-## 7. Out of scope for the first version
-
-- Payments ("FREE · UPGRADE" row is a placeholder)
-- Export to CSV / Anki (row present, action later)
-- Help & feedback content
-- Google Play and iOS releases
-- Visual snapshot tests (add once the UI is stable)
