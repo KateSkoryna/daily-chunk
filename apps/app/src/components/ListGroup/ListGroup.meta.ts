@@ -19,7 +19,7 @@ export const listGroupMeta = {
   relationships: {
     composedOf: ['PressableFocus'],
     pairsWith: ['ArticleChip', 'Noun', 'Icon'],
-    usedIn: ['Confirm', 'Lesson done', 'Word bank', 'Settings'],
+    usedIn: ['Confirm', 'Lesson done', 'Word bank', 'Settings', 'Account'],
   },
   tokens: {
     color: ['border', 'card'],

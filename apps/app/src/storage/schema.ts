@@ -10,6 +10,7 @@ import type {
   ReviewStage,
   Skill,
   Translations,
+  Sex,
   WordChecksPerDay,
   WordsPerLesson,
 } from '@daily-chunk/core';
@@ -33,6 +34,11 @@ export const profileTable = sqliteTable('profile', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   dailyGoal: integer('daily_goal').$type<DailyGoal>().notNull().default(5),
+  name: text('name').notNull().default(''),
+  sex: text('sex').$type<Sex>().notNull().default('unspecified'),
+  notificationsEnabled: integer('notifications_enabled', { mode: 'boolean' })
+    .notNull()
+    .default(true),
   wordsPerLesson: integer('words_per_lesson')
     .$type<WordsPerLesson>()
     .notNull()

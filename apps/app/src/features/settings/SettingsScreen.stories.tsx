@@ -9,6 +9,12 @@ import { SettingsScreen, type SettingsScreenProps } from './SettingsScreen';
 import { settingsScreenMeta } from './SettingsScreen.meta';
 
 function SettingsDemo({
+  dailyGoal,
+  onDailyGoalChange,
+  notificationsEnabled,
+  onNotificationsEnabledChange,
+  nativeLanguage,
+  onNativeLanguageChange,
   wordsPerLesson,
   onWordsPerLessonChange,
   digestTime,
@@ -19,6 +25,9 @@ function SettingsDemo({
   onWordChecksChange,
   ...props
 }: SettingsScreenProps) {
+  const [goal, setGoal] = useState(dailyGoal);
+  const [isOn, setIsOn] = useState(notificationsEnabled);
+  const [native, setNative] = useState(nativeLanguage);
   const [words, setWords] = useState(wordsPerLesson);
   const [time, setTime] = useState(digestTime);
   const [schedule, setSchedule] = useState(digestSchedule);
@@ -27,6 +36,21 @@ function SettingsDemo({
   return (
     <SettingsScreen
       {...props}
+      dailyGoal={goal}
+      onDailyGoalChange={(next) => {
+        setGoal(next);
+        onDailyGoalChange(next);
+      }}
+      notificationsEnabled={isOn}
+      onNotificationsEnabledChange={(next) => {
+        setIsOn(next);
+        onNotificationsEnabledChange(next);
+      }}
+      nativeLanguage={native}
+      onNativeLanguageChange={(next) => {
+        setNative(next);
+        onNativeLanguageChange(next);
+      }}
       wordsPerLesson={words}
       onWordsPerLessonChange={(next) => {
         setWords(next);
@@ -61,6 +85,14 @@ const meta = {
     controls: { disable: true },
   },
   args: {
+    dailyGoal: 5,
+    onDailyGoalChange: fn(),
+    notificationsEnabled: true,
+    onNotificationsEnabledChange: fn(),
+    targetLanguage: 'de',
+    onTargetLanguageChange: fn(),
+    nativeLanguage: 'ru',
+    onNativeLanguageChange: fn(),
     wordsPerLesson: 6,
     onWordsPerLessonChange: fn(),
     digestTime: '08:30',
@@ -91,8 +123,13 @@ export const Default: Story = {
 
     await canvas.findByRole('heading', { name: t('settings.title') });
     const other = appLanguage === 'en' ? 'ru' : 'en';
+    const appLanguageTabs = within(
+      canvas.getByRole('tablist', { name: t('settings.appLanguage') }),
+    );
     const tab = (language: 'en' | 'ru') =>
-      canvas.getByRole('tab', { name: t(`languageShort.${language}`) });
+      appLanguageTabs.getByRole('tab', {
+        name: t(`languageShort.${language}`),
+      });
     expect(tab(appLanguage).getAttribute('aria-selected')).toBe('true');
     await userEvent.click(tab(other));
     expect(args.onAppLanguageChange).toHaveBeenCalledWith(other);
@@ -243,6 +280,70 @@ export const WordsPerLessonPicked: Story = {
       canvas.getByRole('button', {
         name: t('settings.wordsPerLessonLabel', {
           value: t('settings.wordsPerLessonValue', { count: 8 }),
+        }),
+      }),
+    ).toBeTruthy();
+  },
+};
+
+export const NotificationsOff: Story = {
+  args: { notificationsEnabled: false },
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('switch', {
+        name: t('settings.notificationsTitle'),
+      }),
+    ).toBeTruthy();
+    expect(canvas.queryByText(t('settings.digestTimeTitle'))).toBeNull();
+  },
+};
+
+export const NotificationsTurnedOn: Story = {
+  args: { notificationsEnabled: false },
+  play: async ({ canvasElement, globals, args }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('switch', {
+        name: t('settings.notificationsTitle'),
+      }),
+    );
+
+    expect(args.onNotificationsEnabledChange).toHaveBeenCalledWith(true);
+    expect(await canvas.findByText(t('settings.digestTimeTitle'))).toBeTruthy();
+  },
+};
+
+export const GoalAndNativeLanguageChanged: Story = {
+  play: async ({ canvasElement, globals, args }) => {
+    const t = textFor(globals);
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole('tab', { name: '10' }));
+    expect(args.onDailyGoalChange).toHaveBeenCalledWith(10);
+
+    const nativeTabs = within(
+      canvas.getByRole('tablist', { name: t('settings.nativeLanguageTitle') }),
+    );
+    await userEvent.click(
+      nativeTabs.getByRole('tab', { name: t('languageShort.en') }),
+    );
+    expect(args.onNativeLanguageChange).toHaveBeenCalledWith('en');
+  },
+};
+
+export const LanguageYouLearnShown: Story = {
+  play: async ({ canvasElement, globals }) => {
+    const t = textFor(globals);
+
+    expect(
+      await within(canvasElement).findByRole('button', {
+        name: t('settings.targetLanguageLabel', {
+          value: t('language.de'),
         }),
       }),
     ).toBeTruthy();

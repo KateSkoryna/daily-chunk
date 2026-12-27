@@ -1152,7 +1152,7 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
 | 4.10 Profile settings and Switch            | DONE           | `feat/profile-settings`   |
 | 4.11 Settings screen                        | WAITING-REVIEW | `feat/settings-screen`    |
 | 4.12 Onboarding                             | LATER          | `feat/onboarding`         |
-| 4.13 Account screen                         | TODO           | `feat/account-screen`     |
+| 4.13 Account screen                         | WAITING-REVIEW | `feat/account-screen`     |
 | 4.13b Export words (CSV and PDF)            | LATER          | `feat/export-words`       |
 | 4.14 Easier / Harder on the lesson overview | LATER          | `feat/level-nudge`        |
 | 4.15 Hint after the second lesson of a day  | LATER          | `feat/second-lesson-hint` |
@@ -1316,5 +1316,19 @@ Steps and owner decisions (P4-1 to P4-11): `plan.md` section 6, Phase 4.
   - tests: `keeps the notification and language settings in storage`, `takes only as many words as the profile says a lesson takes` (store), `startLesson` / `addWordsToLesson` with different limits (core), `digestTimes`, migrations 0010-0015 on an older database (defaults filled, `digest_days` gone, words and lessons kept): pass.
   - web e2e `settings`: words per lesson, word check off, digest time, digest days, word check once a day and the RU switch each survive a reload; all 17 e2e scripts pass.
 - Review: second pass found no blockers. Fixed: stale plan text, repeated lines and tokens in the screen meta, `usedIn` lists, English strings in the `DropdownButton` stories, missing store, migration and `digestTimes` tests. Not fixed: the time list opens at 06:00 instead of scrolling to the saved time; the dev theme-check language toggle is overridden by the saved language; `settings.wordCheck` is used as the label of the `Switch` stories, which the app no longer uses.
+- Checks on the final code: prettier, lint, typecheck, check-meta, `npm test` (969 app tests, 274 core, 16 i18n), all 18 web e2e scripts, and `npm run test:ci` (Docker, Ubuntu): all pass. `DESIGN.md` rows for the new components and the cyan avatar were approved by the owner and added.
 - Not checked: the screen reader and the layout on a real phone (long Russian values in the 10rem dropdown are cut to one line), Space key scrolling on web. `DESIGN.md` has no rows for `DropdownButton` or the Settings screen yet; they need the owner's approval.
 - Checks on the final code: prettier, lint, typecheck, check-meta, `npm test` (the `design-guards` meta check once timed out under load and passes alone), web e2e. `npm run test:ci` (Docker, Ubuntu): all pass (932 app tests, 272 core, 16 i18n).
+
+### 4.13 Account screen (branch `feat/account-screen`)
+
+- Status: WAITING-REVIEW.
+- Owner decisions (2026-12-27): there is no guest mode, every user has a profile (D5 rewritten: sign-in required from step 5.3; until then a local placeholder profile). Account is about who the user is: profile card, name, email, sex, level. Skills to practise were dropped (owner: overengineering for now; the stored `weakSkills` field stays). Settings is about how the app behaves: words per lesson, daily goal, notifications (one switch), language you learn, native language, app language. Sex is stored only (no lesson uses it). The email is read only and comes from the sign-in, so it shows `[Your email]` for now.
+- Built: route `app/account.tsx`; `AccountScreen` (`AccountCard` with `[Your name]` / `[Your email]` placeholders, rank and the month the profile was created; "01 / Profile": name `TextField`, sex dropdown (female, male, diverse; "Not chosen" until picked); "02 / Learning": level dropdown). `SettingsScreen` gained: daily goal tabs, a "Notifications" `Switch` that hides the digest rows when off, and the language rows (language you learn: German only; native language RU | EN; app language RU | EN). New shared components `AccountCard`, `SettingText`, `SettingDropdown`, `TextField`; `SettingsScreen` uses `SettingText` and `SettingDropdown`. Profile fields `name`, `sex`, `notificationsEnabled` with migration 0016; `account.*` and `settings.*` strings in EN and RU.
+- Done when:
+  - stories `Screens/Account`, `Screens/Settings` and the stories of the four new components: pass in EN and RU.
+  - tests: store keeps `name`, `sex` and `notificationsEnabled`; migration 0016 defaults on an older database; `profile-row` round trip: pass.
+  - web e2e `account` (name, sex and level survive a reload) and `settings` (native RU shows Russian translations in the Word bank, EN English; goal 10 and notifications off survive a reload; the digest rows come back when notifications are turned on): see the result line below.
+- Review: first pass found no blockers; fixed the missing Word bank check and stale plan text. The layout changed after that (owner's split of Account and Settings), so a second review ran on the final code; see below.
+- Also changed: the `design-guards` meta check test timeout went from 30 s to 120 s; it timed out in a full local run and in Docker once the number of components grew, and passes alone.
+- Not checked: the screen reader and the layout on a real phone; the effect of level, skills and sex on lessons (no AI uses them until Phase 5).

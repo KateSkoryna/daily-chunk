@@ -6,6 +6,7 @@ import { defaultLevel } from './level';
 import {
   defaultDailyGoal,
   defaultDigestSchedule,
+  defaultSex,
   defaultWordsPerLesson,
   defaultDigestTime,
   defaultWordChecksPerDay,
@@ -60,6 +61,9 @@ export function createInitialProfile(
     languages,
     appLanguage,
     level: defaultLevel,
+    name: '',
+    sex: defaultSex,
+    notificationsEnabled: true,
     dailyGoal: defaultDailyGoal,
     wordsPerLesson: defaultWordsPerLesson,
     weakSkills: [],

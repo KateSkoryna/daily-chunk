@@ -234,7 +234,7 @@ describe('profile settings migration', () => {
     expect(
       sqlite
         .prepare(
-          'SELECT daily_goal, words_per_lesson, weak_skills, digest_time, digest_schedule, word_of_the_moment, word_checks_per_day, onboarded_at FROM profile',
+          'SELECT daily_goal, words_per_lesson, weak_skills, digest_time, digest_schedule, name, sex, notifications_enabled, word_of_the_moment, word_checks_per_day, onboarded_at FROM profile',
         )
         .get(),
     ).toMatchObject({
@@ -243,6 +243,9 @@ describe('profile settings migration', () => {
       weak_skills: '[]',
       digest_time: '08:30',
       digest_schedule: 'daily',
+      name: '',
+      sex: 'unspecified',
+      notifications_enabled: 1,
       word_of_the_moment: 1,
       word_checks_per_day: 3,
       onboarded_at: null,

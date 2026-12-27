@@ -17,7 +17,7 @@ export const dropdownButtonMeta = {
   relationships: {
     composedOf: ['PressableFocus', 'Text', 'Icon'],
     pairsWith: ['Popover', 'OptionList', 'CheckList'],
-    usedIn: ['SettingsScreen'],
+    usedIn: ['SettingDropdown'],
     alternatives: {
       Button: 'An action such as Save or Start: use Button',
       SegmentedTabs: 'Two or three always visible choices',

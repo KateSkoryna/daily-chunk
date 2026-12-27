@@ -113,6 +113,13 @@
       "when": 1798370199057,
       "tag": "0015_add_words_per_lesson",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798377296205,
+      "tag": "0016_add_name_sex_notifications",
+      "breakpoints": true
     }
   ]
 }

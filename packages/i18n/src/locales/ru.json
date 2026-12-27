@@ -65,11 +65,46 @@
     "wordsPerLessonValue_one": "{{count}} слово",
     "wordsPerLessonValue_few": "{{count}} слова",
     "wordsPerLessonValue_many": "{{count}} слов",
-    "wordsPerLessonValue_other": "{{count}} слова"
+    "wordsPerLessonValue_other": "{{count}} слова",
+    "goalTitle": "Цель на день",
+    "goalHint": "Новых слов в день",
+    "notificationsTitle": "Уведомления",
+    "notificationsHint": "Включить или выключить все напоминания",
+    "targetLanguageTitle": "Какой язык вы учите",
+    "targetLanguageHint": "Язык уроков",
+    "targetLanguageLabel": "Какой язык вы учите, {{value}}",
+    "nativeLanguageTitle": "Родной язык",
+    "nativeLanguageHint": "Переводы показываются на этом языке",
+    "appLanguageHint": "Язык кнопок и меню"
+  },
+  "account": {
+    "title": "Мой аккаунт",
+    "noInitial": "?",
+    "noName": "[Ваше имя]",
+    "status": "{{rank}} · с {{since}}",
+    "learningSection": "02 / Обучение",
+    "levelTitle": "Ваш уровень",
+    "levelHint": "Истории и предложения пишутся на этом уровне",
+    "levelLabel": "Ваш уровень, {{value}}",
+    "noEmail": "[Ваша почта]",
+    "profileSection": "01 / Профиль",
+    "nameTitle": "Имя",
+    "nameHint": "Как Chunk будет к вам обращаться",
+    "namePlaceholder": "Ваше имя",
+    "sexTitle": "Пол",
+    "sexHint": "Необязательно",
+    "sexLabel": "Пол, {{value}}",
+    "sex": {
+      "female": "Женский",
+      "male": "Мужской",
+      "diverse": "Другой",
+      "unspecified": "Не выбран"
+    }
   },
   "language": {
     "en": "English",
-    "ru": "Русский"
+    "ru": "Русский",
+    "de": "Deutsch"
   },
   "languageShort": {
     "en": "EN",
