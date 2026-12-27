@@ -14,7 +14,7 @@ export const hardShadowMeta = {
   },
   states: ['default', 'shadow-hidden'],
   relationships: {
-    usedIn: ['Button', 'WordCard'],
+    usedIn: ['Button', 'WordCard', 'AccountCard'],
   },
   tokens: {
     color: ['shadow'],
