@@ -234,16 +234,25 @@ describe('profile settings migration', () => {
     expect(
       sqlite
         .prepare(
-          'SELECT daily_goal, weak_skills, digest_time, word_of_the_moment, onboarded_at FROM profile',
+          'SELECT daily_goal, words_per_lesson, weak_skills, digest_time, digest_schedule, word_of_the_moment, word_checks_per_day, onboarded_at FROM profile',
         )
         .get(),
     ).toMatchObject({
       daily_goal: 5,
+      words_per_lesson: 6,
       weak_skills: '[]',
       digest_time: '08:30',
+      digest_schedule: 'daily',
       word_of_the_moment: 1,
+      word_checks_per_day: 3,
       onboarded_at: null,
     });
+    expect(
+      sqlite
+        .prepare('PRAGMA table_info(profile)')
+        .all()
+        .map((column) => (column as { name: string }).name),
+    ).not.toContain('digest_days');
     for (const table of ['word', 'lesson']) {
       expect(
         sqlite.prepare(`SELECT count(*) AS total FROM ${table}`).get(),

@@ -1,5 +1,6 @@
 import {
   addWordsToLesson,
+  defaultWordsPerLesson,
   answerBossItem as answerBossRoundItem,
   areAllSectionsFinished,
   bossResult,
@@ -80,9 +81,12 @@ export type ProfileChanges = Partial<
     | 'languages'
     | 'level'
     | 'dailyGoal'
+    | 'wordsPerLesson'
     | 'weakSkills'
     | 'digestTime'
+    | 'digestSchedule'
     | 'wordOfTheMoment'
+    | 'wordChecksPerDay'
     | 'onboardedAt'
   >
 >;
@@ -605,12 +609,13 @@ export function createAppStore({ getStorage, ai, now }: AppStoreDependencies) {
       },
 
       startLesson: async () => {
-        const { words, lessons, typedWordIds } = get();
+        const { words, lessons, typedWordIds, profile } = get();
+        const maxWords = profile?.wordsPerLesson ?? defaultWordsPerLesson;
         const lessonWords = wordsForLesson(words, lessons, typedWordIds);
         const growing = growingLesson();
         const lesson = growing
-          ? addWordsToLesson(growing, lessonWords)
-          : buildLesson(lessons, lessonWords, now());
+          ? addWordsToLesson(growing, lessonWords, maxWords)
+          : buildLesson(lessons, lessonWords, now(), maxWords);
         if (lesson.wordIds.length === 0) {
           throw new Error('A lesson needs at least one word');
         }

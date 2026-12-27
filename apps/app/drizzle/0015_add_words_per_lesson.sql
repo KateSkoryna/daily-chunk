@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `words_per_lesson` integer DEFAULT 6 NOT NULL;

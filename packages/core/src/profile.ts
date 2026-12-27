@@ -12,15 +12,30 @@ export type Skill = (typeof skills)[number];
 
 export const defaultDigestTime = '08:30';
 
+export const wordChecksPerDayOptions = [1, 2, 3] as const;
+export type WordChecksPerDay = (typeof wordChecksPerDayOptions)[number];
+export const defaultWordChecksPerDay: WordChecksPerDay = 3;
+
+export const wordsPerLessonOptions = [4, 6, 8, 10] as const;
+export type WordsPerLesson = (typeof wordsPerLessonOptions)[number];
+export const defaultWordsPerLesson: WordsPerLesson = 6;
+
+export const digestSchedules = ['daily', 'weekdays'] as const;
+export type DigestSchedule = (typeof digestSchedules)[number];
+export const defaultDigestSchedule: DigestSchedule = 'daily';
+
 export type Profile = {
   id: string;
   languages: LanguagePair;
   appLanguage: AppLanguage;
   level: Level;
   dailyGoal: DailyGoal;
+  wordsPerLesson: WordsPerLesson;
   weakSkills: Skill[];
   digestTime: string;
+  digestSchedule: DigestSchedule;
   wordOfTheMoment: boolean;
+  wordChecksPerDay: WordChecksPerDay;
   onboardedAt: string | null;
   currentStreak: number;
   longestStreak: number;

@@ -3,7 +3,14 @@ import type { AppLanguage } from '@daily-chunk/i18n';
 import type { NormalisedWord } from './ai';
 import type { LanguagePair } from './language-pair';
 import { defaultLevel } from './level';
-import { defaultDailyGoal, defaultDigestTime, type Profile } from './profile';
+import {
+  defaultDailyGoal,
+  defaultDigestSchedule,
+  defaultWordsPerLesson,
+  defaultDigestTime,
+  defaultWordChecksPerDay,
+  type Profile,
+} from './profile';
 import type { Word } from './word';
 
 export function wordIdFor(
@@ -54,9 +61,12 @@ export function createInitialProfile(
     appLanguage,
     level: defaultLevel,
     dailyGoal: defaultDailyGoal,
+    wordsPerLesson: defaultWordsPerLesson,
     weakSkills: [],
     digestTime: defaultDigestTime,
+    digestSchedule: defaultDigestSchedule,
     wordOfTheMoment: true,
+    wordChecksPerDay: defaultWordChecksPerDay,
     onboardedAt: null,
     currentStreak: 0,
     longestStreak: 0,

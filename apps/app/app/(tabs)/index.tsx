@@ -3,7 +3,6 @@ import {
   bossRoundProgress,
   isDueForReview,
   lessonProgress,
-  maxWordsPerLesson,
   unfinishedLessons,
 } from '@daily-chunk/core';
 import { useTranslation } from '@daily-chunk/i18n';
@@ -84,7 +83,7 @@ export default function HomeTab() {
       bossRound={bossRoundProgress(lessons, bossRounds)}
       words={typedWords}
       minimumWords={minimumWords}
-      maxWords={maxWordsPerLesson}
+      maxWords={profile.wordsPerLesson}
       notice={
         notice ??
         (lessonOpening.hasFailed ? t('lessons.openFailed') : undefined)
@@ -123,7 +122,9 @@ export default function HomeTab() {
         setTypedWords(words);
       }}
       onWordsLeftOut={(count) =>
-        setNotice(t('home.wordsLeftOut', { count, max: maxWordsPerLesson }))
+        setNotice(
+          t('home.wordsLeftOut', { count, max: profile.wordsPerLesson }),
+        )
       }
       onOpenReview={() => router.push('/review/session')}
       onOpenBossRound={() => router.push('/boss')}

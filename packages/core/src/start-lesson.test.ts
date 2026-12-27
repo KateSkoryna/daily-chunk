@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Lesson } from './lesson';
-import {
-  addWordsToLesson,
-  maxWordsPerLesson,
-  startLesson,
-} from './start-lesson';
+import { addWordsToLesson, startLesson } from './start-lesson';
 import type { Word } from './word';
 
 const now = new Date('2026-11-20T10:00:00.000Z');
@@ -33,7 +29,7 @@ const unfinishedLesson: Lesson = {
 
 describe('startLesson', () => {
   it('makes lesson 1 with the given words when there are no lessons', () => {
-    expect(startLesson([], words, now)).toEqual({
+    expect(startLesson([], words, now, 6)).toEqual({
       id: 'lesson-1',
       number: 1,
       wordIds: ['word-a', 'word-b', 'word-c'],
@@ -46,9 +42,9 @@ describe('startLesson', () => {
   });
 
   it('numbers the lesson after the highest one, finished or not', () => {
-    expect(startLesson([finishedLesson], words, now).number).toBe(5);
+    expect(startLesson([finishedLesson], words, now, 6).number).toBe(5);
     expect(
-      startLesson([unfinishedLesson, finishedLesson], words, now),
+      startLesson([unfinishedLesson, finishedLesson], words, now, 6),
     ).toMatchObject({
       id: 'lesson-6',
       number: 6,
@@ -56,11 +52,22 @@ describe('startLesson', () => {
     });
   });
 
-  it('takes the first 6 words, each of them once', () => {
-    expect(maxWordsPerLesson).toBe(6);
-    expect(startLesson([], [manyWords[0]!, ...manyWords], now).wordIds).toEqual(
-      ['word-0', 'word-1', 'word-2', 'word-3', 'word-4', 'word-5'],
-    );
+  it('takes the first words up to the limit, each of them once', () => {
+    const wordsWithRepeat = [manyWords[0]!, ...manyWords];
+    expect(startLesson([], wordsWithRepeat, now, 6).wordIds).toEqual([
+      'word-0',
+      'word-1',
+      'word-2',
+      'word-3',
+      'word-4',
+      'word-5',
+    ]);
+    expect(startLesson([], wordsWithRepeat, now, 4).wordIds).toEqual([
+      'word-0',
+      'word-1',
+      'word-2',
+      'word-3',
+    ]);
   });
 
   it('opens the new lesson after every other one when the clock went back', () => {
@@ -68,7 +75,7 @@ describe('startLesson', () => {
       ...unfinishedLesson,
       lastOpenedAt: '2026-11-25T10:00:00.000Z',
     };
-    expect(startLesson([openedLater], words, now)).toMatchObject({
+    expect(startLesson([openedLater], words, now, 6)).toMatchObject({
       startedAt: '2026-11-20T10:00:00.000Z',
       lastOpenedAt: '2026-11-25T10:00:00.001Z',
     });
@@ -78,7 +85,7 @@ describe('startLesson', () => {
 describe('addWordsToLesson', () => {
   it('keeps the words of the lesson first and repeats none', () => {
     expect(
-      addWordsToLesson({ ...unfinishedLesson, wordIds: ['word-b'] }, words)
+      addWordsToLesson({ ...unfinishedLesson, wordIds: ['word-b'] }, words, 6)
         .wordIds,
     ).toEqual(['word-b', 'word-a', 'word-c']);
   });
@@ -86,7 +93,17 @@ describe('addWordsToLesson', () => {
   it('only fills the room that is left', () => {
     const wordIds = ['1', '2', '3', '4', '5'];
     expect(
-      addWordsToLesson({ ...unfinishedLesson, wordIds }, manyWords).wordIds,
+      addWordsToLesson({ ...unfinishedLesson, wordIds }, manyWords, 6).wordIds,
     ).toEqual([...wordIds, 'word-0']);
+  });
+
+  it('takes more words when the limit is higher', () => {
+    expect(
+      addWordsToLesson(
+        { ...unfinishedLesson, wordIds: ['1', '2', '3', '4', '5', '6'] },
+        manyWords,
+        10,
+      ).wordIds,
+    ).toHaveLength(10);
   });
 });

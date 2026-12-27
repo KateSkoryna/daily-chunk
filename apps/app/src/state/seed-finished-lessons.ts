@@ -25,7 +25,12 @@ export function seedFinishedLessons(
     );
     const startedAt = new Date(now.getTime() + index);
     seeded.push({
-      ...startLesson([...lessons, ...seeded], lessonWords, startedAt),
+      ...startLesson(
+        [...lessons, ...seeded],
+        lessonWords,
+        startedAt,
+        wordsPerSeededLesson,
+      ),
       taskResults: Object.fromEntries(
         lessonTaskTypes.map((task) => [task, allRight]),
       ),
