@@ -19,7 +19,7 @@ function SwitchDemo({ checked: initial, disabled }: SwitchProps) {
             checked={checked}
             onCheckedChange={setChecked}
             disabled={disabled}
-            label={t('settings.wordOfTheMoment')}
+            label={t('settings.wordCheck')}
           />
         )}
       </WithText>
@@ -64,10 +64,7 @@ async function findSwitch(canvasElement: HTMLElement, name: string) {
 export const Default: Story = {
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
-    const control = await findSwitch(
-      canvasElement,
-      t('settings.wordOfTheMoment'),
-    );
+    const control = await findSwitch(canvasElement, t('settings.wordCheck'));
 
     expect(control.getAttribute('aria-checked')).toBe('false');
     await userEvent.click(control);
@@ -79,10 +76,7 @@ export const On: Story = {
   args: { checked: true },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
-    const control = await findSwitch(
-      canvasElement,
-      t('settings.wordOfTheMoment'),
-    );
+    const control = await findSwitch(canvasElement, t('settings.wordCheck'));
 
     expect(control.getAttribute('aria-checked')).toBe('true');
   },
@@ -92,10 +86,7 @@ export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ canvasElement, globals }) => {
     const t = textFor(globals);
-    const control = await findSwitch(
-      canvasElement,
-      t('settings.wordOfTheMoment'),
-    );
+    const control = await findSwitch(canvasElement, t('settings.wordCheck'));
 
     await userEvent.click(control, { pointerEventsCheck: 0 });
     expect(control.getAttribute('aria-checked')).toBe('false');

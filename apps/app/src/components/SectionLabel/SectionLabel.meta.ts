@@ -12,7 +12,7 @@ export const sectionLabelMeta = {
   states: ['default'],
   relationships: {
     composedOf: ['Text'],
-    usedIn: ['Home', 'Lesson task screens', 'Review', 'Word bank'],
+    usedIn: ['Home', 'Lesson task screens', 'Review', 'Word bank', 'Settings'],
   },
   tokens: {
     color: ['highlight'],

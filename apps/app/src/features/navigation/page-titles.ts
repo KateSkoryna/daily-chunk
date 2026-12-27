@@ -1,7 +1,6 @@
 export const pageTitleKeys = {
   account: 'menu.account',
   boss: 'menu.boss',
-  settings: 'menu.settings',
   confirm: 'confirm.title',
 } as const;
 

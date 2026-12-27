@@ -19,7 +19,7 @@ export const segmentedTabsMeta = {
   relationships: {
     composedOf: ['PressableFocus', 'Text'],
     pairsWith: ['ProgressPips', 'StatTile'],
-    usedIn: ['Word bank'],
+    usedIn: ['Word bank', 'Settings'],
     alternatives: {
       StepIndicator: 'Parts of one task, with numbers, in a lesson',
       ArticlePicker: 'Picking an answer, not a view',

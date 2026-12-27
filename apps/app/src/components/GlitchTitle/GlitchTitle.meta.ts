@@ -23,7 +23,7 @@ export const glitchTitleMeta = {
   states: ['default'],
   relationships: {
     composedOf: ['Text'],
-    usedIn: ['Home', 'Lesson done'],
+    usedIn: ['Home', 'Lesson done', 'Settings'],
   },
   tokens: {
     color: ['highlight', 'ring', 'foreground'],
