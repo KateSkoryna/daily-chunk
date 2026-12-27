@@ -8,6 +8,11 @@ export const mainMenuMeta = {
   spec: 'DESIGN.md §9.3',
   props: {
     children: 'The app',
+    profile:
+      'The initial, name and rank shown at the top; the row opens the account page',
+    badges:
+      'A count on a row, by row key, for what is waiting: 1 review when words are due, the number of boss rounds ready. The Word bank has none',
+    versionLabel: 'The version line at the bottom, already translated',
     onSelect: 'Called with the address of the chosen page',
     extraActions: 'More rows under the pages, such as development tools',
   },

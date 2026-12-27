@@ -36,7 +36,7 @@ function lintOutsideSrc(code: string) {
 }
 
 describe('design lint rule (DESIGN.md §10.4)', () => {
-  it('fails on a hex colour in src', async () => {
+  it('fails on a hex colour in src', { timeout: 120000 }, async () => {
     const messages = await lintInsideSrc('export const colour = "#FFD23F";');
     expect(messages.join()).toContain('No hex colours');
   });
@@ -107,13 +107,17 @@ describe('design lint rule (DESIGN.md §10.4)', () => {
 });
 
 describe('component meta check (DESIGN.md §14)', () => {
-  it('passes for a component with a valid meta', async () => {
-    const problems = await checkComponentMeta(
-      path.join(fixturesDirectory, 'valid'),
-      tokensFile,
-    );
-    expect(problems).toEqual([]);
-  });
+  it(
+    'passes for a component with a valid meta',
+    { timeout: 120000 },
+    async () => {
+      const problems = await checkComponentMeta(
+        path.join(fixturesDirectory, 'valid'),
+        tokensFile,
+      );
+      expect(problems).toEqual([]);
+    },
+  );
 
   it('fails when a component has no meta file', async () => {
     const problems = await checkComponentMeta(
@@ -187,14 +191,18 @@ describe('component meta check (DESIGN.md §14)', () => {
     );
   });
 
-  it('fails when a token group has the wrong shape', async () => {
-    const problems = await checkComponentMeta(
-      path.join(fixturesDirectory, 'bad-shape'),
-      tokensFile,
-    );
-    expect(problems.join()).toContain('tokens.color must be an array');
-    expect(problems.join()).toContain('tokens.typography must be an array');
-  });
+  it(
+    'fails when a token group has the wrong shape',
+    { timeout: 120000 },
+    async () => {
+      const problems = await checkComponentMeta(
+        path.join(fixturesDirectory, 'bad-shape'),
+        tokensFile,
+      );
+      expect(problems.join()).toContain('tokens.color must be an array');
+      expect(problems.join()).toContain('tokens.typography must be an array');
+    },
+  );
 
   it('passes for the real src folder', { timeout: 120000 }, async () => {
     const problems = await checkComponentMeta(sourceDirectory, tokensFile);

@@ -50,3 +50,34 @@ export const Default: Story = {
     await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
   },
 };
+
+export const WithProfileAndVersion: Story = {
+  args: {
+    profile: { initial: 'K', name: 'Kate', status: 'Rookie' },
+    badges: { review: '1', boss: '2' },
+    versionLabel: 'Version 1.0.0',
+  },
+  play: async ({ canvasElement, args, globals }) => {
+    const t = textFor(globals);
+    const page = within(document.body);
+
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', { name: 'Menu' }),
+    );
+    const menu = await page.findByRole('navigation');
+
+    expect(
+      within(menu).getByRole('link', { name: `${t('menu.review')}, 1` }),
+    ).toBeTruthy();
+    expect(
+      within(menu).getByRole('link', { name: `${t('menu.boss')}, 2` }),
+    ).toBeTruthy();
+    expect(within(menu).getByText('Version 1.0.0')).toBeTruthy();
+
+    await userEvent.click(
+      within(menu).getByRole('link', { name: 'Kate, Rookie' }),
+    );
+    expect(args.onSelect).toHaveBeenLastCalledWith('/account');
+    await waitFor(() => expect(page.queryByRole('navigation')).toBeNull());
+  },
+};

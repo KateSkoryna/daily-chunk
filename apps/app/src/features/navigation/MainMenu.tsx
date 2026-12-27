@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 
 import { Drawer } from '../../components/Drawer/Drawer';
+import { Text } from '../../components/ui/text';
 import type { IconName } from '../../components/Icon/icon-shapes';
 import { drawerItems } from './drawer-items';
 import { MenuContext } from './menu-context';
@@ -15,14 +16,31 @@ type MenuAction = {
 };
 
 type DrawerHref = (typeof drawerItems)[number]['href'];
+type DrawerItemKey = (typeof drawerItems)[number]['key'];
+
+type MenuProfile = {
+  initial: string;
+  name: string;
+  status: string;
+};
 
 type MainMenuProps = {
+  badges?: Partial<Record<DrawerItemKey, string>>;
+  profile?: MenuProfile;
+  versionLabel?: string;
   children: ReactNode;
   onSelect: (href: DrawerHref) => void;
   extraActions?: MenuAction[];
 };
 
-function MainMenu({ children, onSelect, extraActions = [] }: MainMenuProps) {
+function MainMenu({
+  children,
+  onSelect,
+  profile,
+  badges = {},
+  versionLabel,
+  extraActions = [],
+}: MainMenuProps) {
   const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menu = useMemo(() => ({ openMenu: () => setIsMenuOpen(true) }), []);
@@ -36,12 +54,27 @@ function MainMenu({ children, onSelect, extraActions = [] }: MainMenuProps) {
         title={t('app.name')}
         closeLabel={t('menu.close')}
         accessibilityLabel={t('menu.title')}
+        header={
+          profile ? (
+            <Drawer.Profile
+              {...profile}
+              onPress={() => {
+                setIsMenuOpen(false);
+                onSelect('/account');
+              }}
+            />
+          ) : null
+        }
+        footer={
+          versionLabel ? <Text variant="caption">{versionLabel}</Text> : null
+        }
       >
         {drawerItems.map((item) => (
           <Drawer.Item
             key={item.key}
             label={t(item.labelKey)}
             icon={item.icon}
+            badge={badges[item.key]}
             onPress={() => {
               setIsMenuOpen(false);
               onSelect(item.href);
@@ -65,4 +98,4 @@ function MainMenu({ children, onSelect, extraActions = [] }: MainMenuProps) {
 }
 
 export { MainMenu };
-export type { DrawerHref, MainMenuProps, MenuAction };
+export type { DrawerHref, MainMenuProps, MenuAction, MenuProfile };

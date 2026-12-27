@@ -434,7 +434,8 @@
     "resetSections": "Undo all sections (dev)",
     "finishLesson": "Finish open lesson (dev)",
     "addFinishedLessons": "Add 4 finished lessons (dev)",
-    "seedOldBossRounds": "Fill mistakes of old boss rounds (dev)"
+    "seedOldBossRounds": "Fill mistakes of old boss rounds (dev)",
+    "version": "Version {{version}}"
   },
   "leaveSection": {
     "title": "Leave this section?",
@@ -494,9 +495,6 @@
   "leaveWords": {
     "title": "Leave without a lesson?",
     "body": "Your words are saved. You can start the lesson later."
-  },
-  "placeholder": {
-    "comingSoon": "This screen is built in a later step."
   },
   "tip": {
     "button": "Good to know about {{word}}",

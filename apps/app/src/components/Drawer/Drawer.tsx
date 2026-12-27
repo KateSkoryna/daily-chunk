@@ -20,6 +20,7 @@ import type { IconName } from '../Icon/icon-shapes';
 import { drawerDurationMs } from '../../lib/drawer-motion';
 import { useReducedMotion } from '../../lib/use-reduced-motion';
 import { HardShadow } from '../../theme/HardShadow/HardShadow';
+import { Avatar } from '../Avatar/Avatar';
 import { LogoBadge } from '../LogoBadge/LogoBadge';
 import { PressableFocus } from '../PressableFocus/PressableFocus';
 import { TopBar } from '../TopBar/TopBar';
@@ -31,6 +32,8 @@ type DrawerProps = {
   title: string;
   closeLabel: string;
   accessibilityLabel: string;
+  header?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -46,6 +49,8 @@ function DrawerPanel({
   title,
   closeLabel,
   accessibilityLabel,
+  header,
+  footer,
   children,
   progress,
 }: DrawerPanelProps) {
@@ -97,7 +102,9 @@ function DrawerPanel({
                   />
                 }
               />
+              {header}
               <View accessibilityRole="list">{children}</View>
+              {footer ? <View className="mt-auto">{footer}</View> : null}
             </View>
           </View>
         </HardShadow>
@@ -154,6 +161,7 @@ function DrawerItem({ label, icon, badge, onPress }: DrawerItemProps) {
     <View role="listitem" className="border-b-2 border-border">
       <PressableFocus
         accessibilityRole="link"
+        accessibilityLabel={badge ? `${label}, ${badge}` : undefined}
         onPress={onPress}
         className="min-h-touch flex-row items-center gap-3.5 px-2"
       >
@@ -173,7 +181,36 @@ function DrawerItem({ label, icon, badge, onPress }: DrawerItemProps) {
   );
 }
 
+type DrawerProfileProps = {
+  initial: string;
+  name: string;
+  status: string;
+  onPress: () => void;
+};
+
+function DrawerProfile({ initial, name, status, onPress }: DrawerProfileProps) {
+  return (
+    <PressableFocus
+      accessibilityRole="link"
+      accessibilityLabel={`${name}, ${status}`}
+      onPress={onPress}
+      className="min-h-touch flex-row items-center gap-4 border-2 border-input p-2"
+    >
+      <Avatar initial={initial} size="small" />
+      <View className="min-w-0 flex-1">
+        <Text variant="label" className="text-foreground">
+          {name}
+        </Text>
+        <Text variant="label-sm" className="text-primary">
+          {status}
+        </Text>
+      </View>
+    </PressableFocus>
+  );
+}
+
 Drawer.Item = DrawerItem;
+Drawer.Profile = DrawerProfile;
 
 export { Drawer };
-export type { DrawerItemProps, DrawerProps };
+export type { DrawerItemProps, DrawerProfileProps, DrawerProps };
