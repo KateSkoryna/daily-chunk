@@ -76,6 +76,13 @@ try {
 
   await openApp('/');
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const profileMenu = page.getByRole('navigation', { name: 'App menu' });
+  await profileMenu.getByText('Version ', { exact: false }).waitFor();
+  await profileMenu.getByRole('link', { name: /^\[Your name\]/ }).click();
+  await page.waitForURL((url) => url.pathname === '/account');
+
+  await openApp('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('navigation', { name: 'App menu' }).waitFor();
   await page.waitForFunction(
     () => document.activeElement?.getAttribute('aria-label') === 'Close menu',

@@ -15,7 +15,7 @@ export const accountCardMeta = {
   },
   states: ['default'],
   relationships: {
-    composedOf: ['HardShadow', 'Text'],
+    composedOf: ['Avatar', 'Text'],
     pairsWith: ['ListGroup', 'SectionLabel'],
     usedIn: ['AccountScreen'],
     alternatives: {
@@ -23,17 +23,9 @@ export const accountCardMeta = {
     },
   },
   tokens: {
-    color: [
-      'border',
-      'card',
-      'success',
-      'success-foreground',
-      'foreground',
-      'muted-foreground',
-      'primary',
-    ],
-    typography: ['display-num', 'label', 'body-sm', 'label-sm'],
-    spacing: ['4', '1', '16'],
+    color: ['border', 'card', 'foreground', 'muted-foreground', 'primary'],
+    typography: ['label', 'body-sm', 'label-sm'],
+    spacing: ['4', '1'],
   },
   accessibility: [
     'The avatar is decorative and hidden from screen readers; the name, detail and status are read as plain text',

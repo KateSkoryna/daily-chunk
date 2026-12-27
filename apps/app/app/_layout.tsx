@@ -13,6 +13,7 @@ import {
   pickAppLanguage,
   useTranslation,
 } from '@daily-chunk/i18n';
+import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { getLocales } from 'expo-localization';
 import { PortalHost } from '@rn-primitives/portal';
@@ -26,11 +27,19 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { rem } from 'nativewind';
 import * as SplashScreen from 'expo-splash-screen';
-import { totalXp } from '@daily-chunk/core';
+import {
+  finishedLessons,
+  bossRoundBlocks,
+  dueWords,
+  rankFor,
+  totalXp,
+} from '@daily-chunk/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
+import { profileDisplay } from '../src/features/account/profile-display';
+import { rankNameKeys } from '../src/features/score/score-keys';
 import { AppFrame } from '../src/features/navigation/AppFrame';
 import {
   MainMenu,
@@ -124,6 +133,10 @@ function Pages() {
 
 function PagesWithMenu() {
   const { t } = useTranslation();
+  const profile = useAppStore((state) => state.profile);
+  const lessons = useAppStore((state) => state.lessons);
+  const words = useAppStore((state) => state.words);
+  const bossRounds = useAppStore((state) => state.bossRounds);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -179,9 +192,29 @@ function PagesWithMenu() {
     },
   ];
 
+  const shown = profileDisplay(profile?.name ?? '', {
+    name: t('account.noName'),
+    initial: t('account.noInitial'),
+  });
+  const readyBossRounds = bossRoundBlocks(lessons, bossRounds).length;
+  const menuProfile = profile && {
+    ...shown,
+    status: t(rankNameKeys[rankFor(finishedLessons(lessons).length).rank - 1]!),
+  };
+
   return (
     <MainMenu
       onSelect={openPage}
+      profile={menuProfile ?? undefined}
+      badges={{
+        review: dueWords(words, new Date()).length > 0 ? '1' : undefined,
+        boss: readyBossRounds > 0 ? String(readyBossRounds) : undefined,
+      }}
+      versionLabel={
+        Constants.expoConfig?.version
+          ? t('menu.version', { version: Constants.expoConfig.version })
+          : undefined
+      }
       extraActions={__DEV__ ? developmentActions : []}
     >
       <Pages />

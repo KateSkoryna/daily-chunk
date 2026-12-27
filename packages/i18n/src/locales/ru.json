@@ -462,7 +462,8 @@
     "resetSections": "Сбросить разделы (dev)",
     "finishLesson": "Закончить урок (dev)",
     "addFinishedLessons": "Добавить 4 законченных урока (dev)",
-    "seedOldBossRounds": "Заполнить ошибки старых босс-раундов (dev)"
+    "seedOldBossRounds": "Заполнить ошибки старых босс-раундов (dev)",
+    "version": "Версия {{version}}"
   },
   "leaveSection": {
     "title": "Точно выйти из раздела?",
@@ -524,9 +525,6 @@
   "leaveWords": {
     "title": "Уйти без урока?",
     "body": "Слова сохранены. Урок можно начать позже."
-  },
-  "placeholder": {
-    "comingSoon": "Этот экран появится на следующем шаге."
   },
   "tip": {
     "button": "Интересно знать про {{word}}",

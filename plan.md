@@ -474,7 +474,7 @@ Phase goal: on the A54 and on web, the owner can add 3+ words, confirm them, fin
 
 Phase goal: every screen in section 4 is reachable from the tab bar or the menu, works with local data, and keeps its data after a reload. No placeholder page is left (`app/[page].tsx` is deleted in 4.16). Changed 2026-12-27 (owner): onboarding, export, level nudge and the second-lesson hint moved to section 8 "Later"; the MVP (Phase 5) comes next.
 
-Phase done when: steps 4.1–4.13 and 4.16 are `DONE` (owner checks may stay `WAITING-OWNER`), and the phase report (4.17) is in `docs/progress.md`.
+Phase done when: steps 4.1–4.13 and 4.16 are `DONE` (owner checks may stay `WAITING-OWNER`), and the 4.16 evidence lists what the owner still checks on the A54 (changed 2026-12-27, owner: no separate phase report; the `[COPY: …]` placeholders still in the app are listed there too).
 
 **Rules for every Phase 4 step** (on top of the Standard Done in section 2d):
 
@@ -681,21 +681,13 @@ Phase done when: steps 4.1–4.13 and 4.16 are `DONE` (owner checks may stay `WA
 - **Branch:** `feat/menu`
 - **Goal:** the burger menu matches `Menu.dc.html`, and every item opens a real screen.
 - **Depends on:** 4.13
-- **Scope:** profile row at the top (name and rank), badges with counts on Review (due words) and Word bank (total), version line from the app config, Help & feedback item (opens Settings until a help page exists), Log out arrives with sign-in (Phase 5). The dev-only "Undo all sections" item stays (development builds only, owner 2026-12-09) until the real AI works (step 5.7 removes it). Delete `app/[page].tsx`, `PlaceholderScreen`, `TabPlaceholder` and `page-titles.ts` if nothing uses them.
+- **Scope:** profile row at the top (name and rank), a count badge on Review (1 when words are due) and Boss round (the number of rounds ready), none on Word bank (owner 2026-12-27), version line from the app config, Help & feedback item (opens Settings until a help page exists), Log out arrives with sign-in (Phase 5). The dev-only "Undo all sections" item stays (development builds only, owner 2026-12-09) until the real AI works (step 5.7 removes it). Delete `app/[page].tsx`, `PlaceholderScreen`, `TabPlaceholder` and `page-titles.ts` (done).
 - **Not in scope:** sign-in and log out (Phase 5).
 - **Done when:**
-  - stories `Components/Drawer` WithBadges and WithProfile
-  - `e2e/navigation.mjs` (updated): every menu item and every tab opens a screen that is not a placeholder; the Review badge shows the due count from 4.2
+  - stories `Components/Drawer` WithProfileAndVersion and `Components/MainMenu` WithProfileAndVersion
+  - `e2e/navigation.mjs` (updated): every menu item and every tab opens a screen that is not a placeholder; the profile row opens Account and the version line is shown
   - `grep -r PlaceholderScreen apps/app/src apps/app/app` finds nothing
-
-#### 4.17 Phase 4 report
-
-- **Branch:** `chore/phase-4-review`
-- **Goal:** the owner can check Phase 4 in one place.
-- **Depends on:** 4.16
-- **Scope:** "Phase 4 report" in `docs/progress.md` (section 2d step 10): table of steps, the owner decisions as built, owner actions (A54 run of every new screen, the copy still marked `[COPY: …]`), questions.
-- **Done when:** the report lists every step with status and evidence link; `npx nx run @daily-chunk/app:e2e` passes on `main` plus this branch; `npm run test:ci` passes.
-- **Owner:** run every Phase 4 screen on the A54; write the missing copy.
+  - the 4.16 evidence in `docs/progress.md` lists the screens the owner still runs on the A54 and the remaining `[COPY: …]` placeholders; `npx nx run @daily-chunk/app:e2e` and `npm run test:ci` pass
 
 ### Phase 5: backend, AI and MVP release
 

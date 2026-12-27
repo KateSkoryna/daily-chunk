@@ -19,9 +19,11 @@ function findPage(folder, segments) {
   }
   const [segment, ...rest] = segments;
   if (rest.length === 0) {
-    const page = [`${segment}.html`, '[page].html', '[task].html'].find(
-      (name) => existsSync(join(folder, name)),
-    );
+    const page = [
+      `${segment}.html`,
+      join(segment, 'index.html'),
+      '[task].html',
+    ].find((name) => existsSync(join(folder, name)));
     return page ? join(folder, page) : undefined;
   }
   const subfolder = readdirSync(folder).find(

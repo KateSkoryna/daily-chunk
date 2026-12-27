@@ -17,6 +17,7 @@ import { SettingDropdown } from '../../components/SettingDropdown/SettingDropdow
 import { SettingText } from '../../components/SettingText/SettingText';
 import { TextField } from '../../components/TextField/TextField';
 import { rankNameKeys } from '../score/score-keys';
+import { profileDisplay } from './profile-display';
 
 type AccountScreenProps = {
   memberSince: string;
@@ -47,15 +48,17 @@ function AccountScreen({
     month: 'short',
     year: 'numeric',
   });
-  const displayName = name.trim();
-  const initial = [...displayName][0]?.toUpperCase() ?? '';
+  const shown = profileDisplay(name, {
+    name: t('account.noName'),
+    initial: t('account.noInitial'),
+  });
   const rankName = t(rankNameKeys[rankFor(lessonCount).rank - 1]!);
   return (
     <Screen className="gap-4">
       <GlitchTitle variant="display-l">{t('account.title')}</GlitchTitle>
       <AccountCard
-        initial={displayName === '' ? t('account.noInitial') : initial}
-        name={displayName === '' ? t('account.noName') : displayName}
+        initial={shown.initial}
+        name={shown.name}
         detail={email ?? t('account.noEmail')}
         status={t('account.status', { rank: rankName, since: sinceLabel })}
       />

@@ -35,7 +35,7 @@ apps/app/                       the Expo app (Android, iOS, web)
     (tabs)/                     Home, Lessons, Score, Stats tabs
     lesson/                     one file per lesson task: overview, flashcards, listen, read, answer
     confirm.tsx                 confirm the typed words
-    [page].tsx                  placeholder pages (account, review, settings...)
+    account.tsx, review/, word-bank.tsx, boss/, settings.tsx   the secondary pages from the menu
   src/
     features/                   the screens' own UI: lesson/ (FlashcardsScreen, ReadScreen, AnswerScreen...), words/ (Home, Confirm), navigation/
     components/                 reusable pieces (Button, WordCard, SentenceBuilder...); each has a .meta.ts and .stories.tsx
