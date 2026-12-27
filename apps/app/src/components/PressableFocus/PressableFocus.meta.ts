@@ -19,7 +19,7 @@ export const pressableFocusMeta = {
   },
   states: ['idle', 'focused'],
   relationships: {
-    usedIn: ['Button', 'ArticleChip', 'TabBar'],
+    usedIn: ['Button', 'ArticleChip', 'TabBar', 'DropdownButton'],
   },
   tokens: {
     color: ['ring'],

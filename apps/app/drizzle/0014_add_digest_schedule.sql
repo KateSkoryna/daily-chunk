@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `digest_schedule` text DEFAULT 'daily' NOT NULL;

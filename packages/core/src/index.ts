@@ -101,11 +101,7 @@ export {
   isNewWord,
   wordIdFor,
 } from './create-records';
-export {
-  maxWordsPerLesson,
-  addWordsToLesson,
-  startLesson,
-} from './start-lesson';
+export { addWordsToLesson, startLesson } from './start-lesson';
 export {
   answerProblems,
   answerResult,
@@ -284,7 +280,19 @@ export type { Accuracy, LearnedBar, StatsPeriod } from './stats';
 export {
   dailyGoals,
   defaultDailyGoal,
+  defaultDigestSchedule,
   defaultDigestTime,
+  defaultWordsPerLesson,
+  wordsPerLessonOptions,
+  defaultWordChecksPerDay,
   skills,
+  digestSchedules,
+  wordChecksPerDayOptions,
 } from './profile';
-export type { DailyGoal, Skill } from './profile';
+export type {
+  DailyGoal,
+  DigestSchedule,
+  Skill,
+  WordChecksPerDay,
+  WordsPerLesson,
+} from './profile';

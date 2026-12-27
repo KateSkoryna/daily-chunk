@@ -145,6 +145,33 @@ describe('app store', () => {
     expect(second.getState().profile?.dailyGoal).toBe(10);
   });
 
+  it('keeps the notification and language settings in storage', async () => {
+    const first = createStoreWith();
+    await first.store.getState().load('en');
+
+    await first.store.getState().updateProfile({
+      digestSchedule: 'weekdays',
+      digestTime: '18:00',
+      wordOfTheMoment: true,
+      wordChecksPerDay: 1,
+      appLanguage: 'ru',
+    });
+
+    const second = createAppStore({
+      getStorage: async () => first.storage,
+      ai: createMockAiService(),
+      now: () => new Date('2026-11-21T10:00:00.000Z'),
+    });
+    await second.getState().load('en');
+    expect(second.getState().profile).toMatchObject({
+      digestSchedule: 'weekdays',
+      digestTime: '18:00',
+      wordOfTheMoment: true,
+      wordChecksPerDay: 1,
+      appLanguage: 'ru',
+    });
+  });
+
   it('loads only once', async () => {
     const getStorage = vi.fn(async () => createFakeStorage().storage);
     const store = createAppStore({
@@ -236,6 +263,18 @@ describe('app store', () => {
       'word-de-fahrkarte',
       'word-de-bahnhof',
     ]);
+  });
+
+  it('takes only as many words as the profile says a lesson takes', async () => {
+    const { store } = createStoreWith();
+    await store.getState().load('en');
+    await store.getState().updateProfile({ wordsPerLesson: 4 });
+    await store
+      .getState()
+      .addTypedWords('Gleis\nFahrkarte\nBahnhof\nZug\nTisch\nStuhl');
+    const lesson = await store.getState().startLesson();
+
+    expect(lesson.wordIds).toHaveLength(4);
   });
 
   it('remembers a typed plural for the Confirm notice', async () => {

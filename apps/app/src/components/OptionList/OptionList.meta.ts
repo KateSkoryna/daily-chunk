@@ -16,7 +16,7 @@ export const optionListMeta = {
   relationships: {
     composedOf: ['PressableFocus', 'Text', 'Icon'],
     pairsWith: ['Popover'],
-    usedIn: ['WordBankToolbar'],
+    usedIn: ['WordBankToolbar', 'SettingsScreen'],
     alternatives: {
       OptionGrid: 'Large answer buttons in a task',
       SegmentedTabs: 'Two to four views that stay on the screen',

@@ -15,7 +15,7 @@ export const popoverMeta = {
   relationships: {
     composedOf: ['HardShadow'],
     pairsWith: ['Button', 'OptionList', 'CheckList'],
-    usedIn: ['WordBankToolbar'],
+    usedIn: ['WordBankToolbar', 'SettingsScreen'],
     alternatives: {
       AlertDialog: 'A question that must be answered before going on',
     },

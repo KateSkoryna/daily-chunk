@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `word_checks_per_day` integer DEFAULT 3 NOT NULL;

@@ -27,11 +27,43 @@
   },
   "settings": {
     "appLanguage": "App language",
-    "wordOfTheMoment": "Word of the moment"
+    "title": "Settings",
+    "notificationsSection": "02 / Notifications",
+    "languageSection": "03 / Language",
+    "digestTime": "Digest time, {{time}}",
+    "wordCheck": "Daily word check",
+    "digestTimeTitle": "Digest time",
+    "digestDaysTitle": "Digest days",
+    "digestDays": "Digest days, {{value}}",
+    "checksLabel": "Times a day, {{value}}",
+    "checksTitle": "Times a day",
+    "checksPerDay": {
+      "0": "Off",
+      "1": "Once a day",
+      "2": "2 times a day",
+      "3": "3 times a day"
+    },
+    "digestSchedule": {
+      "daily": "Daily",
+      "weekdays": "Working days"
+    },
+    "digestDaysHint": "Days of the week the digest of due words comes",
+    "digestTimeHint": "The time of day the digest arrives",
+    "wordCheckHint": "One word from your list, as a notification",
+    "lessonsSection": "01 / Lessons",
+    "wordsPerLessonTitle": "Words per lesson",
+    "wordsPerLessonHint": "How many new words one lesson takes",
+    "wordsPerLessonLabel": "Words per lesson, {{value}}",
+    "wordsPerLessonValue_one": "{{count}} word",
+    "wordsPerLessonValue_other": "{{count}} words"
   },
   "language": {
     "en": "English",
     "ru": "Русский"
+  },
+  "languageShort": {
+    "en": "EN",
+    "ru": "RU"
   },
   "answer": {
     "correct": "Correct",

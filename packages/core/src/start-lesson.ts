@@ -2,8 +2,6 @@ import type { Lesson } from './lesson';
 import { nextOpenedAt } from './lessons';
 import type { Word } from './word';
 
-export const maxWordsPerLesson = 6;
-
 function nextLessonNumber(lessons: Lesson[]): number {
   return (
     lessons.reduce((highest, lesson) => Math.max(highest, lesson.number), 0) + 1
@@ -14,16 +12,14 @@ export function startLesson(
   lessons: Lesson[],
   words: Word[],
   now: Date,
+  maxWords: number,
 ): Lesson {
   const number = nextLessonNumber(lessons);
   const timestamp = now.toISOString();
   return {
     id: `lesson-${number}`,
     number,
-    wordIds: [...new Set(words.map((word) => word.id))].slice(
-      0,
-      maxWordsPerLesson,
-    ),
+    wordIds: [...new Set(words.map((word) => word.id))].slice(0, maxWords),
     taskResults: {},
     xpEarned: 0,
     startedAt: timestamp,
@@ -32,7 +28,11 @@ export function startLesson(
   };
 }
 
-export function addWordsToLesson(lesson: Lesson, words: Word[]): Lesson {
+export function addWordsToLesson(
+  lesson: Lesson,
+  words: Word[],
+  maxWords: number,
+): Lesson {
   const wordIds = new Set([...lesson.wordIds, ...words.map((word) => word.id)]);
-  return { ...lesson, wordIds: [...wordIds].slice(0, maxWordsPerLesson) };
+  return { ...lesson, wordIds: [...wordIds].slice(0, maxWords) };
 }

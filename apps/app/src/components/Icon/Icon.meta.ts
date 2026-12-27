@@ -20,7 +20,15 @@ export const iconMeta = {
   },
   states: ['default'],
   relationships: {
-    usedIn: ['Button', 'TabBar', 'TopBar', 'RecordButton', 'ArticleChip'],
+    usedIn: [
+      'Button',
+      'TabBar',
+      'TopBar',
+      'RecordButton',
+      'ArticleChip',
+      'DropdownButton',
+      'OptionList',
+    ],
     pairsWith: ['TextClassContext', 'PressableFocus'],
   },
   tokens: {

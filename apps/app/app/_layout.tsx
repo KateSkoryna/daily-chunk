@@ -50,6 +50,7 @@ import {
   useAppStore,
   useStartAppStore,
 } from '../src/state/use-app-store';
+import { getStorage } from '../src/storage/app-storage';
 
 const transparentNavigationTheme = {
   ...DarkTheme,
@@ -199,9 +200,15 @@ export default function RootLayout() {
   const [isAppLanguageApplied, setIsAppLanguageApplied] = useState(false);
 
   useEffect(() => {
-    i18n
-      .changeLanguage(
-        pickAppLanguage(getLocales().map((locale) => locale.languageCode)),
+    const deviceLanguage = pickAppLanguage(
+      getLocales().map((locale) => locale.languageCode),
+    );
+    getStorage()
+      .then((storage) => storage.profile.get())
+      .then((profile) => profile?.appLanguage)
+      .catch(() => undefined)
+      .then((savedLanguage) =>
+        i18n.changeLanguage(savedLanguage ?? deviceLanguage),
       )
       .catch(() => undefined)
       .then(() => setIsAppLanguageApplied(true));

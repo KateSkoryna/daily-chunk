@@ -35,11 +35,45 @@
   },
   "settings": {
     "appLanguage": "Язык приложения",
-    "wordOfTheMoment": "Слово момента"
+    "title": "Настройки",
+    "notificationsSection": "02 / Уведомления",
+    "languageSection": "03 / Язык",
+    "digestTime": "Время сводки, {{time}}",
+    "wordCheck": "Ежедневная проверка слов",
+    "digestTimeTitle": "Время сводки",
+    "digestDaysTitle": "Дни сводки",
+    "digestDays": "Дни сводки, {{value}}",
+    "checksLabel": "Раз в день, {{value}}",
+    "checksTitle": "Раз в день",
+    "checksPerDay": {
+      "0": "Выкл.",
+      "1": "1 раз в день",
+      "2": "2 раза в день",
+      "3": "3 раза в день"
+    },
+    "digestSchedule": {
+      "daily": "Ежедневно",
+      "weekdays": "Рабочие дни"
+    },
+    "digestDaysHint": "Дни, когда приходит сводка слов на повтор",
+    "digestTimeHint": "Во сколько приходит сводка",
+    "wordCheckHint": "Одно слово из вашего списка, уведомлением",
+    "lessonsSection": "01 / Уроки",
+    "wordsPerLessonTitle": "Слов в уроке",
+    "wordsPerLessonHint": "Сколько новых слов в одном уроке",
+    "wordsPerLessonLabel": "Слов в уроке, {{value}}",
+    "wordsPerLessonValue_one": "{{count}} слово",
+    "wordsPerLessonValue_few": "{{count}} слова",
+    "wordsPerLessonValue_many": "{{count}} слов",
+    "wordsPerLessonValue_other": "{{count}} слова"
   },
   "language": {
     "en": "English",
     "ru": "Русский"
+  },
+  "languageShort": {
+    "en": "EN",
+    "ru": "RU"
   },
   "answer": {
     "correct": "Верно",

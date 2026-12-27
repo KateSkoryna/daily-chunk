@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `digest_days` text DEFAULT '["mon","tue","wed","thu","fri","sat","sun"]' NOT NULL;

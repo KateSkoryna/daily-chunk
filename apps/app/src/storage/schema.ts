@@ -1,5 +1,6 @@
 import type {
   DailyGoal,
+  DigestSchedule,
   LanguagePair,
   Level,
   LessonTaskType,
@@ -9,6 +10,8 @@ import type {
   ReviewStage,
   Skill,
   Translations,
+  WordChecksPerDay,
+  WordsPerLesson,
 } from '@daily-chunk/core';
 import type { AppLanguage } from '@daily-chunk/i18n';
 import type { GenderRole } from '@daily-chunk/languages';
@@ -30,14 +33,26 @@ export const profileTable = sqliteTable('profile', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   dailyGoal: integer('daily_goal').$type<DailyGoal>().notNull().default(5),
+  wordsPerLesson: integer('words_per_lesson')
+    .$type<WordsPerLesson>()
+    .notNull()
+    .default(6),
   weakSkills: text('weak_skills', { mode: 'json' })
     .$type<Skill[]>()
     .notNull()
     .default([]),
   digestTime: text('digest_time').notNull().default('08:30'),
+  digestSchedule: text('digest_schedule')
+    .$type<DigestSchedule>()
+    .notNull()
+    .default('daily'),
   wordOfTheMoment: integer('word_of_the_moment', { mode: 'boolean' })
     .notNull()
     .default(true),
+  wordChecksPerDay: integer('word_checks_per_day')
+    .$type<WordChecksPerDay>()
+    .notNull()
+    .default(3),
   onboardedAt: text('onboarded_at'),
 });
 
